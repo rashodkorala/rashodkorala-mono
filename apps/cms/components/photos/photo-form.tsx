@@ -26,6 +26,7 @@ import {
 } from "@/components/ui/select"
 import type { Photo, PhotoInsert, CameraSettings } from "@/lib/types/photo"
 import { createPhoto, updatePhoto } from "@/lib/actions/photos"
+import { downscaleToDataUrl } from "@/lib/images/downscale"
 
 interface PhotoFormProps {
   photo?: Photo | null
@@ -151,12 +152,10 @@ export function PhotoForm({ photo, open, onOpenChange }: PhotoFormProps) {
 
     setIsAnalyzing(true)
     try {
-      const formData = new FormData()
-      formData.append("file", selectedFile)
-
       const response = await fetch("/api/analyze-photo", {
         method: "POST",
-        body: formData,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ image: await downscaleToDataUrl(selectedFile) }),
       })
 
       if (!response.ok) {
