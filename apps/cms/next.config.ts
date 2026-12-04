@@ -63,9 +63,9 @@ const nextConfig: NextConfig = {
     imageSizes: [16, 32, 48, 64, 96, 128, 256, 384],
     // Minimum cache time (in seconds) - 60 seconds for frequently changing images
     minimumCacheTTL: 60,
-    // Allow unoptimized images for external domains not in remotePatterns
-    // This helps during development - restrict in production
-    unoptimized: false,
+    // Vercel's image optimization quota is spent (402s), so serve originals
+    // until the move to Cloudflare Workers.
+    unoptimized: true,
     // Enable dangerous allow all for development (remove in production)
     // In production, add specific domains to remotePatterns above
     dangerouslyAllowSVG: true,
