@@ -531,7 +531,6 @@ export function PhotoUploadForm({ open, onOpenChange }: PhotoUploadFormProps) {
                           <td className="px-4 py-3">
                             {match.previewUrl ? (
                               <div className="relative h-16 w-16 overflow-hidden rounded-lg">
-                                {/* eslint-disable-next-line @next/next/no-img-element */}
                                 <img
                                   src={match.previewUrl}
                                   alt={

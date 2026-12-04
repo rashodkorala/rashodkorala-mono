@@ -39,7 +39,18 @@ function pickFile(accept: string): Promise<File | null> {
   })
 }
 
-export function buildSlashItems(upload?: (file: File) => Promise<void>): SlashItem[] {
+/**
+ * Fired on the editor's DOM with the picked files as `detail`. The host editor handles it in
+ * `editorProps.handleDOMEvents`, where it always sees its latest upload function.
+ */
+export const INSERT_FILES_EVENT = "cms:insert-files"
+
+/** Asks the host editor to upload a file and insert it at the cursor. */
+function requestInsert(editor: Editor, file: File) {
+  editor.view.dom.dispatchEvent(new CustomEvent<File[]>(INSERT_FILES_EVENT, { detail: [file] }))
+}
+
+export function buildSlashItems(withUploads: boolean): SlashItem[] {
   const items: SlashItem[] = [
     {
       title: "Text",
@@ -113,7 +124,7 @@ export function buildSlashItems(upload?: (file: File) => Promise<void>): SlashIt
     },
   ]
 
-  if (upload) {
+  if (withUploads) {
     items.push(
       {
         title: "Image",
@@ -123,7 +134,7 @@ export function buildSlashItems(upload?: (file: File) => Promise<void>): SlashIt
         run: async (e, r) => {
           e.chain().focus().deleteRange(r).run()
           const file = await pickFile("image/*")
-          if (file) await upload(file)
+          if (file && !e.isDestroyed) requestInsert(e, file)
         },
       },
       {
@@ -134,7 +145,7 @@ export function buildSlashItems(upload?: (file: File) => Promise<void>): SlashIt
         run: async (e, r) => {
           e.chain().focus().deleteRange(r).run()
           const file = await pickFile("video/*")
-          if (file) await upload(file)
+          if (file && !e.isDestroyed) requestInsert(e, file)
         },
       }
     )

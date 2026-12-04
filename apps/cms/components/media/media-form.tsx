@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState } from "react"
 import { useRouter } from "next/navigation"
 import { toast } from "sonner"
 import { createClient } from "@/lib/supabase/client"
@@ -60,32 +60,9 @@ interface MediaFormData {
   featured: boolean
 }
 
-export function MediaForm({ isOpen, onClose, editingMedia }: MediaFormProps) {
-  const router = useRouter()
-  const supabase = createClient()
-  const isEditing = !!editingMedia
-
-  const [formData, setFormData] = useState<MediaFormData>({
-    title: "",
-    description: "",
-    fileUrl: "",
-    fileType: "image",
-    fileSize: null,
-    mimeType: null,
-    altText: "",
-    tags: [],
-    folder: "",
-    featured: false,
-  })
-
-  const [isLoading, setIsLoading] = useState(false)
-  const [selectedFile, setSelectedFile] = useState<File | null>(null)
-  const [previewUrl, setPreviewUrl] = useState<string | null>(null)
-  const [tagInput, setTagInput] = useState("")
-
-  useEffect(() => {
-    if (editingMedia) {
-      setFormData({
+const formDataFor = (editingMedia: MediaItem | null): MediaFormData =>
+  editingMedia
+    ? {
         title: editingMedia.path.split("/").pop() || editingMedia.path,
         description: "",
         fileUrl: editingMedia.publicUrl,
@@ -96,11 +73,8 @@ export function MediaForm({ isOpen, onClose, editingMedia }: MediaFormProps) {
         tags: editingMedia.tags || [],
         folder: editingMedia.folder || "",
         featured: false,
-      })
-      setSelectedFile(null)
-      setPreviewUrl(editingMedia.mediaType === "image" ? editingMedia.publicUrl : null)
-    } else {
-      setFormData({
+      }
+    : {
         title: "",
         description: "",
         fileUrl: "",
@@ -111,12 +85,32 @@ export function MediaForm({ isOpen, onClose, editingMedia }: MediaFormProps) {
         tags: [],
         folder: "",
         featured: false,
-      })
-      setSelectedFile(null)
-      setPreviewUrl(null)
-    }
+      }
+
+const previewUrlFor = (editingMedia: MediaItem | null) =>
+  editingMedia?.mediaType === "image" ? editingMedia.publicUrl : null
+
+export function MediaForm({ isOpen, onClose, editingMedia }: MediaFormProps) {
+  const router = useRouter()
+  const supabase = createClient()
+  const isEditing = !!editingMedia
+
+  const [formData, setFormData] = useState<MediaFormData>(() => formDataFor(editingMedia))
+
+  const [isLoading, setIsLoading] = useState(false)
+  const [selectedFile, setSelectedFile] = useState<File | null>(null)
+  const [previewUrl, setPreviewUrl] = useState<string | null>(() => previewUrlFor(editingMedia))
+  const [tagInput, setTagInput] = useState("")
+
+  // Reset the form whenever the dialog opens, closes, or switches to another item.
+  const [prevProps, setPrevProps] = useState({ editingMedia, isOpen })
+  if (prevProps.editingMedia !== editingMedia || prevProps.isOpen !== isOpen) {
+    setPrevProps({ editingMedia, isOpen })
+    setFormData(formDataFor(editingMedia))
+    setSelectedFile(null)
+    setPreviewUrl(previewUrlFor(editingMedia))
     setTagInput("")
-  }, [editingMedia, isOpen])
+  }
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]

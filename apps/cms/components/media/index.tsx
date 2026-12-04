@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState } from "react"
 import { IconDotsVertical, IconEdit, IconFile, IconPhoto, IconMusic, IconPlus, IconRefresh, IconTrash, IconVideo } from "@tabler/icons-react"
 import { toast } from "sonner"
 import { useRouter } from "next/navigation"
@@ -63,9 +63,12 @@ export function MediaLibrary({ initialMedia }: MediaProps) {
     const [isRefreshing, setIsRefreshing] = useState(false)
     const [selectedFolder, setSelectedFolder] = useState<string | null>(null)
 
-    useEffect(() => {
+    // Take the server's list again after each refresh.
+    const [prevInitialMedia, setPrevInitialMedia] = useState(initialMedia)
+    if (initialMedia !== prevInitialMedia) {
+        setPrevInitialMedia(initialMedia)
         setMedia(initialMedia)
-    }, [initialMedia])
+    }
 
     // Get folders from media items, plus default folders
     const defaultFolders = ["photography", "projects", "blog-images"]
@@ -206,7 +209,6 @@ export function MediaLibrary({ initialMedia }: MediaProps) {
                         <Card key={item.id} className="relative group">
                             <div className="aspect-video bg-muted rounded-t-lg overflow-hidden">
                                 {item.mediaType === "image" ? (
-                                    // eslint-disable-next-line @next/next/no-img-element
                                     <img
                                         src={item.publicUrl}
                                         alt={item.altText || getMediaLabel(item)}

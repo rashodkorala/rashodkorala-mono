@@ -33,39 +33,9 @@ interface PhotoFormProps {
   onOpenChange: (open: boolean) => void
 }
 
-export function PhotoForm({ photo, open, onOpenChange }: PhotoFormProps) {
-  const router = useRouter()
-  const supabase = createClient()
-  const isEditing = !!photo
-
-  const [formData, setFormData] = useState<PhotoInsert>({
-    title: "",
-    description: "",
-    imageUrl: "",
-    category: "",
-    location: "",
-    dateTaken: "",
-    cameraSettings: null,
-    tags: [],
-    featured: false,
-  })
-
-  const [isLoading, setIsLoading] = useState(false)
-  const [isAnalyzing, setIsAnalyzing] = useState(false)
-  const [tagInput, setTagInput] = useState("")
-  const [selectedFile, setSelectedFile] = useState<File | null>(null)
-  const [previewUrl, setPreviewUrl] = useState<string | null>(null)
-  const [cameraSettings, setCameraSettings] = useState<CameraSettings>({
-    aperture: "",
-    shutterSpeed: "",
-    iso: undefined,
-    focalLength: "",
-    camera: "",
-    lens: "",
-  })
-  useEffect(() => {
-    if (photo) {
-      setFormData({
+const formDataFor = (photo: Photo | null | undefined): PhotoInsert =>
+  photo
+    ? {
         title: photo.title,
         description: photo.description || "",
         imageUrl: photo.imageUrl,
@@ -75,19 +45,8 @@ export function PhotoForm({ photo, open, onOpenChange }: PhotoFormProps) {
         cameraSettings: photo.cameraSettings,
         tags: photo.tags || [],
         featured: photo.featured,
-      })
-      setCameraSettings(photo.cameraSettings || {
-        aperture: "",
-        shutterSpeed: "",
-        iso: undefined,
-        focalLength: "",
-        camera: "",
-        lens: "",
-      })
-      setSelectedFile(null)
-      setPreviewUrl(null)
-    } else {
-      setFormData({
+      }
+    : {
         title: "",
         description: "",
         imageUrl: "",
@@ -97,19 +56,41 @@ export function PhotoForm({ photo, open, onOpenChange }: PhotoFormProps) {
         cameraSettings: null,
         tags: [],
         featured: false,
-      })
-      setCameraSettings({
-        aperture: "",
-        shutterSpeed: "",
-        iso: undefined,
-        focalLength: "",
-        camera: "",
-        lens: "",
-      })
-      setSelectedFile(null)
-      setPreviewUrl(null)
-    }
-  }, [photo, open])
+      }
+
+const cameraSettingsFor = (photo: Photo | null | undefined): CameraSettings =>
+  photo?.cameraSettings || {
+    aperture: "",
+    shutterSpeed: "",
+    iso: undefined,
+    focalLength: "",
+    camera: "",
+    lens: "",
+  }
+
+export function PhotoForm({ photo, open, onOpenChange }: PhotoFormProps) {
+  const router = useRouter()
+  const supabase = createClient()
+  const isEditing = !!photo
+
+  const [formData, setFormData] = useState<PhotoInsert>(() => formDataFor(photo))
+
+  const [isLoading, setIsLoading] = useState(false)
+  const [isAnalyzing, setIsAnalyzing] = useState(false)
+  const [tagInput, setTagInput] = useState("")
+  const [selectedFile, setSelectedFile] = useState<File | null>(null)
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null)
+  const [cameraSettings, setCameraSettings] = useState<CameraSettings>(() => cameraSettingsFor(photo))
+
+  // Reset the form whenever the dialog opens, closes, or switches to another photo.
+  const [prevProps, setPrevProps] = useState({ photo, open })
+  if (prevProps.photo !== photo || prevProps.open !== open) {
+    setPrevProps({ photo, open })
+    setFormData(formDataFor(photo))
+    setCameraSettings(cameraSettingsFor(photo))
+    setSelectedFile(null)
+    setPreviewUrl(null)
+  }
 
   // Clean up preview URL when component unmounts or file changes
   useEffect(() => {
@@ -409,7 +390,6 @@ export function PhotoForm({ photo, open, onOpenChange }: PhotoFormProps) {
             </p>
             {(previewUrl || (isEditing && photo && !selectedFile)) && (
               <div className="relative aspect-video w-full rounded-lg border overflow-hidden bg-muted">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={previewUrl || photo?.imageUrl || ""}
                   alt="Preview"

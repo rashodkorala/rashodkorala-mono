@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState } from "react"
 import { IconDotsVertical, IconEdit, IconPhoto, IconPlus, IconRefresh, IconStar, IconTrash, IconTrendingUp } from "@tabler/icons-react"
 import { toast } from "sonner"
 
@@ -40,9 +40,11 @@ const Photos = ({ initialPhotos }: PhotosProps) => {
     const [isRefreshing, setIsRefreshing] = useState(false)
 
     // Sync state when initialPhotos changes (after refresh)
-    useEffect(() => {
+    const [prevInitialPhotos, setPrevInitialPhotos] = useState(initialPhotos)
+    if (initialPhotos !== prevInitialPhotos) {
+        setPrevInitialPhotos(initialPhotos)
         setPhotos(initialPhotos)
-    }, [initialPhotos])
+    }
 
     const handleDelete = async (id: string) => {
         if (!confirm("Are you sure you want to delete this photo?")) {
@@ -239,7 +241,6 @@ const Photos = ({ initialPhotos }: PhotosProps) => {
                                 {photos.map((photo) => (
                                     <Card key={photo.id} className="group overflow-hidden">
                                         <div className="relative aspect-square overflow-hidden bg-muted">
-                                            {/* eslint-disable-next-line @next/next/no-img-element */}
                                             <img
                                                 src={photo.imageUrl}
                                                 alt={photo.title || "Photo"}
