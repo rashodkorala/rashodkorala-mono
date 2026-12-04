@@ -1,6 +1,6 @@
 "use server";
 
-import { createClient } from "@/utils/supabase/server";
+import { createPublicClient } from "@/utils/supabase/server";
 
 export interface Photo {
     id: string;
@@ -27,7 +27,7 @@ export type Category =
 
 export async function getPhotos(category: Category = 'all'): Promise<Photo[]> {
     try {
-        const supabase = await createClient();
+        const supabase = createPublicClient();
 
         let query = supabase
             .from('photos')

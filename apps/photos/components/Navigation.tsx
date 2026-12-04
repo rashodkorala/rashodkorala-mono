@@ -15,13 +15,11 @@ const navItems = [
 const Navigation = () => {
     const pathname = usePathname();
     const router = useRouter();
-    const [activeSection, setActiveSection] = useState("about");
+    const [scrolledSection, setActiveSection] = useState("about");
+    const activeSection = pathname === "/" ? scrolledSection : "";
 
     useEffect(() => {
-        if (pathname !== "/") {
-            setActiveSection("");
-            return;
-        }
+        if (pathname !== "/") return;
 
         const handleScroll = () => {
             const scrollPosition = window.scrollY + window.innerHeight * 0.35;
