@@ -3,13 +3,6 @@ import path from "path";
 
 const nextConfig: NextConfig = {
   transpilePackages: ["@rashodkorala/posthog-next", "@rashodkorala/brand"],
-  // Server Action payload limit (default 1 MB). Next 15.5 reads this from
-  // `experimental.serverActions`; a top-level `serverActions` key is rejected.
-  experimental: {
-    serverActions: {
-      bodySizeLimit: "100mb",
-    },
-  },
   // Set output file tracing root to the workspace root for monorepo support
   outputFileTracingRoot: path.join(__dirname, "../.."),
   // "Work" was split into Projects and Satahan (case studies); keep old bookmarks working.

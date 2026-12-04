@@ -90,11 +90,15 @@ Active tables (8 total):
 Single storage bucket: `media`
 
 Folder structure within `media` bucket:
-- `photography/` — Photo app images
-- `projects/{slug}/` — Project cover/gallery images
-- `case-studies/{slug}/cover/` — Case study cover image
-- `case-studies/{slug}/assets/` — Case study gallery/inline images
-- `about/` — About page images
+- `photography/` - Photo app images
+- `projects/media/` - Project logo, cover and photos/videos (stored as full public URLs)
+- `case-studies/{slug}/cover/` - Case study cover image
+- `case-studies/{slug}/assets/` - Case study gallery/inline images
+- `case-studies/{slug}/before-after/` - Case study before/after images
+- `about/avatar/` - About page portrait (stored as a full public URL)
+
+CMS uploads go from the browser straight to the bucket with `uploadMedia()` (`apps/cms/lib/storage/upload-media.ts`), so no file passes through a server action (the CMS targets Cloudflare Workers, whose 128 MB memory and 10 ms CPU limits cannot carry file uploads).
+Server actions receive only the new storage paths and accept them through `parseUploadedPath()` (`apps/cms/lib/storage/media.ts`), which allows only `{folder}/{uuid}.{ext}` in the folder that field expects.
 
 **Important:** `content_md` (case study body) is stored inline in the DB, NOT in storage.
 

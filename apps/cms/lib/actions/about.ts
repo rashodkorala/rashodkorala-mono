@@ -3,6 +3,7 @@
 import { createClient } from "@/lib/supabase/server"
 import { revalidatePath } from "next/cache"
 import { requestPortfolioRevalidation } from "@/lib/revalidate-portfolio"
+import { MEDIA_BUCKET, mediaFolder, parseUploadedPath } from "@/lib/storage/media"
 import type { AboutFormData, AboutProfile, AboutProfileDB, AboutSocialLink } from "@/lib/types/about"
 
 function transform(row: AboutProfileDB): AboutProfile {
@@ -42,18 +43,6 @@ function cleanLinks(links: AboutSocialLink[]): AboutSocialLink[] {
     .filter((link) => link.label && link.url)
 }
 
-async function uploadAvatar(
-  supabase: Awaited<ReturnType<typeof createClient>>,
-  file: File
-): Promise<string> {
-  const ext = file.name.split(".").pop() || "jpg"
-  const path = `about/avatar/${crypto.randomUUID()}.${ext}`
-  const { error } = await supabase.storage.from("media").upload(path, file, { upsert: true })
-  if (error) throw new Error(`Failed to upload photo: ${error.message}`)
-  const { data } = supabase.storage.from("media").getPublicUrl(path)
-  return data.publicUrl
-}
-
 export async function saveAboutProfile(data: AboutFormData): Promise<AboutProfile> {
   const supabase = await createClient()
   const { data: authData } = await supabase.auth.getUser()
@@ -63,8 +52,9 @@ export async function saveAboutProfile(data: AboutFormData): Promise<AboutProfil
   const existing = await getAboutProfile()
 
   let avatarUrl = data.clearAvatar ? null : data.avatarUrl
-  if (data.avatarFile) {
-    avatarUrl = await uploadAvatar(supabase, data.avatarFile)
+  if (data.uploadedAvatarPath) {
+    const path = parseUploadedPath(data.uploadedAvatarPath, mediaFolder.aboutAvatar)
+    avatarUrl = supabase.storage.from(MEDIA_BUCKET).getPublicUrl(path).data.publicUrl
   }
 
   const payload = {

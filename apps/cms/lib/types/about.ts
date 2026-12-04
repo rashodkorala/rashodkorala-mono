@@ -35,7 +35,8 @@ export interface AboutFormData {
   displayName: string
   bioMd: string
   avatarUrl: string | null
-  avatarFile?: File | null
+  /** A portrait just uploaded to `about/avatar/`; replaces the current one. */
+  uploadedAvatarPath?: string | null
   clearAvatar?: boolean
   socialLinks: AboutSocialLink[]
 }
