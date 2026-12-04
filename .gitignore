@@ -34,6 +34,13 @@ yarn-error.log*
 # Vercel
 .vercel
 
+# Cloudflare Workers (wrangler, vinext)
+.wrangler
+.dev.vars*
+.cloudflare
+.vinext
+dist
+
 # Testing
 coverage
 
