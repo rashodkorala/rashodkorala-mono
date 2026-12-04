@@ -27,6 +27,8 @@ import {
 import type { Photo, PhotoInsert, CameraSettings } from "@/lib/types/photo"
 import { createPhoto, updatePhoto } from "@/lib/actions/photos"
 import { downscaleToDataUrl } from "@/lib/images/downscale"
+import { uploadMedia } from "@/lib/storage/upload-media"
+import { mediaFolder } from "@/lib/storage/media"
 
 interface PhotoFormProps {
   photo?: Photo | null
@@ -125,15 +127,6 @@ export function PhotoForm({ photo, open, onOpenChange }: PhotoFormProps) {
     setPreviewUrl(url)
   }
 
-  const generateUniqueName = (file: File) => {
-    const extension = file.name.split(".").pop() ?? "jpg"
-    const randomPart =
-      typeof crypto !== "undefined" && crypto.randomUUID
-        ? crypto.randomUUID()
-        : Math.random().toString(36).slice(2)
-    return `${randomPart}.${extension}`
-  }
-
   const titleFromFileName = (fileName: string) => {
     const base = fileName.replace(/\.[^/.]+$/, "").trim()
     return base || "Untitled"
@@ -211,23 +204,7 @@ export function PhotoForm({ photo, open, onOpenChange }: PhotoFormProps) {
           throw new Error("You must be logged in to upload photos")
         }
 
-        const uniqueName = generateUniqueName(selectedFile)
-        const filePath = `photography/${uniqueName}`
-
-        const { error: storageError } = await supabase.storage
-          .from("media")
-          .upload(filePath, selectedFile)
-
-        if (storageError) {
-          console.error("[PhotoForm] Storage upload error:", storageError)
-          throw new Error(`Failed to upload image: ${storageError.message}`)
-        }
-
-        const {
-          data: { publicUrl },
-        } = supabase.storage.from("media").getPublicUrl(filePath)
-
-        imageUrl = publicUrl
+        imageUrl = (await uploadMedia(selectedFile, mediaFolder.photography)).publicUrl
       }
 
       // If editing and no new file selected, use existing imageUrl

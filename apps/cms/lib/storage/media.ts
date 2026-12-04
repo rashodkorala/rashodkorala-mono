@@ -14,6 +14,7 @@ export interface UploadedMedia {
 }
 
 export const mediaFolder = {
+  photography: "photography",
   projectMedia: "projects/media",
   aboutAvatar: "about/avatar",
   caseStudyCover: (slug: string) => `case-studies/${slug}/cover`,

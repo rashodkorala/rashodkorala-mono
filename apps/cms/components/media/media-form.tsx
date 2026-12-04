@@ -3,7 +3,6 @@
 import { useState } from "react"
 import { useRouter } from "next/navigation"
 import { toast } from "sonner"
-import { createClient } from "@/lib/supabase/client"
 import {
   Dialog,
   DialogContent,
@@ -27,16 +26,11 @@ import { Checkbox } from "@/components/ui/checkbox"
 import type { MediaItem, MediaInsert } from "@/lib/types/media"
 import { createMedia, updateMedia } from "@/lib/actions/media"
 import Image from "next/image"
+import { uploadMedia } from "@/lib/storage/upload-media"
 interface MediaFormProps {
   isOpen: boolean
   onClose: (shouldRefresh?: boolean) => void
   editingMedia: MediaItem | null
-}
-
-const generateUniqueName = (file: File) => {
-  const extension = file.name.split(".").pop() ?? ""
-  const randomPart = typeof crypto !== "undefined" && crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2)
-  return `${randomPart}.${extension}`
 }
 
 const getFileType = (mimeType: string): string => {
@@ -92,7 +86,6 @@ const previewUrlFor = (editingMedia: MediaItem | null) =>
 
 export function MediaForm({ isOpen, onClose, editingMedia }: MediaFormProps) {
   const router = useRouter()
-  const supabase = createClient()
   const isEditing = !!editingMedia
 
   const [formData, setFormData] = useState<MediaFormData>(() => formDataFor(editingMedia))
@@ -169,23 +162,9 @@ export function MediaForm({ isOpen, onClose, editingMedia }: MediaFormProps) {
           throw new Error("Replacing existing file is not supported yet. Remove and upload a new asset.")
         }
 
-        const uniqueName = generateUniqueName(selectedFile)
-        // Use folder path if specified, otherwise upload to root
-        filePath = formData.folder ? `${formData.folder}/${uniqueName}` : uniqueName
-        
-        const { error: uploadError } = await supabase.storage
-          .from("media")
-          .upload(filePath, selectedFile)
-
-        if (uploadError) {
-          throw uploadError
-        }
-
-        const { data: { publicUrl } } = supabase.storage
-          .from("media")
-          .getPublicUrl(filePath)
-
-        fileUrl = publicUrl
+        const uploaded = await uploadMedia(selectedFile, formData.folder)
+        filePath = uploaded.path
+        fileUrl = uploaded.publicUrl
       }
 
       if (isEditing && editingMedia) {

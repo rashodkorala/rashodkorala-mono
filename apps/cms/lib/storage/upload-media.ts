@@ -4,10 +4,11 @@ import { MEDIA_BUCKET, type UploadedMedia } from "@/lib/storage/media"
 // Every upload gets a fresh UUID name and is never overwritten, so caches may keep it for a year.
 const CACHE_CONTROL_SECONDS = "31536000"
 
-/** Uploads a file from the browser straight to `folder` in the media bucket. */
+/** Uploads a file from the browser straight to `folder` ("" for the bucket root) in the media bucket. */
 export async function uploadMedia(file: File, folder: string): Promise<UploadedMedia> {
   const ext = /\.([A-Za-z0-9]+)$/.exec(file.name)?.[1] ?? "bin"
-  const path = `${folder}/${crypto.randomUUID()}.${ext}`
+  const name = `${crypto.randomUUID()}.${ext}`
+  const path = folder ? `${folder}/${name}` : name
   // The bucket rejects video/quicktime, so .mov files go up as video/mp4. Storage takes the
   // type from the Blob itself, not from the contentType option.
   const body = file.type === "video/quicktime" ? new Blob([file], { type: "video/mp4" }) : file
