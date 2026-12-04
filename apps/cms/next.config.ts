@@ -1,5 +1,4 @@
 import type { NextConfig } from "next";
-import createMDX from "@next/mdx";
 import path from "path";
 
 const nextConfig: NextConfig = {
@@ -13,7 +12,6 @@ const nextConfig: NextConfig = {
   },
   // Set output file tracing root to the workspace root for monorepo support
   outputFileTracingRoot: path.join(__dirname, "../.."),
-  pageExtensions: ["js", "jsx", "md", "mdx", "ts", "tsx"],
   // "Work" was split into Projects and Satahan (case studies); keep old bookmarks working.
   async redirects() {
     return [
@@ -73,13 +71,4 @@ const nextConfig: NextConfig = {
   },
 };
 
-const withMDX = createMDX({
-  // MDX options for file-based MDX pages (like docs)
-});
-
-// @next/mdx imports `NextConfig` from whichever `next` the installer hoists.
-// This repo has 15.0.5, 15.3.6, and 15.5.9, so that type can disagree with
-// this app's config even though the wrapper only passes the object through.
-type MDXNextConfig = Parameters<typeof withMDX>[0];
-
-export default withMDX(nextConfig as MDXNextConfig);
+export default nextConfig;

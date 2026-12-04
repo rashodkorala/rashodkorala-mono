@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { usePathname } from "next/navigation";
 import ThemeToggle from "@/src/components/theme-toggle";
 import {
@@ -29,13 +29,10 @@ function getMobilePageLabel(pathname: string): string {
 
 export default function TopBar() {
   const pathname = usePathname();
-  const [active, setActive] = useState("");
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-
-  useEffect(() => {
-    setActive(getActiveNavSectionId(pathname));
-    setIsMobileMenuOpen(false);
-  }, [pathname]);
+  const active = getActiveNavSectionId(pathname);
+  // The menu belongs to the page it was opened on, so navigating closes it.
+  const [menuOpenOn, setMenuOpenOn] = useState<string | null>(null);
+  const isMobileMenuOpen = menuOpenOn === pathname;
 
   const backTarget  = getBackTarget(pathname);
   const mobileLabel = getMobilePageLabel(pathname);
@@ -104,7 +101,7 @@ export default function TopBar() {
             type="button"
             aria-label="Toggle navigation menu"
             aria-expanded={isMobileMenuOpen}
-            onClick={() => setIsMobileMenuOpen((prev) => !prev)}
+            onClick={() => setMenuOpenOn(isMobileMenuOpen ? null : pathname)}
             className="group inline-flex h-fib-34 w-fib-34 items-center justify-center rounded-md border border-line-strong text-body transition-colors hover:border-line-hover"
           >
             <span className="sr-only">Menu</span>

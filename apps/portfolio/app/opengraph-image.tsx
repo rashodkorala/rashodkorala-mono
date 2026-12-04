@@ -29,7 +29,6 @@ export default async function OGImage() {
           position: "relative",
         }}
       >
-        {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={markDataUri("#ffffff")}
           width={Math.round(44 * MARK_ASPECT)}
