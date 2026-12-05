@@ -1,5 +1,5 @@
 import Link from "next/link";
-import Image from "next/image";
+import { MediaImage } from "@rashodkorala/image";
 import { poppins, satoshi } from "@/lib/font";
 import type { ProjectItem } from "@/lib/entries";
 
@@ -35,7 +35,7 @@ function ProjectCard({ item }: { item: ProjectItem }) {
       <Link href={`/projects/${item.slug}`} className="pf-link">
         <div className="pf-frame">
           {item.cover ? (
-            <Image
+            <MediaImage
               src={item.cover.src}
               alt={item.title}
               fill
@@ -294,7 +294,7 @@ export default function ProjectsPageContent({ items }: ProjectsPageContentProps)
                   background: app.frame,
                   border: "1px solid var(--color-border-subtle)",
                 }}>
-                  <Image
+                  <MediaImage
                     src={app.image}
                     alt={app.alt}
                     fill

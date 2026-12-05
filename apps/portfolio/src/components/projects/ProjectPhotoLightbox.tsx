@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import { MediaImage } from "@rashodkorala/image";
 import { useCallback, useEffect, useId, useRef } from "react";
 import { createPortal } from "react-dom";
 import { useIsClient } from "@/lib/use-is-client";
@@ -158,7 +158,7 @@ export default function ProjectPhotoLightbox({
                 }}
               />
             ) : (
-              <Image
+              <MediaImage
                 key={src}
                 src={src}
                 alt={`${projectTitle} — image ${safeIndex + 1} of ${images.length}`}

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Image from "next/image";
+import { MediaImage } from "@rashodkorala/image";
 import Link from "next/link";
 import { ArrowRight, Martini, Ruler, ShieldCheck, WifiOff } from "lucide-react";
 import PageShell from "@/src/components/page-shell";
@@ -106,7 +106,7 @@ export default function InkBarMarketingPage() {
             <div className="absolute inset-8 rounded-full bg-[#b57b31]/20 blur-3xl" aria-hidden="true" />
             <div className="relative rounded-[2.75rem] border border-line-strong bg-[#080706] p-2 shadow-2xl shadow-black/35">
               <div className="overflow-hidden rounded-[2.25rem] bg-[#f7f2e8]">
-                <Image
+                <MediaImage
                   src="/inkbar/scaler.png"
                   alt="InkBar on iPhone showing a Negroni cocktail scaling screen."
                   width={1320}
@@ -152,7 +152,7 @@ export default function InkBarMarketingPage() {
                 className={`group ${index === 0 ? "sm:col-span-2 xl:col-span-2" : ""}`}
               >
                 <div className="overflow-hidden rounded-md border border-line bg-[#f7f2e8] shadow-xl shadow-black/10 transition duration-300 group-hover:-translate-y-1 group-hover:shadow-black/20">
-                  <Image
+                  <MediaImage
                     src={screenshot.src}
                     alt={screenshot.alt}
                     width={1320}

@@ -18,5 +18,11 @@
   "engines": {
     "node": ">=20.9.0"
   },
-  "packageManager": "pnpm@9.0.0"
+  "packageManager": "pnpm@9.0.0",
+  "pnpm": {
+    "overrides": {
+      "miniflare": "5.20261201.0-beta",
+      "workerd": "1.20261201.1"
+    }
+  }
 }

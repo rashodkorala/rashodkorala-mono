@@ -1,6 +1,6 @@
-import { readFile } from "node:fs/promises";
-import { join } from "node:path";
 import { ImageResponse } from "next/og";
+// Inlined into the Worker bundle as a data URL: a Worker has no file system to read from.
+import satoshiDataUrl from "../assets/fonts/Satoshi-Light.ttf?inline";
 import { MARK_ASPECT, markDataUri } from "@rashodkorala/brand";
 
 export const alt = "Rashod Korala | Software Developer";
@@ -8,10 +8,8 @@ export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
 export default async function OGImage() {
-  // Bundled with the app: satori can't read woff2, and remote font URLs rot.
-  const satoshi = await readFile(
-    join(process.cwd(), "assets/fonts/Satoshi-Light.ttf")
-  );
+  // satori can't read woff2, and remote font URLs rot, so the TTF ships with the app.
+  const satoshi = Uint8Array.from(atob(satoshiDataUrl.split(",")[1]), (c) => c.charCodeAt(0));
 
   return new ImageResponse(
     (
@@ -87,7 +85,7 @@ export default async function OGImage() {
       fonts: [
         {
           name: "Satoshi",
-          data: satoshi,
+          data: satoshi.buffer,
           style: "normal",
           weight: 300,
         },
