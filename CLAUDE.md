@@ -3,32 +3,36 @@
 ## Project Overview
 
 pnpm monorepo with 3 Next.js apps sharing a Supabase (PostgreSQL) backend.
+Each app is built with [vinext](https://github.com/cloudflare/vinext) (Next.js API on Vite) and runs as a Cloudflare Worker on the free plan (10 ms CPU and 128 MB memory per request).
 
 ## Quick Reference
 
 | App | Path | Port | Framework | Purpose |
 |-----|------|------|-----------|---------|
-| CMS | `apps/cms` | 3000 | Next.js 16.5 + React 19.3 | Content management dashboard |
-| Photos | `apps/photos` | 3001 | Next.js 16.5 + React 19.3 | Photo gallery |
-| Portfolio | `apps/portfolio` | 3002 | Next.js 16.5 + React 19.3 | Portfolio website |
+| CMS | `apps/cms` | 3000 | Next.js 16.5 API on vinext + React 19.3 | Content management dashboard |
+| Photos | `apps/photos` | 3001 | Next.js 16.5 API on vinext + React 19.3 | Photo gallery |
+| Portfolio | `apps/portfolio` | 3002 | Next.js 16.5 API on vinext + React 19.3 | Portfolio website |
 
 ## Commands
 
 ```bash
-pnpm dev              # Run all apps
+pnpm dev              # Run all apps (vite dev on workerd)
 pnpm dev:cms          # CMS only (port 3000)
-pnpm dev:portfolio    # Portfolio only
-pnpm dev:photos       # Photos only
-pnpm build            # Build all apps
+pnpm dev:portfolio    # Portfolio only (port 3002)
+pnpm dev:photos       # Photos only (port 3001)
+pnpm build            # Build all apps into .cloudflare/output
+pnpm --filter <app> start   # Serve an app's built Worker locally (vite preview)
+pnpm deploy:<app>     # Deploy one app's Worker (vinext-cloudflare deploy; needs a Cloudflare login)
 pnpm lint             # Lint all apps
-pnpm clean            # Remove .next dirs
-pnpm clean:all        # Remove .next + node_modules
+pnpm clean            # Remove build output
+pnpm clean:all        # Remove build output + node_modules
 ```
 
 ## Tech Stack
 
 - **Runtime:** Node.js 24 (`.nvmrc`; Next 16 needs 20.9+), pnpm 9.0.0
-- **Framework:** Next.js 16 (App Router, Turbopack builds), TypeScript 5
+- **Framework:** Next.js 16 App Router API, built and served by vinext 1.4 on Vite 8, TypeScript 5
+- **Hosting:** Cloudflare Workers (free plan), one Worker per app: `rashodkorala-portfolio`, `rashodkorala-cms`, `rashodkorala-photos`
 - **Styling:** Tailwind CSS, Radix UI / shadcn/ui (CMS)
 - **Database:** Supabase PostgreSQL with RLS
 - **Auth:** Supabase Auth (email/password)
@@ -102,6 +106,14 @@ Server actions receive only the new storage paths and accept them through `parse
 
 **Important:** `content_md` (case study body) is stored inline in the DB, NOT in storage.
 
+## Images
+
+`next/image` is not used for Supabase media: vinext's optimizer only reads local files and ignores custom loaders.
+Portfolio and photos render images with `MediaImage` from `packages/image` (`@rashodkorala/image`), an `<img>` whose srcset points at the app's `/img` route (`app/img/route.ts`).
+The route accepts only Supabase `media` bucket URLs and raster files in `/public`, at the widths in `MEDIA_WIDTHS` (384, 640, 1080, 1600, 2048), resizes through the Cloudflare Images binding, caches each format, and redirects to the original when a transform fails (including Images' 5,000 free unique transforms a month running out).
+Keep the width list short: unique transforms are about stored images x widths.
+The CMS renders plain `<img>` on purpose.
+
 ## Key Files by Concern
 
 ### Authentication & Authorization
@@ -114,8 +126,6 @@ Server actions receive only the new storage paths and accept them through `parse
 - `apps/cms/app/api/projects/route.ts` — GET published projects (queries `projects` table)
 - `apps/cms/app/api/projects/[slug]/route.ts` — GET project by slug
 - `apps/cms/app/api/analyze-photo/route.ts` — POST image to OpenAI Vision
-- `apps/cms/app/api/generate-project-content/route.ts` — POST AI content generation
-- `apps/cms/app/api/generate-project-from-questions/route.ts` — POST AI questionnaire
 - `apps/cms/app/auth/confirm/route.ts` — Email confirmation callback
 
 ### Server Actions (CMS)
@@ -136,12 +146,16 @@ Server actions receive only the new storage paths and accept them through `parse
 - `apps/portfolio/lib/supabase/cached-case-studies.ts` — unstable_cache wrappers, tags: ['case-studies']
 
 ### Configuration
-- `apps/cms/next.config.ts` — MDX + image optimization config
-- `apps/photos/next.config.ts` — Image domains
-- `apps/portfolio/next.config.js` — Strict mode + image patterns
+- `apps/*/next.config.*` — Next config that vinext reads (redirects, rewrites, transpilePackages); no image settings, see Images
+- `apps/*/vite.config.ts` — vinext + Cloudflare Vite plugin; the portfolio also sets its caches (Workers Cache for pages, KV for `unstable_cache` data)
+- `apps/*/cloudflare.config.ts` — Worker name, bindings (`ASSETS`, `IMAGES`, `VINEXT_KV_CACHE`) and declared secrets
+- Root `package.json` `pnpm.overrides` pins one `workerd`/`miniflare`: `cf` and `@cloudflare/vite-plugin` pin different builds, and pnpm then links the wrong binary
 - `apps/cms/components.json` — shadcn/ui registry
 
 ## Environment Variables
+
+`NEXT_PUBLIC_*` values (and `DITHERTOOL_URL`) are read at build time from `.env.local` or the build environment.
+Every other value is a Worker secret, declared with `bindings.secret()` in the app's `cloudflare.config.ts`: set it with the Cloudflare dashboard or CLI for deploys, and in a gitignored `apps/<app>/.dev.vars` for local `dev`/`start` (`.env.local` does not reach the Worker at runtime).
 
 ```
 # Required (all apps)
@@ -167,8 +181,7 @@ PORTFOLIO_REVALIDATE_SECRET
 DITHERTOOL_URL                    # optional; dither tool deployment origin, proxied at /dithertool (build-time)
 
 # Photos App (server-only)
-SUPABASE_ANON_KEY                 # optional; falls back to NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
-CONTACT_FORM_KEY
+CONTACT_FORM_KEY                  # Web3Forms access key
 
 # Analytics
 NEXT_PUBLIC_POSTHOG_KEY
