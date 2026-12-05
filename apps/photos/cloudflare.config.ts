@@ -4,6 +4,8 @@ export default defineConfig({
   worker: defineWorker({
     name: "rashodkorala-photos",
     entrypoint: "vinext/server/fetch-handler",
+    // Workers Logs: per-request CPU time, status, and console output (free up to 200k lines a day).
+    observability: { enabled: true },
     compatibilityDate: "2026-12-05",
     assets: {
       htmlHandling: "none",
@@ -13,8 +15,6 @@ export default defineConfig({
     env: {
       ASSETS: bindings.assets(),
       IMAGES: bindings.images(),
-      // Web3Forms access key for the contact form.
-      CONTACT_FORM_KEY: bindings.secret(),
     },
   }),
 });

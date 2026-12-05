@@ -14,9 +14,9 @@
     "lint": "pnpm --filter \"./apps/*\" lint",
     "clean": "pnpm --filter \"./apps/*\" exec rm -rf node_modules .next .cloudflare .vinext dist",
     "clean:all": "rm -rf node_modules && pnpm clean",
-    "deploy:cms": "pnpm --filter @rashodkorala/cms deploy",
-    "deploy:portfolio": "pnpm --filter @rashodkorala/portfolio deploy",
-    "deploy:photos": "pnpm --filter @rashodkorala/photos deploy"
+    "deploy:cms": "pnpm --filter @rashodkorala/cms run deploy",
+    "deploy:portfolio": "pnpm --filter @rashodkorala/portfolio run deploy",
+    "deploy:photos": "pnpm --filter @rashodkorala/photos run deploy"
   },
   "engines": {
     "node": ">=20.9.0"

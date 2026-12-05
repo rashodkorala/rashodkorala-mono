@@ -155,7 +155,10 @@ The CMS renders plain `<img>` on purpose.
 ## Environment Variables
 
 `NEXT_PUBLIC_*` values (and `DITHERTOOL_URL`) are read at build time from `.env.local` or the build environment.
-Every other value is a Worker secret, declared with `bindings.secret()` in the app's `cloudflare.config.ts`: set it with the Cloudflare dashboard or CLI for deploys, and in a gitignored `apps/<app>/.dev.vars` for local `dev`/`start` (`.env.local` does not reach the Worker at runtime).
+Every other value is a Worker secret, read through `process.env` at runtime (`.env.local` does not reach the Worker).
+Locally they come from a gitignored `apps/<app>/.dev.vars`.
+Only secrets an app cannot run without are declared with `bindings.secret()` in its `cloudflare.config.ts` (today just the portfolio's `PORTFOLIO_REVALIDATE_SECRET`), because a declared secret blocks deploys while it has no value.
+Upload secrets with `npx cf deploy --prebuilt --secrets-file <file>` after `pnpm build` (this also creates a new Worker), or `npx cf workers secrets update` on an existing one; plain redeploys keep them.
 
 ```
 # Required (all apps)
