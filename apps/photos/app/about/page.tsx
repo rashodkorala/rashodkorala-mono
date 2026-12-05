@@ -22,15 +22,6 @@ export const metadata: Metadata = {
         description: "Meet Rashod Korala, a professional photographer based in St. John's, working worldwide. Specializing in architecture, interior spaces, nature, street, and artistic photography.",
         url: "https://photos.rashodkorala.com/about",
         siteName: "Rashod Korala Photography",
-        images: [
-            {
-                url: "/og-image.jpg",
-                width: 1200,
-                height: 630,
-                alt: "Rashod Korala - Professional Photographer Specializing in Architecture and Artistic Photography",
-                type: "image/jpeg",
-            }
-        ],
         locale: "en_US",
         type: "profile",
     },
@@ -38,7 +29,6 @@ export const metadata: Metadata = {
         card: "summary_large_image",
         title: "About | Rashod Korala Photography | Professional Photographer",
         description: "Meet Rashod Korala, a professional photographer based in St. John's, working worldwide. Specializing in architecture, interior spaces, nature, street, and artistic photography.",
-        images: ["/og-image.jpg"],
         creator: "@rashodkorala",
     }
 };

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Image from "next/image";
+import { MediaImage } from "@rashodkorala/image";
 import Link from "next/link";
 import { ArrowRight, Martini, Sun } from "lucide-react";
 import PageShell from "@/src/components/page-shell";
@@ -60,7 +60,7 @@ export default function AppsPage() {
             </div>
 
             <div className="relative mt-auto min-h-[20rem] overflow-hidden border-t border-line bg-[#f7f2e8]">
-              <Image
+              <MediaImage
                 src="/inkbar/scaler.png"
                 alt="InkBar cocktail scaler screen on iPhone."
                 width={1320}
@@ -96,7 +96,7 @@ export default function AppsPage() {
             </div>
 
             <div className="relative mt-auto min-h-[20rem] overflow-hidden border-t border-line bg-[#1a1816]">
-              <Image
+              <MediaImage
                 src="/moov/launch.png"
                 alt="MOOV welcome screen on iPhone."
                 width={1320}

@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import Image from "next/image";
+import { MediaImage } from "@rashodkorala/image";
 import {
     Select,
     SelectContent,
@@ -154,7 +154,7 @@ const PhotoGallery = ({
                         onClick={() => setSelectedPhoto(photo)}
                     >
                         <div className="relative overflow-hidden shadow-md hover:shadow-xl transition-all duration-300 aspect-[3/4]">
-                            <Image
+                            <MediaImage
                                 src={photo.image_url}
                                 alt={photo.alt_text || photo.title}
                                 fill
@@ -187,7 +187,7 @@ const PhotoGallery = ({
                             className="relative max-w-5xl max-h-full"
                             onClick={(e) => e.stopPropagation()}
                         >
-                            <Image
+                            <MediaImage
                                 src={selectedPhoto.image_url}
                                 alt={selectedPhoto.alt_text || selectedPhoto.title}
                                 className="max-w-full max-h-full object-contain"

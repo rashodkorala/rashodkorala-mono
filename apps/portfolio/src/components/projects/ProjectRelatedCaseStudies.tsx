@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { MediaImage } from "@rashodkorala/image";
 import Link from "next/link";
 import { ArrowUpRight, BookOpen } from "lucide-react";
 import type { CaseStudy } from "@/lib/types";
@@ -58,7 +58,7 @@ export default function ProjectRelatedCaseStudies({
                 )}
               >
                 {thumb ? (
-                  <Image
+                  <MediaImage
                     src={mediaUrl(thumb)}
                     alt={cs.title}
                     fill

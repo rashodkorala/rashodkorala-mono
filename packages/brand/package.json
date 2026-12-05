@@ -6,19 +6,20 @@
   "types": "./src/index.ts",
   "exports": {
     ".": "./src/index.ts",
-    "./icon": "./src/icon.tsx",
     "./mark": "./src/mark.tsx"
   },
   "scripts": {
-    "lint": "echo 'No lint script'"
+    "images": "node scripts/render-images.mjs"
   },
   "peerDependencies": {
-    "next": "^16.0.0",
     "react": "^19.0.0"
   },
   "devDependencies": {
     "@types/node": "^20",
     "@types/react": "^19",
-    "typescript": "^5"
+    "typescript": "^5",
+    "satori": "0.33.5",
+    "@resvg/resvg-js": "2.6.2",
+    "react": "^19.3.1"
   }
 }

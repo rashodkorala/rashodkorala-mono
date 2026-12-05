@@ -22,15 +22,6 @@ export const metadata: Metadata = {
         description: "Get in touch with Rashod Korala for photography services, commissions, collaborations, print requests, or to discuss your project. Based in St. John's, working worldwide. Currently booking 2025.",
         url: "https://photos.rashodkorala.com/contact",
         siteName: "Rashod Korala Photography",
-        images: [
-            {
-                url: "/og-image.jpg",
-                width: 1200,
-                height: 630,
-                alt: "Contact Rashod Korala Photography - Book Your Photography Session",
-                type: "image/jpeg",
-            }
-        ],
         locale: "en_US",
         type: "website",
     },
@@ -38,7 +29,6 @@ export const metadata: Metadata = {
         card: "summary_large_image",
         title: "Contact | Rashod Korala Photography | Book Your Session",
         description: "Get in touch with Rashod Korala for photography services, commissions, collaborations, print requests, or to discuss your project. Based in St. John's, working worldwide.",
-        images: ["/og-image.jpg"],
         creator: "@rashodkorala",
     }
 };

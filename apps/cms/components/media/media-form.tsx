@@ -25,7 +25,6 @@ import { Textarea } from "@/components/ui/textarea"
 import { Checkbox } from "@/components/ui/checkbox"
 import type { MediaItem, MediaInsert } from "@/lib/types/media"
 import { createMedia, updateMedia } from "@/lib/actions/media"
-import Image from "next/image"
 import { uploadMedia } from "@/lib/storage/upload-media"
 interface MediaFormProps {
   isOpen: boolean
@@ -221,12 +220,10 @@ export function MediaForm({ isOpen, onClose, editingMedia }: MediaFormProps) {
             />
             {previewUrl && (
               <div className="mt-2">
-                <Image
+                <img
                   src={previewUrl as string}
                   alt="Preview"
                   className="max-w-full h-48 object-contain rounded-lg border"
-                  width={100}
-                  height={100}
                 />
               </div>
             )}

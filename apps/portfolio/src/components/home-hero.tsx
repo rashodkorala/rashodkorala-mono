@@ -1,6 +1,6 @@
 'use client'
 import type { ReactNode } from "react";
-import Image from "next/image";
+import { MediaImage } from "@rashodkorala/image";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { poppins } from "@/lib/font";
@@ -264,13 +264,12 @@ export default function HomeHero({ imageSrc, displayName, bio, socials }: HomeHe
             transition={{ duration: 1.4, delay: 0.3, ease }}
           >
             {imageSrc ? (
-              <Image
+              <MediaImage
                 src={imageSrc}
                 alt={displayName?.trim() || "Rashod Korala"}
                 fill
                 sizes={HERO_PORTRAIT_SIZES}
                 className="object-cover object-[center_20%] grayscale"
-                quality={88}
                 priority
               />
             ) : (
