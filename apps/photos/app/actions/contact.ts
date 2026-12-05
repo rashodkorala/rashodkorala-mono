@@ -28,8 +28,12 @@ export async function submitContactForm(data: ContactFormData): Promise<{ succes
             }),
         });
 
-        const result = await response.json();
-        return { success: result.success, message: result.message };
+        // Web3Forms replies { success, message } for both accepted and rejected submissions.
+        const result = (await response.json()) as { success?: unknown; message?: unknown };
+        return {
+            success: result.success === true,
+            message: typeof result.message === "string" ? result.message : "Failed to send message. Please try again.",
+        };
     } catch (error) {
         console.error("Contact form submission error:", error);
         return { success: false, message: "Failed to send message. Please try again." };
