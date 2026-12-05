@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
 import { createClient } from "@/lib/supabase/server"
+import { chatCompletionSchema } from "@/lib/photo-analysis"
 
 /** A 1024px JPEG at quality 0.85 is a few hundred KB; this leaves headroom. */
 const MAX_IMAGE_CHARS = 4_000_000
@@ -92,8 +93,8 @@ Focus on:
             )
         }
 
-        const data = await response.json()
-        const content = data.choices[0]?.message?.content
+        const data = chatCompletionSchema.safeParse(await response.json())
+        const content = data.success ? data.data.choices[0]?.message.content : null
 
         if (!content) {
             return NextResponse.json(

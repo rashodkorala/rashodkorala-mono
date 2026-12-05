@@ -119,6 +119,9 @@ importers:
       '@tiptap/suggestion':
         specifier: ^3.31.3
         version: 3.31.3(@floating-ui/dom@1.8.0)(@tiptap/core@3.31.3(@tiptap/pm@3.31.3))(@tiptap/pm@3.31.3)
+      '@vinext/cloudflare':
+        specifier: ^1.5.0
+        version: 1.5.0(@cloudflare/vite-plugin@2.0.0-rc.9(@types/node@20.19.33)(vite@8.3.0(@types/node@20.19.33)(jiti@1.21.7)(terser@5.51.4)(yaml@2.8.2))(workerd@1.20261201.1))(cf@1.0.0-rc.7(@types/node@20.19.33))(vinext@1.4.7(@types/node@20.19.33)(@vitejs/plugin-react@6.3.1(vite@8.3.0(@types/node@20.19.33)(jiti@1.21.7)(terser@5.51.4)(yaml@2.8.2)))(@vitejs/plugin-rsc@0.5.41(react-dom@19.3.1(react@19.3.1))(react-server-dom-webpack@19.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(webpack@5.113.0(postcss@8.5.6)))(react@19.3.1)(vite@8.3.0(@types/node@20.19.33)(jiti@1.21.7)(terser@5.51.4)(yaml@2.8.2)))(next@16.5.0(@babel/core@7.29.0)(@opentelemetry/api@1.9.0)(@types/node@20.19.33)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react-server-dom-webpack@19.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(webpack@5.113.0(postcss@8.5.6)))(react@19.3.1)(vite@8.3.0(@types/node@20.19.33)(jiti@1.21.7)(terser@5.51.4)(yaml@2.8.2)))
       class-variance-authority:
         specifier: ^0.7.1
         version: 0.7.1
@@ -149,6 +152,9 @@ importers:
       react-markdown:
         specifier: ^10.1.0
         version: 10.1.0(@types/react@19.3.3)(react@19.3.1)
+      react-server-dom-webpack:
+        specifier: ^19.3.1
+        version: 19.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(webpack@5.113.0(postcss@8.5.6))
       recharts:
         specifier: 2.15.4
         version: 2.15.4(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -167,10 +173,16 @@ importers:
       vaul:
         specifier: ^1.1.2
         version: 1.1.2(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      vinext:
+        specifier: ^1.4.7
+        version: 1.4.7(@types/node@20.19.33)(@vitejs/plugin-react@6.3.1(vite@8.3.0(@types/node@20.19.33)(jiti@1.21.7)(terser@5.51.4)(yaml@2.8.2)))(@vitejs/plugin-rsc@0.5.41(react-dom@19.3.1(react@19.3.1))(react-server-dom-webpack@19.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(webpack@5.113.0(postcss@8.5.6)))(react@19.3.1)(vite@8.3.0(@types/node@20.19.33)(jiti@1.21.7)(terser@5.51.4)(yaml@2.8.2)))(next@16.5.0(@babel/core@7.29.0)(@opentelemetry/api@1.9.0)(@types/node@20.19.33)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react-server-dom-webpack@19.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(webpack@5.113.0(postcss@8.5.6)))(react@19.3.1)(vite@8.3.0(@types/node@20.19.33)(jiti@1.21.7)(terser@5.51.4)(yaml@2.8.2))
       zod:
         specifier: ^4.1.12
         version: 4.3.6
     devDependencies:
+      '@cloudflare/vite-plugin':
+        specifier: ^2.0.0-rc.0
+        version: 2.0.0-rc.9(@types/node@20.19.33)(vite@8.3.0(@types/node@20.19.33)(jiti@1.21.7)(terser@5.51.4)(yaml@2.8.2))(workerd@1.20261201.1)
       '@types/node':
         specifier: ^20
         version: 20.19.33
@@ -180,9 +192,18 @@ importers:
       '@types/react-dom':
         specifier: ^19
         version: 19.3.0(@types/react@19.3.3)
+      '@vitejs/plugin-react':
+        specifier: ^6.3.1
+        version: 6.3.1(vite@8.3.0(@types/node@20.19.33)(jiti@1.21.7)(terser@5.51.4)(yaml@2.8.2))
+      '@vitejs/plugin-rsc':
+        specifier: ^0.5.41
+        version: 0.5.41(react-dom@19.3.1(react@19.3.1))(react-server-dom-webpack@19.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(webpack@5.113.0(postcss@8.5.6)))(react@19.3.1)(vite@8.3.0(@types/node@20.19.33)(jiti@1.21.7)(terser@5.51.4)(yaml@2.8.2))
       autoprefixer:
         specifier: ^10.4.20
         version: 10.4.24(postcss@8.5.6)
+      cf:
+        specifier: 1.0.0-rc.7
+        version: 1.0.0-rc.7(@types/node@20.19.33)
       eslint:
         specifier: ^9
         version: 9.39.2(jiti@1.21.7)
@@ -201,6 +222,9 @@ importers:
       typescript:
         specifier: ^5
         version: 5.9.3
+      vite:
+        specifier: 8.3.0
+        version: 8.3.0(@types/node@20.19.33)(jiti@1.21.7)(terser@5.51.4)(yaml@2.8.2)
 
   apps/photos:
     dependencies:
@@ -8467,6 +8491,14 @@ snapshots:
       '@cloudflare/vite-plugin': 2.0.0-rc.9(@types/node@20.19.33)(vite@8.3.0(@types/node@20.19.33)(jiti@1.21.7)(terser@5.51.4)(yaml@2.8.2))(workerd@1.20261201.1)
       cf: 1.0.0-rc.7(@types/node@20.19.33)
 
+  '@vinext/cloudflare@1.5.0(@cloudflare/vite-plugin@2.0.0-rc.9(@types/node@20.19.33)(vite@8.3.0(@types/node@20.19.33)(jiti@1.21.7)(terser@5.51.4)(yaml@2.8.2))(workerd@1.20261201.1))(cf@1.0.0-rc.7(@types/node@20.19.33))(vinext@1.4.7(@types/node@20.19.33)(@vitejs/plugin-react@6.3.1(vite@8.3.0(@types/node@20.19.33)(jiti@1.21.7)(terser@5.51.4)(yaml@2.8.2)))(@vitejs/plugin-rsc@0.5.41(react-dom@19.3.1(react@19.3.1))(react-server-dom-webpack@19.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(webpack@5.113.0(postcss@8.5.6)))(react@19.3.1)(vite@8.3.0(@types/node@20.19.33)(jiti@1.21.7)(terser@5.51.4)(yaml@2.8.2)))(next@16.5.0(@babel/core@7.29.0)(@opentelemetry/api@1.9.0)(@types/node@20.19.33)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react-server-dom-webpack@19.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(webpack@5.113.0(postcss@8.5.6)))(react@19.3.1)(vite@8.3.0(@types/node@20.19.33)(jiti@1.21.7)(terser@5.51.4)(yaml@2.8.2)))':
+    dependencies:
+      '@cloudflare/workers-response-store': 1.2.1
+      vinext: 1.4.7(@types/node@20.19.33)(@vitejs/plugin-react@6.3.1(vite@8.3.0(@types/node@20.19.33)(jiti@1.21.7)(terser@5.51.4)(yaml@2.8.2)))(@vitejs/plugin-rsc@0.5.41(react-dom@19.3.1(react@19.3.1))(react-server-dom-webpack@19.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(webpack@5.113.0(postcss@8.5.6)))(react@19.3.1)(vite@8.3.0(@types/node@20.19.33)(jiti@1.21.7)(terser@5.51.4)(yaml@2.8.2)))(next@16.5.0(@babel/core@7.29.0)(@opentelemetry/api@1.9.0)(@types/node@20.19.33)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react-server-dom-webpack@19.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(webpack@5.113.0(postcss@8.5.6)))(react@19.3.1)(vite@8.3.0(@types/node@20.19.33)(jiti@1.21.7)(terser@5.51.4)(yaml@2.8.2))
+    optionalDependencies:
+      '@cloudflare/vite-plugin': 2.0.0-rc.9(@types/node@20.19.33)(vite@8.3.0(@types/node@20.19.33)(jiti@1.21.7)(terser@5.51.4)(yaml@2.8.2))(workerd@1.20261201.1)
+      cf: 1.0.0-rc.7(@types/node@20.19.33)
+
   '@vinext/cloudflare@1.5.0(@cloudflare/vite-plugin@2.0.0-rc.9(@types/node@20.19.33)(vite@8.3.0(@types/node@20.19.33)(jiti@2.6.1)(terser@5.51.4)(yaml@2.8.2))(workerd@1.20261201.1))(cf@1.0.0-rc.7(@types/node@20.19.33))(vinext@1.4.7(@types/node@20.19.33)(@vitejs/plugin-react@6.3.1(vite@8.3.0(@types/node@20.19.33)(jiti@2.6.1)(terser@5.51.4)(yaml@2.8.2)))(@vitejs/plugin-rsc@0.5.41(react-dom@19.3.1(react@19.3.1))(react-server-dom-webpack@19.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(webpack@5.113.0))(react@19.3.1)(vite@8.3.0(@types/node@20.19.33)(jiti@2.6.1)(terser@5.51.4)(yaml@2.8.2)))(next@16.5.0(@babel/core@7.29.0)(@opentelemetry/api@1.9.0)(@types/node@20.19.33)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react-server-dom-webpack@19.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(webpack@5.113.0))(react@19.3.1)(vite@8.3.0(@types/node@20.19.33)(jiti@2.6.1)(terser@5.51.4)(yaml@2.8.2)))':
     dependencies:
       '@cloudflare/workers-response-store': 1.2.1
@@ -8503,6 +8535,23 @@ snapshots:
       vitefu: 1.1.4(vite@8.3.0(@types/node@20.19.33)(jiti@1.21.7)(terser@5.51.4)(yaml@2.8.2))
     optionalDependencies:
       react-server-dom-webpack: 19.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(webpack@5.113.0(lightningcss@1.33.0)(postcss@8.5.6))
+
+  '@vitejs/plugin-rsc@0.5.41(react-dom@19.3.1(react@19.3.1))(react-server-dom-webpack@19.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(webpack@5.113.0(postcss@8.5.6)))(react@19.3.1)(vite@8.3.0(@types/node@20.19.33)(jiti@1.21.7)(terser@5.51.4)(yaml@2.8.2))':
+    dependencies:
+      '@rolldown/pluginutils': 1.1.1
+      es-module-lexer: 3.0.5
+      estree-walker: 3.0.3
+      magic-string: 1.4.5
+      obug: 3.0.0
+      react: 19.3.1
+      react-dom: 19.3.1(react@19.3.1)
+      srvx: 1.0.8
+      strip-literal: 4.0.0
+      turbo-stream: 3.2.1
+      vite: 8.3.0(@types/node@20.19.33)(jiti@1.21.7)(terser@5.51.4)(yaml@2.8.2)
+      vitefu: 1.1.4(vite@8.3.0(@types/node@20.19.33)(jiti@1.21.7)(terser@5.51.4)(yaml@2.8.2))
+    optionalDependencies:
+      react-server-dom-webpack: 19.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(webpack@5.113.0(postcss@8.5.6))
 
   '@vitejs/plugin-rsc@0.5.41(react-dom@19.3.1(react@19.3.1))(react-server-dom-webpack@19.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(webpack@5.113.0))(react@19.3.1)(vite@8.3.0(@types/node@20.19.33)(jiti@2.6.1)(terser@5.51.4)(yaml@2.8.2))':
     dependencies:
@@ -10936,6 +10985,15 @@ snapshots:
       lightningcss: 1.33.0
       postcss: 8.5.6
 
+  minimizer-webpack-plugin@5.15.0(postcss@8.5.6)(webpack@5.113.0(postcss@8.5.6)):
+    dependencies:
+      jest-worker: 27.5.1
+      schema-utils: 4.8.6(webpack@5.113.0(postcss@8.5.6))
+      terser: 5.51.4
+      webpack: 5.113.0(postcss@8.5.6)
+    optionalDependencies:
+      postcss: 8.5.6
+
   minimizer-webpack-plugin@5.15.0(webpack@5.113.0):
     dependencies:
       jest-worker: 27.5.1
@@ -11526,6 +11584,15 @@ snapshots:
       webpack: 5.113.0(lightningcss@1.33.0)(postcss@8.5.6)
       webpack-sources: 3.7.1
 
+  react-server-dom-webpack@19.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(webpack@5.113.0(postcss@8.5.6)):
+    dependencies:
+      acorn-loose: 8.5.2
+      neo-async: 2.6.2
+      react: 19.3.1
+      react-dom: 19.3.1(react@19.3.1)
+      webpack: 5.113.0(postcss@8.5.6)
+      webpack-sources: 3.7.1
+
   react-server-dom-webpack@19.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(webpack@5.113.0):
     dependencies:
       acorn-loose: 8.5.2
@@ -11767,6 +11834,15 @@ snapshots:
       ajv-keywords: 5.1.0(ajv@8.20.0)
     optionalDependencies:
       webpack: 5.113.0(lightningcss@1.33.0)(postcss@8.5.6)
+
+  schema-utils@4.8.6(webpack@5.113.0(postcss@8.5.6)):
+    dependencies:
+      '@types/json-schema': 7.0.15
+      ajv: 8.20.0
+      ajv-formats: 3.0.1(ajv@8.20.0)
+      ajv-keywords: 5.1.0(ajv@8.20.0)
+    optionalDependencies:
+      webpack: 5.113.0(postcss@8.5.6)
 
   schema-utils@4.8.6(webpack@5.113.0):
     dependencies:
@@ -12532,6 +12608,26 @@ snapshots:
       - '@types/node'
       - next
 
+  vinext@1.4.7(@types/node@20.19.33)(@vitejs/plugin-react@6.3.1(vite@8.3.0(@types/node@20.19.33)(jiti@1.21.7)(terser@5.51.4)(yaml@2.8.2)))(@vitejs/plugin-rsc@0.5.41(react-dom@19.3.1(react@19.3.1))(react-server-dom-webpack@19.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(webpack@5.113.0(postcss@8.5.6)))(react@19.3.1)(vite@8.3.0(@types/node@20.19.33)(jiti@1.21.7)(terser@5.51.4)(yaml@2.8.2)))(next@16.5.0(@babel/core@7.29.0)(@opentelemetry/api@1.9.0)(@types/node@20.19.33)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react-server-dom-webpack@19.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(webpack@5.113.0(postcss@8.5.6)))(react@19.3.1)(vite@8.3.0(@types/node@20.19.33)(jiti@1.21.7)(terser@5.51.4)(yaml@2.8.2)):
+    dependencies:
+      '@unpic/react': 1.0.2(next@16.5.0(@babel/core@7.29.0)(@opentelemetry/api@1.9.0)(@types/node@20.19.33)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@vercel/og': 1.0.3(@types/node@20.19.33)
+      '@vinext/types': 1.0.2
+      '@vitejs/plugin-react': 6.3.1(vite@8.3.0(@types/node@20.19.33)(jiti@1.21.7)(terser@5.51.4)(yaml@2.8.2))
+      ipaddr.js: 2.5.0
+      magic-string: 0.30.21
+      react: 19.3.1
+      react-dom: 19.3.1(react@19.3.1)
+      vite: 8.3.0(@types/node@20.19.33)(jiti@1.21.7)(terser@5.51.4)(yaml@2.8.2)
+      vite-plugin-commonjs: 0.10.4
+      web-vitals: 4.2.4
+    optionalDependencies:
+      '@vitejs/plugin-rsc': 0.5.41(react-dom@19.3.1(react@19.3.1))(react-server-dom-webpack@19.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(webpack@5.113.0(postcss@8.5.6)))(react@19.3.1)(vite@8.3.0(@types/node@20.19.33)(jiti@1.21.7)(terser@5.51.4)(yaml@2.8.2))
+      react-server-dom-webpack: 19.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(webpack@5.113.0(postcss@8.5.6))
+    transitivePeerDependencies:
+      - '@types/node'
+      - next
+
   vinext@1.4.7(@types/node@20.19.33)(@vitejs/plugin-react@6.3.1(vite@8.3.0(@types/node@20.19.33)(jiti@2.6.1)(terser@5.51.4)(yaml@2.8.2)))(@vitejs/plugin-rsc@0.5.41(react-dom@19.3.1(react@19.3.1))(react-server-dom-webpack@19.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(webpack@5.113.0))(react@19.3.1)(vite@8.3.0(@types/node@20.19.33)(jiti@2.6.1)(terser@5.51.4)(yaml@2.8.2)))(next@16.5.0(@babel/core@7.29.0)(@opentelemetry/api@1.9.0)(@types/node@20.19.33)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react-server-dom-webpack@19.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(webpack@5.113.0))(react@19.3.1)(vite@8.3.0(@types/node@20.19.33)(jiti@2.6.1)(terser@5.51.4)(yaml@2.8.2)):
     dependencies:
       '@unpic/react': 1.0.2(next@16.5.0(@babel/core@7.29.0)(@opentelemetry/api@1.9.0)(@types/node@20.19.33)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -12692,6 +12788,42 @@ snapshots:
       mime-db: 1.54.0
       minimizer-webpack-plugin: 5.15.0(lightningcss@1.33.0)(postcss@8.5.6)(webpack@5.113.0(lightningcss@1.33.0)(postcss@8.5.6))
       schema-utils: 4.8.6(webpack@5.113.0(lightningcss@1.33.0)(postcss@8.5.6))
+      tapable: 2.3.6
+      watchpack: 2.6.4
+      webpack-sources: 3.7.1
+    transitivePeerDependencies:
+      - '@minify-html/node'
+      - '@napi-rs/image'
+      - '@swc/core'
+      - '@swc/css'
+      - '@swc/html'
+      - clean-css
+      - cssnano
+      - csso
+      - esbuild
+      - html-minifier-terser
+      - imagemin
+      - lightningcss
+      - postcss
+      - sharp
+      - svgo
+      - uglify-js
+
+  webpack@5.113.0(postcss@8.5.6):
+    dependencies:
+      '@types/estree': 1.0.8
+      '@types/json-schema': 7.0.15
+      '@webassemblyjs/ast': 1.14.1
+      '@webassemblyjs/wasm-edit': 1.14.1
+      '@webassemblyjs/wasm-parser': 1.14.1
+      browserslist: 4.28.1
+      chrome-trace-event: 1.0.4
+      enhanced-resolve: 5.27.2
+      events: 3.3.0
+      graceful-fs: 4.2.11
+      mime-db: 1.54.0
+      minimizer-webpack-plugin: 5.15.0(postcss@8.5.6)(webpack@5.113.0(postcss@8.5.6))
+      schema-utils: 4.8.6(webpack@5.113.0(postcss@8.5.6))
       tapable: 2.3.6
       watchpack: 2.6.4
       webpack-sources: 3.7.1

@@ -17,9 +17,7 @@
       "runtimeArgs": [
         "--filter",
         "@rashodkorala/cms",
-        "dev",
-        "--port",
-        "3000"
+        "dev"
       ],
       "port": 3000
     },
@@ -52,6 +50,16 @@
         "start"
       ],
       "port": 3001
+    },
+    {
+      "name": "cms-worker",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": [
+        "--filter",
+        "@rashodkorala/cms",
+        "start"
+      ],
+      "port": 3000
     }
   ]
 }
