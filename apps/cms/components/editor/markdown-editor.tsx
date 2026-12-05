@@ -1,7 +1,7 @@
 "use client"
 
-import { useCallback, useMemo, useRef, useState } from "react"
-import { EditorContent, useEditor, type Editor } from "@tiptap/react"
+import { useState } from "react"
+import { EditorContent, useEditor } from "@tiptap/react"
 import { BubbleMenu } from "@tiptap/react/menus"
 import StarterKit from "@tiptap/starter-kit"
 import Image from "@tiptap/extension-image"
@@ -21,7 +21,7 @@ import {
 } from "@tabler/icons-react"
 import { cn } from "@/lib/utils"
 import { Video } from "./video-node"
-import { SlashCommand, buildSlashItems } from "./slash-command"
+import { INSERT_FILES_EVENT, SlashCommand, buildSlashItems } from "./slash-command"
 import { fromEditorMarkdown, toEditorMarkdown } from "./markdown-dialect"
 
 interface MarkdownEditorProps {
@@ -53,17 +53,72 @@ export function MarkdownEditor({
 }: MarkdownEditorProps) {
   const [words, setWords] = useState(0)
   const [uploading, setUploading] = useState(0)
-  const editorRef = useRef<Editor | null>(null)
-  const onChangeRef = useRef(onChange)
-  onChangeRef.current = onChange
-  const uploadRef = useRef(uploadFile)
-  uploadRef.current = uploadFile
+
+  // Created once: the editor keeps its first extensions, so later prop changes can't reach them.
+  const [extensions] = useState(() => [
+    StarterKit.configure({
+      heading: { levels: [1, 2, 3] },
+      // Markdown has no underline; keep the toolbar honest.
+      underline: false,
+      // Adds an empty paragraph on load, which counts as an edit (and rewrites untouched markdown).
+      trailingNode: false,
+      link: { openOnClick: false, autolink: true, defaultProtocol: "https" },
+    }),
+    Image,
+    Video,
+    TableKit.configure({ table: { resizable: false } }),
+    Placeholder.configure({
+      placeholder: ({ node }) => (node.type.name === "heading" ? "Heading" : placeholder),
+    }),
+    Markdown,
+    SlashCommand.configure({ items: buildSlashItems(Boolean(uploadFile)) }),
+  ])
+
+  // useEditor hands the editor this render's options (callbacks and editorProps), so the
+  // handlers below always see the latest onChange and uploadFile.
+  const editor = useEditor({
+    extensions,
+    content: toEditorMarkdown(initialValue),
+    contentType: "markdown",
+    immediatelyRender: false,
+    editorProps: {
+      attributes: { class: "cms-editor-content focus:outline-none" },
+      handlePaste: (_view, event) => {
+        const files = Array.from(event.clipboardData?.files ?? [])
+        if (!files.length || !uploadFile) return false
+        event.preventDefault()
+        void insertFiles(files)
+        return true
+      },
+      handleDrop: (view, event, _slice, moved) => {
+        const files = Array.from(event.dataTransfer?.files ?? [])
+        if (moved || !files.length || !uploadFile) return false
+        event.preventDefault()
+        const pos = view.posAtCoords({ left: event.clientX, top: event.clientY })?.pos
+        void insertFiles(files, pos)
+        return true
+      },
+      handleDOMEvents: {
+        [INSERT_FILES_EVENT]: (_view, event: CustomEvent<File[]>) => {
+          void insertFiles(event.detail)
+          return true
+        },
+      },
+    },
+    onCreate: ({ editor }) => {
+      setWords(countWords(editor.getText()))
+    },
+    // Only fires on real document changes, so opening and saving an untouched case study
+    // leaves its stored markdown byte-for-byte identical.
+    onUpdate: ({ editor }) => {
+      onChange(fromEditorMarkdown(editor.getMarkdown()))
+      setWords(countWords(editor.getText()))
+    },
+  })
 
   /** Uploads files and inserts them at `pos` (or the cursor). */
-  const insertFiles = useCallback(async (files: File[], pos?: number) => {
-    const editor = editorRef.current
-    const upload = uploadRef.current
-    if (!editor || !upload) return
+  const insertFiles = async (files: File[], pos?: number) => {
+    if (!editor || !uploadFile) return
     for (const file of files) {
       const isVideo = file.type.startsWith("video/")
       if (!isVideo && !file.type.startsWith("image/")) {
@@ -72,7 +127,7 @@ export function MarkdownEditor({
       }
       setUploading((n) => n + 1)
       try {
-        const url = await upload(file)
+        const url = await uploadFile(file)
         const node = isVideo
           ? { type: "video", attrs: { src: url } }
           : { type: "image", attrs: { src: url, alt: file.name.replace(/\.[^/.]+$/, "") } }
@@ -84,67 +139,7 @@ export function MarkdownEditor({
         setUploading((n) => n - 1)
       }
     }
-  }, [])
-
-  const extensions = useMemo(
-    () => [
-      StarterKit.configure({
-        heading: { levels: [1, 2, 3] },
-        // Markdown has no underline; keep the toolbar honest.
-        underline: false,
-        // Adds an empty paragraph on load, which counts as an edit (and rewrites untouched markdown).
-        trailingNode: false,
-        link: { openOnClick: false, autolink: true, defaultProtocol: "https" },
-      }),
-      Image,
-      Video,
-      TableKit.configure({ table: { resizable: false } }),
-      Placeholder.configure({
-        placeholder: ({ node }) => (node.type.name === "heading" ? "Heading" : placeholder),
-      }),
-      Markdown,
-      SlashCommand.configure({
-        items: buildSlashItems(uploadFile ? (file) => insertFiles([file]) : undefined),
-      }),
-    ],
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    []
-  )
-
-  const editor = useEditor({
-    extensions,
-    content: toEditorMarkdown(initialValue),
-    contentType: "markdown",
-    immediatelyRender: false,
-    editorProps: {
-      attributes: { class: "cms-editor-content focus:outline-none" },
-      handlePaste: (_view, event) => {
-        const files = Array.from(event.clipboardData?.files ?? [])
-        if (!files.length || !uploadRef.current) return false
-        event.preventDefault()
-        void insertFiles(files)
-        return true
-      },
-      handleDrop: (view, event, _slice, moved) => {
-        const files = Array.from(event.dataTransfer?.files ?? [])
-        if (moved || !files.length || !uploadRef.current) return false
-        event.preventDefault()
-        const pos = view.posAtCoords({ left: event.clientX, top: event.clientY })?.pos
-        void insertFiles(files, pos)
-        return true
-      },
-    },
-    onCreate: ({ editor }) => {
-      editorRef.current = editor
-      setWords(countWords(editor.getText()))
-    },
-    // Only fires on real document changes, so opening and saving an untouched case study
-    // leaves its stored markdown byte-for-byte identical.
-    onUpdate: ({ editor }) => {
-      onChangeRef.current(fromEditorMarkdown(editor.getMarkdown()))
-      setWords(countWords(editor.getText()))
-    },
-  })
+  }
 
   const setLink = () => {
     if (!editor) return

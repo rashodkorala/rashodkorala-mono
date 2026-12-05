@@ -8,9 +8,9 @@ pnpm monorepo with 3 Next.js apps sharing a Supabase (PostgreSQL) backend.
 
 | App | Path | Port | Framework | Purpose |
 |-----|------|------|-----------|---------|
-| CMS | `apps/cms` | 3000 | Next.js 15.5.9 + React 19 | Content management dashboard |
-| Photos | `apps/photos` | 3001 | Next.js 15.3.6 + React 19 | Photo gallery |
-| Portfolio | `apps/portfolio` | 3002 | Next.js 15.0.5 + React 18 | Portfolio website |
+| CMS | `apps/cms` | 3000 | Next.js 16.5 + React 19.3 | Content management dashboard |
+| Photos | `apps/photos` | 3001 | Next.js 16.5 + React 19.3 | Photo gallery |
+| Portfolio | `apps/portfolio` | 3002 | Next.js 16.5 + React 19.3 | Portfolio website |
 
 ## Commands
 
@@ -27,14 +27,14 @@ pnpm clean:all        # Remove .next + node_modules
 
 ## Tech Stack
 
-- **Runtime:** Node.js 18+, pnpm 9.0.0
-- **Framework:** Next.js 15 (App Router), TypeScript 5
+- **Runtime:** Node.js 24 (`.nvmrc`; Next 16 needs 20.9+), pnpm 9.0.0
+- **Framework:** Next.js 16 (App Router, Turbopack builds), TypeScript 5
 - **Styling:** Tailwind CSS, Radix UI / shadcn/ui (CMS)
 - **Database:** Supabase PostgreSQL with RLS
 - **Auth:** Supabase Auth (email/password)
 - **AI:** OpenAI API (GPT-4o for vision, GPT-4o-mini for text)
 - **Analytics:** PostHog (portfolio page views, events)
-- **Other:** Framer Motion, Three.js (portfolio)
+- **Other:** Framer Motion
 
 ## Architecture
 
@@ -56,8 +56,7 @@ rashodkorala-mono/
 │   ├── photos/                 # Photo Gallery
 │   │   ├── app/
 │   │   │   └── actions/        # Server action: getPhotos()
-│   │   ├── utils/supabase/     # Server client (regular + admin + service account)
-│   │   └── middleware.ts       # Auth middleware for /admin/* routes
+│   │   └── utils/supabase/     # Cookie-free public read client (no auth; photos has no signed-in pages)
 │   │
 │   └── portfolio/              # Portfolio Site
 │       ├── app/                # Pages: /, /contact, /cv, /projects, /projects/[slug], /satahan, /satahan/[slug]
@@ -91,11 +90,15 @@ Active tables (8 total):
 Single storage bucket: `media`
 
 Folder structure within `media` bucket:
-- `photography/` — Photo app images
-- `projects/{slug}/` — Project cover/gallery images
-- `case-studies/{slug}/cover/` — Case study cover image
-- `case-studies/{slug}/assets/` — Case study gallery/inline images
-- `about/` — About page images
+- `photography/` - Photo app images
+- `projects/media/` - Project logo, cover and photos/videos (stored as full public URLs)
+- `case-studies/{slug}/cover/` - Case study cover image
+- `case-studies/{slug}/assets/` - Case study gallery/inline images
+- `case-studies/{slug}/before-after/` - Case study before/after images
+- `about/avatar/` - About page portrait (stored as a full public URL)
+
+CMS uploads go from the browser straight to the bucket with `uploadMedia()` (`apps/cms/lib/storage/upload-media.ts`), so no file passes through a server action (the CMS targets Cloudflare Workers, whose 128 MB memory and 10 ms CPU limits cannot carry file uploads).
+Server actions receive only the new storage paths and accept them through `parseUploadedPath()` (`apps/cms/lib/storage/media.ts`), which allows only `{folder}/{uuid}.{ext}` in the folder that field expects.
 
 **Important:** `content_md` (case study body) is stored inline in the DB, NOT in storage.
 
@@ -105,8 +108,7 @@ Folder structure within `media` bucket:
 - `apps/cms/middleware.ts` — Protects `/protected/*` routes
 - `apps/cms/lib/supabase/server.ts` — SSR Supabase client
 - `apps/cms/lib/supabase/middleware.ts` — Session management (uses `getClaims`)
-- `apps/photos/utils/supabase/server.ts` — Regular + admin + service account clients
-- `apps/photos/utils/supabase/middleware.ts` — Protects `/admin/*` routes
+- `apps/photos/utils/supabase/server.ts` — `createPublicClient()`, a cookie-free anon client for public rows
 
 ### API Routes (CMS)
 - `apps/cms/app/api/projects/route.ts` — GET published projects (queries `projects` table)
@@ -165,10 +167,8 @@ PORTFOLIO_REVALIDATE_SECRET
 DITHERTOOL_URL                    # optional; dither tool deployment origin, proxied at /dithertool (build-time)
 
 # Photos App (server-only)
-SUPABASE_SERVICE_ROLE_KEY
-SUPABASE_ANON_KEY
-SUPABASE_SERVICE_ACCOUNT_EMAIL
-SUPABASE_SERVICE_ACCOUNT_PASSWORD
+SUPABASE_ANON_KEY                 # optional; falls back to NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
+CONTACT_FORM_KEY
 
 # Analytics
 NEXT_PUBLIC_POSTHOG_KEY

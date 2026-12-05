@@ -26,6 +26,9 @@ import {
 } from "@/components/ui/select"
 import type { Photo, PhotoInsert, CameraSettings } from "@/lib/types/photo"
 import { createPhoto, updatePhoto } from "@/lib/actions/photos"
+import { downscaleToDataUrl } from "@/lib/images/downscale"
+import { uploadMedia } from "@/lib/storage/upload-media"
+import { mediaFolder } from "@/lib/storage/media"
 
 interface PhotoFormProps {
   photo?: Photo | null
@@ -33,39 +36,9 @@ interface PhotoFormProps {
   onOpenChange: (open: boolean) => void
 }
 
-export function PhotoForm({ photo, open, onOpenChange }: PhotoFormProps) {
-  const router = useRouter()
-  const supabase = createClient()
-  const isEditing = !!photo
-
-  const [formData, setFormData] = useState<PhotoInsert>({
-    title: "",
-    description: "",
-    imageUrl: "",
-    category: "",
-    location: "",
-    dateTaken: "",
-    cameraSettings: null,
-    tags: [],
-    featured: false,
-  })
-
-  const [isLoading, setIsLoading] = useState(false)
-  const [isAnalyzing, setIsAnalyzing] = useState(false)
-  const [tagInput, setTagInput] = useState("")
-  const [selectedFile, setSelectedFile] = useState<File | null>(null)
-  const [previewUrl, setPreviewUrl] = useState<string | null>(null)
-  const [cameraSettings, setCameraSettings] = useState<CameraSettings>({
-    aperture: "",
-    shutterSpeed: "",
-    iso: undefined,
-    focalLength: "",
-    camera: "",
-    lens: "",
-  })
-  useEffect(() => {
-    if (photo) {
-      setFormData({
+const formDataFor = (photo: Photo | null | undefined): PhotoInsert =>
+  photo
+    ? {
         title: photo.title,
         description: photo.description || "",
         imageUrl: photo.imageUrl,
@@ -75,19 +48,8 @@ export function PhotoForm({ photo, open, onOpenChange }: PhotoFormProps) {
         cameraSettings: photo.cameraSettings,
         tags: photo.tags || [],
         featured: photo.featured,
-      })
-      setCameraSettings(photo.cameraSettings || {
-        aperture: "",
-        shutterSpeed: "",
-        iso: undefined,
-        focalLength: "",
-        camera: "",
-        lens: "",
-      })
-      setSelectedFile(null)
-      setPreviewUrl(null)
-    } else {
-      setFormData({
+      }
+    : {
         title: "",
         description: "",
         imageUrl: "",
@@ -97,19 +59,41 @@ export function PhotoForm({ photo, open, onOpenChange }: PhotoFormProps) {
         cameraSettings: null,
         tags: [],
         featured: false,
-      })
-      setCameraSettings({
-        aperture: "",
-        shutterSpeed: "",
-        iso: undefined,
-        focalLength: "",
-        camera: "",
-        lens: "",
-      })
-      setSelectedFile(null)
-      setPreviewUrl(null)
-    }
-  }, [photo, open])
+      }
+
+const cameraSettingsFor = (photo: Photo | null | undefined): CameraSettings =>
+  photo?.cameraSettings || {
+    aperture: "",
+    shutterSpeed: "",
+    iso: undefined,
+    focalLength: "",
+    camera: "",
+    lens: "",
+  }
+
+export function PhotoForm({ photo, open, onOpenChange }: PhotoFormProps) {
+  const router = useRouter()
+  const supabase = createClient()
+  const isEditing = !!photo
+
+  const [formData, setFormData] = useState<PhotoInsert>(() => formDataFor(photo))
+
+  const [isLoading, setIsLoading] = useState(false)
+  const [isAnalyzing, setIsAnalyzing] = useState(false)
+  const [tagInput, setTagInput] = useState("")
+  const [selectedFile, setSelectedFile] = useState<File | null>(null)
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null)
+  const [cameraSettings, setCameraSettings] = useState<CameraSettings>(() => cameraSettingsFor(photo))
+
+  // Reset the form whenever the dialog opens, closes, or switches to another photo.
+  const [prevProps, setPrevProps] = useState({ photo, open })
+  if (prevProps.photo !== photo || prevProps.open !== open) {
+    setPrevProps({ photo, open })
+    setFormData(formDataFor(photo))
+    setCameraSettings(cameraSettingsFor(photo))
+    setSelectedFile(null)
+    setPreviewUrl(null)
+  }
 
   // Clean up preview URL when component unmounts or file changes
   useEffect(() => {
@@ -143,15 +127,6 @@ export function PhotoForm({ photo, open, onOpenChange }: PhotoFormProps) {
     setPreviewUrl(url)
   }
 
-  const generateUniqueName = (file: File) => {
-    const extension = file.name.split(".").pop() ?? "jpg"
-    const randomPart =
-      typeof crypto !== "undefined" && crypto.randomUUID
-        ? crypto.randomUUID()
-        : Math.random().toString(36).slice(2)
-    return `${randomPart}.${extension}`
-  }
-
   const titleFromFileName = (fileName: string) => {
     const base = fileName.replace(/\.[^/.]+$/, "").trim()
     return base || "Untitled"
@@ -170,12 +145,10 @@ export function PhotoForm({ photo, open, onOpenChange }: PhotoFormProps) {
 
     setIsAnalyzing(true)
     try {
-      const formData = new FormData()
-      formData.append("file", selectedFile)
-
       const response = await fetch("/api/analyze-photo", {
         method: "POST",
-        body: formData,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ image: await downscaleToDataUrl(selectedFile) }),
       })
 
       if (!response.ok) {
@@ -231,23 +204,7 @@ export function PhotoForm({ photo, open, onOpenChange }: PhotoFormProps) {
           throw new Error("You must be logged in to upload photos")
         }
 
-        const uniqueName = generateUniqueName(selectedFile)
-        const filePath = `photography/${uniqueName}`
-
-        const { error: storageError } = await supabase.storage
-          .from("media")
-          .upload(filePath, selectedFile)
-
-        if (storageError) {
-          console.error("[PhotoForm] Storage upload error:", storageError)
-          throw new Error(`Failed to upload image: ${storageError.message}`)
-        }
-
-        const {
-          data: { publicUrl },
-        } = supabase.storage.from("media").getPublicUrl(filePath)
-
-        imageUrl = publicUrl
+        imageUrl = (await uploadMedia(selectedFile, mediaFolder.photography)).publicUrl
       }
 
       // If editing and no new file selected, use existing imageUrl
@@ -409,7 +366,6 @@ export function PhotoForm({ photo, open, onOpenChange }: PhotoFormProps) {
             </p>
             {(previewUrl || (isEditing && photo && !selectedFile)) && (
               <div className="relative aspect-video w-full rounded-lg border overflow-hidden bg-muted">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={previewUrl || photo?.imageUrl || ""}
                   alt="Preview"

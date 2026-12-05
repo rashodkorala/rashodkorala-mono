@@ -6,7 +6,13 @@ const nextConfig: NextConfig = {
     // Vercel's image optimization quota is spent (402s), so serve originals
     // until the move to Cloudflare Workers.
     unoptimized: true,
-    domains: ['images.unsplash.com', 'supabase.co', 'okpdetusefuwkxiksksc.supabase.co'],
+    remotePatterns: [
+      {
+        protocol: "https",
+        hostname: "okpdetusefuwkxiksksc.supabase.co",
+        pathname: "/storage/v1/object/public/**",
+      },
+    ],
   },
 };
 

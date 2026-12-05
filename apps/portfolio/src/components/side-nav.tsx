@@ -1,6 +1,5 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 import { motion } from "framer-motion";
@@ -11,11 +10,7 @@ import {
 
 export default function SideNav() {
   const pathname = usePathname();
-  const [active, setActive] = useState("");
-
-  useEffect(() => {
-    setActive(getActiveNavSectionId(pathname));
-  }, [pathname]);
+  const active = getActiveNavSectionId(pathname);
 
   return (
     <motion.nav

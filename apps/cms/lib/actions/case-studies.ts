@@ -6,6 +6,7 @@ import { revalidatePath } from "next/cache"
 import type { CaseStudy, CaseStudyDB, CaseStudyFormData } from "@/lib/types/case-study"
 import { getPublishIssues } from "@/lib/satahan-requirements"
 import { syncWritingStatus } from "@/lib/notion/client"
+import { mediaFolder, parseUploadedPath } from "@/lib/storage/media"
 
 function transformCaseStudy(cs: CaseStudyDB): CaseStudy {
   return {
@@ -38,24 +39,6 @@ function transformCaseStudy(cs: CaseStudyDB): CaseStudy {
   }
 }
 
-
-export async function uploadCaseStudyMedia(file: File, slug: string): Promise<string> {
-  const supabase = await createClient()
-
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
-  if (!user) throw new Error("Unauthorized")
-
-  const ext = file.name.split(".").pop()
-  const uuid = crypto.randomUUID()
-  const path = `case-studies/${slug}/assets/${uuid}.${ext}`
-
-  const { error } = await supabase.storage.from("media").upload(path, file)
-  if (error) throw new Error(`Failed to upload media: ${error.message}`)
-
-  return path
-}
 
 export async function getCaseStudies(): Promise<CaseStudy[]> {
   const supabase = await createClient()
@@ -181,38 +164,25 @@ export async function createOrUpdateCaseStudy(
     }
   }
 
-  // Checked before any upload so a rejected publish leaves no stray files behind.
   if (formData.status === "published") {
-    const hasCover = !!formData.coverImageFile || (!formData.clearCoverImage && !!existingCoverPath)
+    const hasCover = !!formData.uploadedCoverPath || (!formData.clearCoverImage && !!existingCoverPath)
     const issues = getPublishIssues(formData, { hasCover })
     if (issues.length > 0) {
       throw new Error(`Can't publish yet. Missing: ${issues.map((i) => i.message).join(", ")}`)
     }
   }
 
-  // Handle gallery uploads — preserve retained existing paths and append new uploads
-  const galleryPaths: string[] = formData.existingGallery || existingGalleryPaths
-  for (const file of formData.galleryFiles || []) {
-    const ext = file.name.split(".").pop()
-    const uuid = crypto.randomUUID()
-    const path = `case-studies/${formData.slug}/assets/${uuid}.${ext}`
-    // Remap video/quicktime (.mov) → video/mp4 since Supabase doesn't accept quicktime
-    const mimeType = file.type === "video/quicktime" ? "video/mp4" : file.type
-    const uploadBlob = mimeType !== file.type ? new Blob([file], { type: mimeType }) : file
-    const { error: uploadError } = await supabase.storage.from("media").upload(path, uploadBlob, { contentType: mimeType })
-    if (uploadError) throw new Error(`Failed to upload gallery file: ${uploadError.message}`)
-    galleryPaths.push(path)
-  }
+  const galleryPaths: string[] = [
+    ...(formData.existingGallery || existingGalleryPaths),
+    ...(formData.uploadedGalleryPaths || []).map((path) =>
+      parseUploadedPath(path, mediaFolder.caseStudyAssets(formData.slug))
+    ),
+  ]
 
-  // Handle cover image
   let coverPath: string | null = existingCoverPath
   if (formData.clearCoverImage) coverPath = null
-  if (formData.coverImageFile) {
-    const ext = formData.coverImageFile.name.split(".").pop()
-    const path = `case-studies/${formData.slug}/cover/${crypto.randomUUID()}.${ext}`
-    const { error: uploadError } = await supabase.storage.from("media").upload(path, formData.coverImageFile)
-    if (uploadError) throw new Error(`Failed to upload cover image: ${uploadError.message}`)
-    coverPath = path
+  if (formData.uploadedCoverPath) {
+    coverPath = parseUploadedPath(formData.uploadedCoverPath, mediaFolder.caseStudyCover(formData.slug))
   }
 
   let beforeImage = existingBeforeAfter?.beforeImage || null
@@ -220,19 +190,12 @@ export async function createOrUpdateCaseStudy(
   if (formData.clearBeforeImage) beforeImage = null
   if (formData.clearAfterImage) afterImage = null
 
-  if (formData.beforeImageFile) {
-    const ext = formData.beforeImageFile.name.split(".").pop()
-    const path = `case-studies/${formData.slug}/before-after/before-${crypto.randomUUID()}.${ext}`
-    const { error: uploadError } = await supabase.storage.from("media").upload(path, formData.beforeImageFile)
-    if (uploadError) throw new Error(`Failed to upload before image: ${uploadError.message}`)
-    beforeImage = path
+  const beforeAfterFolder = mediaFolder.caseStudyBeforeAfter(formData.slug)
+  if (formData.uploadedBeforeImagePath) {
+    beforeImage = parseUploadedPath(formData.uploadedBeforeImagePath, beforeAfterFolder)
   }
-  if (formData.afterImageFile) {
-    const ext = formData.afterImageFile.name.split(".").pop()
-    const path = `case-studies/${formData.slug}/before-after/after-${crypto.randomUUID()}.${ext}`
-    const { error: uploadError } = await supabase.storage.from("media").upload(path, formData.afterImageFile)
-    if (uploadError) throw new Error(`Failed to upload after image: ${uploadError.message}`)
-    afterImage = path
+  if (formData.uploadedAfterImagePath) {
+    afterImage = parseUploadedPath(formData.uploadedAfterImagePath, beforeAfterFolder)
   }
 
   // The published date is set once, on first publish; later edits keep it.

@@ -1,14 +1,15 @@
 "use client";
 
 import { useTheme } from "next-themes";
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 import { Button } from "./ui/button";
+
+const subscribeNever = () => () => {};
 
 const ThemeToggle = () => {
     const { theme, setTheme } = useTheme();
-    const [mounted, setMounted] = useState(false);
-
-    useEffect(() => setMounted(true), []);
+    // The theme is only known in the browser, so render nothing on the server.
+    const mounted = useSyncExternalStore(subscribeNever, () => true, () => false);
 
     if (!mounted) return null;
 

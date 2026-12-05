@@ -28,6 +28,8 @@ function unauthorized() {
   return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
 }
 
+const EXPIRE_NOW = { expire: 0 }
+
 export async function POST(request: Request) {
   const secret = process.env.PORTFOLIO_REVALIDATE_SECRET
   if (!secret) {
@@ -43,9 +45,11 @@ export async function POST(request: Request) {
     return unauthorized()
   }
 
-  revalidateTag(PROJECTS_TAG)
-  revalidateTag(CASE_STUDIES_TAG)
-  revalidateTag(BLOGS_TAG)
+  // A CMS save must show on the next request, so expire now instead of
+  // serving stale while revalidating.
+  revalidateTag(PROJECTS_TAG, EXPIRE_NOW)
+  revalidateTag(CASE_STUDIES_TAG, EXPIRE_NOW)
+  revalidateTag(BLOGS_TAG, EXPIRE_NOW)
 
   const slugPaths: string[] = []
   try {
@@ -60,7 +64,7 @@ export async function POST(request: Request) {
     }
     for (const study of caseStudies) {
       if (!study.slug) continue
-      revalidateTag(`case-study-${study.slug}`)
+      revalidateTag(`case-study-${study.slug}`, EXPIRE_NOW)
       revalidatePath(`/satahan/${study.slug}`)
       slugPaths.push(`/satahan/${study.slug}`)
     }

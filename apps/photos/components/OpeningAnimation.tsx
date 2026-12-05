@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useRouter } from "next/navigation";
 
@@ -8,10 +8,10 @@ const OpeningAnimation = () => {
     const router = useRouter();
     const [animationStage, setAnimationStage] = useState<'first' | 'second' | 'third' | 'complete'>('first');
 
-    const completeIntro = () => {
+    const completeIntro = useCallback(() => {
         sessionStorage.setItem('hasSeenOpeningAnimation', 'true');
         router.replace('/');
-    };
+    }, [router]);
 
     useEffect(() => {
         const firstTimer = setTimeout(() => setAnimationStage('second'), 2000);
@@ -25,7 +25,7 @@ const OpeningAnimation = () => {
             clearTimeout(thirdTimer);
             clearTimeout(navigateTimer);
         };
-    }, [router]);
+    }, [completeIntro]);
 
     return (
         <motion.div

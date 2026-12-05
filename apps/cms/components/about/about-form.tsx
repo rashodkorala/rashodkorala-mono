@@ -8,6 +8,8 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { saveAboutProfile } from "@/lib/actions/about"
+import { mediaFolder } from "@/lib/storage/media"
+import { uploadMedia } from "@/lib/storage/upload-media"
 import type { AboutProfile, AboutSocialLink } from "@/lib/types/about"
 
 const DEFAULT_BIO = `I am a software engineer and entrepreneur based in St. John\u2019s, Newfoundland, recently graduated and actively building experience across product, design, and technology. I am drawn to the craft of building, where I take an idea and shape it through code and design into something that solves a real problem. I am looking for roles where I can contribute meaningfully from day one, keep learning, and build things that matter.
@@ -43,11 +45,12 @@ export function AboutForm({ profile }: { profile: AboutProfile | null }) {
     e.preventDefault()
     setSaving(true)
     try {
+      const avatar = avatarFile ? await uploadMedia(avatarFile, mediaFolder.aboutAvatar) : null
       const saved = await saveAboutProfile({
         displayName,
         bioMd,
         avatarUrl,
-        avatarFile,
+        uploadedAvatarPath: avatar?.path ?? null,
         clearAvatar,
         socialLinks: links,
       })

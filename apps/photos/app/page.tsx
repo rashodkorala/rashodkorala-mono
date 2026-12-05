@@ -1,33 +1,22 @@
 "use client";
 
 import Main from "@/components/Pages/Home";
-import { useEffect, useState } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
+
+const subscribeNever = () => () => {};
+const readHasSeenIntro = () => sessionStorage.getItem("hasSeenOpeningAnimation") === "true";
 
 export default function HomePage() {
     const router = useRouter();
-    const [isCheckingIntro, setIsCheckingIntro] = useState(true);
-    const [shouldShowHome, setShouldShowHome] = useState(false);
+    // null on the server, where sessionStorage does not exist.
+    const hasSeenIntro = useSyncExternalStore(subscribeNever, readHasSeenIntro, () => null);
 
     useEffect(() => {
-        const hasSeenAnimation = sessionStorage.getItem('hasSeenOpeningAnimation') === 'true';
+        if (hasSeenIntro === false) router.replace("/intro");
+    }, [hasSeenIntro, router]);
 
-        if (!hasSeenAnimation) {
-            router.replace('/intro');
-            return;
-        }
-
-        setShouldShowHome(true);
-        setIsCheckingIntro(false);
-    }, [router]);
-
-    if (isCheckingIntro) {
-        return null;
-    }
-
-    if (!shouldShowHome) {
-        return null;
-    }
+    if (!hasSeenIntro) return null;
 
     return <Main />;
 }

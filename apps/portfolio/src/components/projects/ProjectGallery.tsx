@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { useIsClient } from "@/lib/use-is-client";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 
 type ProjectGalleryProps = {
@@ -12,14 +13,10 @@ type ProjectGalleryProps = {
 
 export default function ProjectGallery({ images, projectTitle }: ProjectGalleryProps) {
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
-  const [mounted, setMounted] = useState(false);
+  const mounted = useIsClient();
   const closeRef = useRef<HTMLButtonElement>(null);
   const titleId = useId();
   const descId = useId();
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
 
   const open = useCallback((index: number) => setLightboxIndex(index), []);
   const close = useCallback(() => setLightboxIndex(null), []);
