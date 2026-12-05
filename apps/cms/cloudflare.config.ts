@@ -1,11 +1,11 @@
 import { bindings, defineConfig, defineWorker } from "cf/config";
 
+// The CMS is never deployed: it runs locally (pnpm dev:cms) against the production
+// Supabase project. This config only drives the local workerd runtime.
 export default defineConfig({
   worker: defineWorker({
     name: "rashodkorala-cms",
     entrypoint: "vinext/server/fetch-handler",
-    // Workers Logs: per-request CPU time, status, and console output (free up to 200k lines a day).
-    observability: { enabled: true },
     compatibilityDate: "2026-12-05",
     assets: {
       htmlHandling: "none",

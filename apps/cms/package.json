@@ -6,7 +6,6 @@
     "dev": "vite dev --port 3000",
     "build": "vite build",
     "start": "vite preview --port 3000",
-    "deploy": "vinext-cloudflare deploy",
     "lint": "eslint ."
   },
   "dependencies": {
