@@ -10,6 +10,7 @@ export default defineConfig({
     assets: {
       htmlHandling: "none",
       notFoundHandling: "none",
+      // "/*" keeps the prerendered cache files under /_vinext/static-cache private.
       runWorkerFirst: ["/*", "!/_next/static/*", "!/*/_next/static/*"],
     },
     env: {

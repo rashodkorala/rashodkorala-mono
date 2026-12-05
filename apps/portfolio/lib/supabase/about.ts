@@ -13,8 +13,8 @@ export interface AboutContent {
 }
 
 /**
- * Home / about copy. Read on every request — do not wrap this in unstable_cache
- * or a revalidate window.
+ * Home / about copy. The home page caches it like any ISR page; the CMS's
+ * About save calls /api/revalidate, which clears the cached page.
  */
 export async function getAboutContent(): Promise<AboutContent | null> {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL
@@ -24,9 +24,6 @@ export async function getAboutContent(): Promise<AboutContent | null> {
 
   const supabase = createClient(url, key, {
     auth: { persistSession: false, autoRefreshToken: false },
-    global: {
-      fetch: (input, init) => fetch(input, { ...init, cache: "no-store" }),
-    },
   })
 
   const { data, error } = await supabase

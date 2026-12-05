@@ -2,9 +2,9 @@ import { Metadata } from "next";
 import HomeHero from "@/src/components/home-hero";
 import { getAboutContent } from "@/lib/supabase/about";
 
-export const dynamic = "force-dynamic";
-export const revalidate = 0;
-export const fetchCache = "force-no-store";
+// Cached like the other pages; saving the About profile in the CMS calls
+// /api/revalidate, which clears every page, so edits still show at once.
+export const revalidate = 3600;
 
 export const metadata: Metadata = {
   title: "Home",

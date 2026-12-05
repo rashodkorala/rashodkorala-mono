@@ -3,13 +3,15 @@
 ## Project Overview
 
 pnpm monorepo with 3 Next.js apps sharing a Supabase (PostgreSQL) backend.
-Each app is built with [vinext](https://github.com/cloudflare/vinext) (Next.js API on Vite) and runs as a Cloudflare Worker on the free plan (10 ms CPU and 128 MB memory per request).
+Each app is built with [vinext](https://github.com/cloudflare/vinext) (Next.js API on Vite).
+The portfolio and photos run as Cloudflare Workers on the free plan (10 ms CPU and 128 MB memory per request), so a page should be served from a cache or prebuilt files, not rendered per request.
+The CMS is never deployed: run it locally with `pnpm dev:cms`; it edits the production Supabase project and revalidates the production portfolio.
 
 ## Quick Reference
 
 | App | Path | Port | Framework | Purpose |
 |-----|------|------|-----------|---------|
-| CMS | `apps/cms` | 3000 | Next.js 16.5 API on vinext + React 19.3 | Content management dashboard |
+| CMS | `apps/cms` | 3000 | Next.js 16.5 API on vinext + React 19.3 | Content management dashboard (local only) |
 | Photos | `apps/photos` | 3001 | Next.js 16.5 API on vinext + React 19.3 | Photo gallery |
 | Portfolio | `apps/portfolio` | 3002 | Next.js 16.5 API on vinext + React 19.3 | Portfolio website |
 
@@ -22,7 +24,8 @@ pnpm dev:portfolio    # Portfolio only (port 3002)
 pnpm dev:photos       # Photos only (port 3001)
 pnpm build            # Build all apps into .cloudflare/output
 pnpm --filter <app> start   # Serve an app's built Worker locally (vite preview)
-pnpm deploy:<app>     # Deploy one app's Worker (vinext-cloudflare deploy; needs a Cloudflare login)
+pnpm deploy:portfolio # Deploy a Worker (also deploy:photos; vinext-cloudflare deploy; needs `npx cf auth login`)
+pnpm images           # Re-render icons and share cards after changing the mark or a card
 pnpm lint             # Lint all apps
 pnpm clean            # Remove build output
 pnpm clean:all        # Remove build output + node_modules
@@ -32,7 +35,7 @@ pnpm clean:all        # Remove build output + node_modules
 
 - **Runtime:** Node.js 24 (`.nvmrc`; Next 16 needs 20.9+), pnpm 9.0.0
 - **Framework:** Next.js 16 App Router API, built and served by vinext 1.4 on Vite 8, TypeScript 5
-- **Hosting:** Cloudflare Workers (free plan), one Worker per app: `rashodkorala-portfolio`, `rashodkorala-cms`, `rashodkorala-photos`
+- **Hosting:** Cloudflare Workers (free plan): `rashodkorala-portfolio` and `rashodkorala-photos`. The CMS runs only on your machine.
 - **Styling:** Tailwind CSS, Radix UI / shadcn/ui (CMS)
 - **Database:** Supabase PostgreSQL with RLS
 - **Auth:** Supabase Auth (email/password)
@@ -108,6 +111,10 @@ Server actions receive only the new storage paths and accept them through `parse
 
 ## Images
 
+Favicons, Apple touch icons, the photos manifest icons, and both share cards are static PNGs in `apps/*/app` and `apps/photos/public`, rendered by `packages/brand/scripts/render-images.mjs` (satori + resvg on Node).
+Don't bring back `next/og` routes for them: vinext draws those on every request, at 100-600 ms of Worker CPU.
+
+
 `next/image` is not used for Supabase media: vinext's optimizer only reads local files and ignores custom loaders.
 Portfolio and photos render images with `MediaImage` from `packages/image` (`@rashodkorala/image`), an `<img>` whose srcset points at the app's `/img` route (`app/img/route.ts`).
 The route accepts only Supabase `media` bucket URLs and raster files in `/public`, at the widths in `MEDIA_WIDTHS` (384, 640, 1080, 1600, 2048), resizes through the Cloudflare Images binding, caches each format, and redirects to the original when a transform fails (including Images' 5,000 free unique transforms a month running out).
@@ -147,7 +154,7 @@ The CMS renders plain `<img>` on purpose.
 
 ### Configuration
 - `apps/*/next.config.*` — Next config that vinext reads (redirects, rewrites, transpilePackages); no image settings, see Images
-- `apps/*/vite.config.ts` — vinext + Cloudflare Vite plugin; the portfolio also sets its caches (Workers Cache for pages, KV for `unstable_cache` data)
+- `apps/*/vite.config.ts` — vinext + Cloudflare Vite plugin. The portfolio caches pages in Workers Cache (all pages are ISR, including `/`, and `/api/revalidate` clears them) and `unstable_cache` data in KV; photos prerenders every page into Static Assets
 - `apps/*/cloudflare.config.ts` — Worker name, bindings (`ASSETS`, `IMAGES`, `VINEXT_KV_CACHE`) and declared secrets
 - Root `package.json` `pnpm.overrides` pins one `workerd`/`miniflare`: `cf` and `@cloudflare/vite-plugin` pin different builds, and pnpm then links the wrong binary
 - `apps/cms/components.json` — shadcn/ui registry
