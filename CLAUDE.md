@@ -35,7 +35,8 @@ pnpm clean:all        # Remove build output + node_modules
 
 - **Runtime:** Node.js 24 (`.nvmrc`; Next 16 needs 20.9+), pnpm 9.0.0
 - **Framework:** Next.js 16 App Router API, built and served by vinext 1.4 on Vite 8, TypeScript 5
-- **Hosting:** Cloudflare Workers (free plan): `rashodkorala-portfolio` and `rashodkorala-photos`. The CMS runs only on your machine.
+- **Hosting:** Cloudflare Workers (free plan): `rashodkorala-portfolio` serves www.rashodkorala.com and `rashodkorala-photos` serves photos.rashodkorala.com (custom domains in each `cloudflare.config.ts`). The CMS runs only on your machine.
+- **DNS and email:** the `rashodkorala.com` zone is on Cloudflare. The apex is a Cloudflare redirect rule to www. Cloudflare Email Routing forwards hello@ and inkbar@ to Gmail.
 - **Styling:** Tailwind CSS, Radix UI / shadcn/ui (CMS)
 - **Database:** Supabase PostgreSQL with RLS
 - **Auth:** Supabase Auth (email/password)
