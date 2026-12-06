@@ -17,6 +17,8 @@ const Navigation = () => {
     const router = useRouter();
     const [scrolledSection, setActiveSection] = useState("about");
     const activeSection = pathname === "/" ? scrolledSection : "";
+    // The site name is the home page's heading; other pages have their own.
+    const SiteName = pathname === "/" ? "h1" : "div";
 
     useEffect(() => {
         if (pathname !== "/") return;
@@ -89,12 +91,14 @@ const Navigation = () => {
                         className="flex items-start justify-between gap-4"
                     >
                         <Link href="/" className="block">
-                            <p className="text-sm uppercase tracking-[0.45em] text-muted-foreground w-full ">
-                                Rashod Korala
-                            </p>
-                            <p className="text-2xl lg:text-3xl font-light tracking-tight text-foreground">
-                                Photo Journal
-                            </p>
+                            <SiteName>
+                                <span className="block text-sm uppercase tracking-[0.45em] text-muted-foreground w-full">
+                                    Rashod Korala
+                                </span>{" "}
+                                <span className="block text-2xl lg:text-3xl font-light tracking-tight text-foreground">
+                                    Photo Journal
+                                </span>
+                            </SiteName>
                         </Link>
                     </motion.div>
 

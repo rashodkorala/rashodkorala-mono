@@ -1,22 +1,18 @@
-"use client";
-
 import Main from "@/components/Pages/Home";
-import { useEffect, useSyncExternalStore } from "react";
-import { useRouter } from "next/navigation";
+import OpeningAnimation from "@/components/OpeningAnimation";
+import { getPhotos } from "@/app/actions/photos";
+import { markIntroSeenScript } from "@/utils/opening-intro";
 
-const subscribeNever = () => () => {};
-const readHasSeenIntro = () => sessionStorage.getItem("hasSeenOpeningAnimation") === "true";
+export default async function HomePage() {
+    // Read at build time (the page is prerendered), so crawlers get the photos
+    // in the HTML. The gallery fetches the current list again in the browser.
+    const photos = await getPhotos("all");
 
-export default function HomePage() {
-    const router = useRouter();
-    // null on the server, where sessionStorage does not exist.
-    const hasSeenIntro = useSyncExternalStore(subscribeNever, readHasSeenIntro, () => null);
-
-    useEffect(() => {
-        if (hasSeenIntro === false) router.replace("/intro");
-    }, [hasSeenIntro, router]);
-
-    if (!hasSeenIntro) return null;
-
-    return <Main />;
+    return (
+        <>
+            <script dangerouslySetInnerHTML={{ __html: markIntroSeenScript }} />
+            <OpeningAnimation />
+            <Main initialPhotos={photos} />
+        </>
+    );
 }

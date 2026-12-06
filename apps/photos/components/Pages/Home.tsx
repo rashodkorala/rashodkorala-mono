@@ -4,8 +4,9 @@ import PhotoGallery from "@/components/PhotoGallery";
 import { useEffect } from "react";
 import { motion } from "framer-motion";
 import ThemeToggle from "../ThemeToggle";
+import type { Photo } from "@/app/actions/photos";
 
-const Index = () => {
+const Index = ({ initialPhotos }: { initialPhotos: Photo[] }) => {
     useEffect(() => {
         // Handle hash scrolling
         if (window.location.hash) {
@@ -55,7 +56,7 @@ const Index = () => {
                         <div className="hidden md:block"> <ThemeToggle /></div>
                     </div>
                 </motion.div>
-                <PhotoGallery showFilters filterStyle="dropdown" />
+                <PhotoGallery initialPhotos={initialPhotos} showFilters filterStyle="dropdown" />
             </motion.section>
 
             <motion.section

@@ -172,7 +172,7 @@ export default function RootLayout({
           <div className="bg-background text-foreground min-h-screen transition-colors duration-300">
             <div className="lg:flex lg:min-h-screen">
               <Navigation />
-              <div className="flex-1 flex flex-col min-h-screen">
+              <div className="flex-1 flex flex-col min-h-screen min-w-0">
 
                 <main className="flex-1">{children}</main>
                 <Footer />

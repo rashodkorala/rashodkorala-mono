@@ -147,3 +147,15 @@ body::before {
   opacity: 0.3;
   mix-blend-mode: soft-light;
 }
+
+/* Home page intro (components/OpeningAnimation.tsx). The inline script in
+   app/page.tsx sets data-intro-seen before paint for visitors who saw it this
+   session; everyone else gets it from the first frame, with the page held
+   still underneath until it fades out. */
+html[data-intro-seen] [data-opening-intro] {
+  display: none;
+}
+
+html:not([data-intro-seen]):has([data-opening-intro]) {
+  overflow: hidden;
+}

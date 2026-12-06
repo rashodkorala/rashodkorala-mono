@@ -29,16 +29,22 @@ const formatCategoryLabel = (category: Category) =>
         : category.charAt(0).toUpperCase() + category.slice(1);
 
 interface PhotoGalleryProps {
+    /** The list read at build time, in the HTML for crawlers. */
+    initialPhotos: Photo[];
     showFilters?: boolean;
     filterStyle?: "pills" | "dropdown";
 }
 const PhotoGallery = ({
+    initialPhotos,
     showFilters = true,
     filterStyle = "pills",
 }: PhotoGalleryProps) => {
     const [selectedPhoto, setSelectedPhoto] = useState<Photo | null>(null);
-    const [photos, setPhotos] = useState<Photo[]>([]);
+    const [photos, setPhotos] = useState<Photo[]>(initialPhotos);
     const [isLoading, setIsLoading] = useState(true);
+    // The build-time photos stay hidden until the current list arrives, so a
+    // visitor sees the grid once, already shuffled, instead of it reordering.
+    const [hasLoaded, setHasLoaded] = useState(false);
     const [selectedCategory, setSelectedCategory] = useState<Category>('all');
 
     // Shuffle function
@@ -61,13 +67,14 @@ const PhotoGallery = ({
                 console.error('Error fetching photos:', error);
             } finally {
                 setIsLoading(false);
+                setHasLoaded(true);
             }
         };
 
         fetchPhotos();
     }, [selectedCategory]);
 
-    if (isLoading) {
+    if (isLoading && hasLoaded) {
         return (
             <div className="flex items-center justify-center min-h-[400px]">
                 <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-foreground"></div>
@@ -76,7 +83,7 @@ const PhotoGallery = ({
     }
 
     return (
-        <div className="space-y-8" id="gallery">
+        <div className="space-y-8">
 
             {/* Category Filter */}
             {showFilters && (
@@ -125,7 +132,7 @@ const PhotoGallery = ({
             <motion.div
                 className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"
                 initial="hidden"
-                animate="visible"
+                animate={hasLoaded ? "visible" : "hidden"}
                 variants={{
                     visible: {
                         transition: {
