@@ -81,12 +81,6 @@ export const metadata: Metadata = {
       'max-image-preview': 'large',
       'max-snippet': -1,
     },
-    nocache: false,
-    noarchive: false,
-    nositelinkssearchbox: false,
-  },
-  verification: {
-    google: "your-google-site-verification",
   },
   other: {
     'geo.region': 'CA-NL',

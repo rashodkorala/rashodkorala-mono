@@ -403,7 +403,7 @@ export default function CVContent() {
           className="cv-hero-inner flex flex-wrap items-end justify-between gap-fib-21 pb-[clamp(var(--fib-21),3vw,var(--fib-55))]"
         >
           <h1 className="cv-hero-name font-poppins font-normal leading-[0.88] tracking-[-0.025em] text-heading">
-            Rashod
+            Rashod{" "}
             <span className="block pl-[clamp(var(--fib-21),4vw,var(--fib-55))]">
               Korala
             </span>

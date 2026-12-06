@@ -209,6 +209,8 @@ export default function HomeHero({ imageSrc, displayName, bio }: HomeHeroProps =
                 >
                   {firstName}
                 </motion.span>
+                {/* The spans are blocks, so this space only keeps the text "Rashod Korala" for crawlers. */}
+                {lastName && " "}
                 {lastName && (
                   <motion.span
                     className="hero-name text-heading block -ml-[0.077em]"

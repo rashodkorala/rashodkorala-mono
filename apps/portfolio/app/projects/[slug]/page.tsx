@@ -4,6 +4,7 @@ import { getCachedProjectBySlug } from "@/lib/supabase/cached-projects";
 import { mediaUrl, projectCaseStudies } from "@/lib/entries";
 import ProjectPage from "@/src/components/projects/ProjectPage";
 import PageShell from "@/src/components/page-shell";
+import { pageSeo } from "@/lib/seo";
 
 export const revalidate = 3600;
 
@@ -19,17 +20,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: project.title,
     description,
-    alternates: { canonical: `/projects/${project.slug}` },
-    openGraph: {
-      title: `${project.title} | Rashod Korala`,
+    ...pageSeo({
+      path: `/projects/${project.slug}`,
+      title: project.title,
       description,
-      images: image ? [{ url: image }] : [],
-    },
-    twitter: {
-      title: `${project.title} | Rashod Korala`,
-      description,
-      images: image ? [image] : [],
-    },
+      images: image ? [{ url: image, alt: project.title }] : undefined,
+    }),
   };
 }
 

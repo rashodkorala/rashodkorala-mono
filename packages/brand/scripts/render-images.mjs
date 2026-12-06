@@ -14,10 +14,12 @@ import { fileURLToPath } from "node:url";
 import { createElement as h } from "react";
 import satori from "satori";
 import { Resvg } from "@resvg/resvg-js";
+import sharp from "sharp";
 import { MARK_ASPECT, markDataUri } from "../src/index.ts";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "../../..");
 const app = (name, ...path) => join(root, "apps", name, ...path);
+const fontsource = (file) => readFileSync(join(root, "packages/brand/node_modules/@fontsource/poppins/files", file));
 
 async function png(element, width, height, fonts = []) {
   const svg = await satori(element, { width, height, fonts });
@@ -48,7 +50,7 @@ function icon(size) {
   );
 }
 
-/** A 1200x630 share card: the mark, a small label, the name, and a subtitle. */
+/** The photos site's 1200x630 share card: the mark, a small label, the name, and a subtitle. */
 function shareCard({ label, subtitle }) {
   const satoshi = readFileSync(app("portfolio", "assets/fonts/Satoshi-Light.ttf"));
   return png(
@@ -104,6 +106,88 @@ function shareCard({ label, subtitle }) {
   );
 }
 
+/**
+ * The portfolio's 1200x630 share card, drawn like the home page: the name in Poppins on
+ * its warm near-black, a line in Satoshi, and the grayscale portrait on the right.
+ */
+async function portfolioCard() {
+  const ink = "#ddd7cf";
+  const muted = "#a09891";
+  const photo = { width: 372, height: 486 };
+  const portrait = await sharp(app("portfolio", "public/about.jpg"))
+    .resize(photo.width * 2, photo.height * 2, { fit: "cover", position: "north" })
+    .grayscale()
+    .jpeg({ quality: 86 })
+    .toBuffer();
+  return png(
+    h(
+      "div",
+      {
+        style: {
+          width: "100%",
+          height: "100%",
+          display: "flex",
+          justifyContent: "space-between",
+          backgroundColor: "#151311",
+          padding: 72,
+        },
+      },
+      h(
+        "div",
+        { style: { display: "flex", flexDirection: "column", justifyContent: "space-between" } },
+        h("img", { src: markDataUri(ink), width: Math.round(24 * MARK_ASPECT), height: 24 }),
+        h(
+          "div",
+          { style: { display: "flex", flexDirection: "column" } },
+          h(
+            "div",
+            {
+              style: {
+                display: "flex",
+                flexDirection: "column",
+                fontFamily: "Poppins",
+                fontSize: 132,
+                lineHeight: 0.92,
+                letterSpacing: "-0.03em",
+                color: ink,
+                marginLeft: -10,
+              },
+            },
+            h("span", null, "Rashod"),
+            h("span", null, "Korala")
+          ),
+          h(
+            "p",
+            { style: { fontFamily: "Satoshi", fontSize: 28, color: muted, margin: 0, marginTop: 34 } },
+            "Software engineer in St. John\u2019s, Newfoundland"
+          )
+        ),
+        h(
+          "p",
+          { style: { fontFamily: "Satoshi", fontSize: 20, letterSpacing: "0.04em", color: muted, margin: 0 } },
+          "rashodkorala.com"
+        )
+      ),
+      h("img", {
+        src: `data:image/jpeg;base64,${portrait.toString("base64")}`,
+        width: photo.width,
+        height: photo.height,
+      })
+    ),
+    1200,
+    630,
+    [
+      { name: "Poppins", data: fontsource("poppins-latin-400-normal.woff"), style: "normal", weight: 400 },
+      {
+        name: "Satoshi",
+        data: readFileSync(app("portfolio", "assets/fonts/Satoshi-Light.ttf")),
+        style: "normal",
+        weight: 300,
+      },
+    ]
+  );
+}
+
 const outputs = [];
 for (const name of ["portfolio", "photos", "cms"]) {
   outputs.push([app(name, "app/icon.png"), icon(64)]);
@@ -111,7 +195,7 @@ for (const name of ["portfolio", "photos", "cms"]) {
 }
 outputs.push([app("photos", "public/icon-192.png"), icon(192)]);
 outputs.push([app("photos", "public/icon-512.png"), icon(512)]);
-outputs.push([app("portfolio", "app/opengraph-image.png"), shareCard({ label: "Portfolio", subtitle: "Software Developer" })]);
+outputs.push([app("portfolio", "app/opengraph-image.png"), portfolioCard()]);
 outputs.push([app("photos", "app/opengraph-image.png"), shareCard({ label: "Photography", subtitle: "Architecture & artistic photography" })]);
 
 for (const [path, image] of outputs) {

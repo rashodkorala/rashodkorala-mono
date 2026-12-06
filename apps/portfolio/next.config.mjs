@@ -1,6 +1,11 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  // Crawlers that get page metadata in <head> instead of streamed into <body>. This is
+  // Next's default list plus Googlebot (it runs JavaScript, but can ignore a canonical in
+  // <body>) and the AI search crawlers, which read the HTML as sent.
+  htmlLimitedBots:
+    /Googlebot|(?:^|[^\w-])[\w-]+-Google|Google-[\w-]+|Chrome-Lighthouse|Slurp|DuckDuckBot|baiduspider|yandex|sogou|bitlybot|tumblr|vkShare|quora link preview|redditbot|ia_archiver|Bingbot|BingPreview|applebot|facebookexternalhit|facebookcatalog|meta-externalagent|meta-externalfetcher|Twitterbot|LinkedInBot|Slackbot|Discordbot|WhatsApp|SkypeUriPreview|Yeti|googleweblight|GPTBot|OAI-SearchBot|ChatGPT-User|ClaudeBot|Claude-SearchBot|Claude-User|PerplexityBot|Perplexity-User/i,
   transpilePackages: ["@rashodkorala/posthog-next", "@rashodkorala/brand"],
   async redirects() {
     return [

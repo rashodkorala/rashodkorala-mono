@@ -6,6 +6,7 @@ import localFont from 'next/font/local'
 import { Cormorant_Garamond, JetBrains_Mono, Noto_Serif_Sinhala, Poppins } from 'next/font/google'
 import SideNav from '@/src/components/side-nav'
 import TopBar from '@/src/components/top-bar'
+import { SITE_DESCRIPTION, SITE_URL } from '@/lib/seo'
 
 const satoshi = localFont({
   src: [
@@ -56,28 +57,26 @@ const notoSerifSinhala = Noto_Serif_Sinhala({
 })
 
 export const metadata: Metadata = {
-    metadataBase: new URL('https://www.rashodkorala.com'),
+    metadataBase: new URL(SITE_URL),
     title: {
-        default: 'Rashod Korala | Software Developer',
+        default: 'Rashod Korala - Software Engineer',
         template: '%s | Rashod Korala'
     },
-    description: 'Software Developer specializing in Next.js, React Native, and AI solutions. Building innovative digital experiences with a focus on user-centric design.',
-    keywords: ['Software Developer', 'Next.js', 'React Native', 'AI', 'Web Development', 'Mobile Development', 'TypeScript', 'AWS'],
+    description: SITE_DESCRIPTION,
     authors: [{ name: 'Rashod Korala' }],
     creator: 'Rashod Korala',
     publisher: 'Rashod Korala',
     openGraph: {
         type: 'website',
         locale: 'en_US',
-        url: 'https://www.rashodkorala.com',
-        title: 'Rashod Korala | Software Developer',
-        description: 'Software Developer specializing in Next.js, React Native, and AI solutions. Building innovative digital experiences with a focus on user-centric design.',
+        title: 'Rashod Korala',
+        description: SITE_DESCRIPTION,
         siteName: 'Rashod Korala',
     },
+    // No title or description here: X falls back to each page's og:title and og:description,
+    // while a fixed value would show the home page's text on every shared link.
     twitter: {
         card: 'summary_large_image',
-        title: 'Rashod Korala | Software Developer',
-        description: 'Software Developer specializing in Next.js, React Native, and AI solutions. Building innovative digital experiences with a focus on user-centric design.',
         creator: '@rashodkorala',
     },
     robots: {
@@ -90,9 +89,6 @@ export const metadata: Metadata = {
             'max-image-preview': 'large',
             'max-snippet': -1,
         },
-    },
-    verification: {
-        google: 'your-google-site-verification',
     },
 }
 
