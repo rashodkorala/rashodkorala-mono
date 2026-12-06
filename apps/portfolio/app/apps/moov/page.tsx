@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Image from "next/image";
+import { MediaImage } from "@rashodkorala/image";
 import Link from "next/link";
 import PageShell from "@/src/components/page-shell";
 import { poppins, satoshi } from "@/lib/font";
@@ -46,7 +46,7 @@ export const metadata: Metadata = {
     title: "MOOV",
     description:
       "An iPhone morning app built during an internship. Wake alarm, sleep sounds, and a short list for the day.",
-    url: "https://rashodkorala.com/apps/moov",
+    url: "https://www.rashodkorala.com/apps/moov",
   },
 };
 
@@ -107,7 +107,7 @@ export default function MoovPage() {
           {screens.map((screen) => (
             <li key={screen.src}>
               <div className="mv-frame">
-                <Image
+                <MediaImage
                   src={screen.src}
                   alt={screen.alt}
                   width={screen.width}

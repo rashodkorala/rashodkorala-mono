@@ -6,6 +6,6 @@ export default defineConfig([
   ...nextVitals,
   ...nextTs,
   // CommonJS config files (Tailwind, PostCSS) load their plugins with require().
-  { files: ["*.config.js"], rules: { "@typescript-eslint/no-require-imports": "off" } },
-  globalIgnores([".next/**", "out/**", "build/**", "next-env.d.ts"]),
+  { files: ["*.config.cjs"], rules: { "@typescript-eslint/no-require-imports": "off" } },
+  globalIgnores([".next/**", "out/**", "build/**", "dist/**", ".vinext/**", ".cloudflare/**", "next-env.d.ts"]),
 ]);

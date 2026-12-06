@@ -56,7 +56,7 @@ const notoSerifSinhala = Noto_Serif_Sinhala({
 })
 
 export const metadata: Metadata = {
-    metadataBase: new URL('https://rashodkorala.com'),
+    metadataBase: new URL('https://www.rashodkorala.com'),
     title: {
         default: 'Rashod Korala | Software Developer',
         template: '%s | Rashod Korala'
@@ -69,7 +69,7 @@ export const metadata: Metadata = {
     openGraph: {
         type: 'website',
         locale: 'en_US',
-        url: 'https://rashodkorala.com',
+        url: 'https://www.rashodkorala.com',
         title: 'Rashod Korala | Software Developer',
         description: 'Software Developer specializing in Next.js, React Native, and AI solutions. Building innovative digital experiences with a focus on user-centric design.',
         siteName: 'Rashod Korala',

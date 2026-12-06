@@ -1,10 +1,7 @@
 import type { NextConfig } from "next";
-import path from "path";
 
 const nextConfig: NextConfig = {
   transpilePackages: ["@rashodkorala/posthog-next", "@rashodkorala/brand"],
-  // Set output file tracing root to the workspace root for monorepo support
-  outputFileTracingRoot: path.join(__dirname, "../.."),
   // "Work" was split into Projects and Satahan (case studies); keep old bookmarks working.
   async redirects() {
     return [
@@ -15,52 +12,6 @@ const nextConfig: NextConfig = {
       { source: "/protected/work/view/:slug", destination: "/protected/satahan/view/:slug", permanent: true },
       { source: "/protected/work/:slug", destination: "/protected/satahan/:slug", permanent: true },
     ];
-  },
-  images: {
-    // Allow images from Supabase Storage
-    remotePatterns: [
-      {
-        protocol: "https",
-        hostname: "okpdetusefuwkxiksksc.supabase.co",
-      },
-      {
-        protocol: "https",
-        hostname: "**.supabase.in",
-      },
-      // Add common image hosting services
-      {
-        protocol: "https",
-        hostname: "**.cloudinary.com",
-      },
-      {
-        protocol: "https",
-        hostname: "**.imgur.com",
-      },
-      {
-        protocol: "https",
-        hostname: "**.unsplash.com",
-      },
-      {
-        protocol: "https",
-        hostname: "**.pexels.com",
-      },
-    ],
-    // Enable image optimization with modern formats
-    formats: ["image/avif", "image/webp"],
-    // Image quality levels (must include all qualities used in components)
-    qualities: [75, 85, 90, 95],
-    // Responsive image sizes for different devices
-    deviceSizes: [640, 750, 828, 1080, 1200, 1920, 2048, 3840],
-    imageSizes: [16, 32, 48, 64, 96, 128, 256, 384],
-    // Minimum cache time (in seconds) - 60 seconds for frequently changing images
-    minimumCacheTTL: 60,
-    // Vercel's image optimization quota is spent (402s), so serve originals
-    // until the move to Cloudflare Workers.
-    unoptimized: true,
-    // Enable dangerous allow all for development (remove in production)
-    // In production, add specific domains to remotePatterns above
-    dangerouslyAllowSVG: true,
-    contentSecurityPolicy: "default-src 'self'; script-src 'none'; sandbox;",
   },
 };
 

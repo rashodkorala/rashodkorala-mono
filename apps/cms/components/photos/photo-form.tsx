@@ -27,6 +27,7 @@ import {
 import type { Photo, PhotoInsert, CameraSettings } from "@/lib/types/photo"
 import { createPhoto, updatePhoto } from "@/lib/actions/photos"
 import { downscaleToDataUrl } from "@/lib/images/downscale"
+import { apiErrorSchema, photoAnalysisSchema } from "@/lib/photo-analysis"
 import { uploadMedia } from "@/lib/storage/upload-media"
 import { mediaFolder } from "@/lib/storage/media"
 
@@ -152,11 +153,11 @@ export function PhotoForm({ photo, open, onOpenChange }: PhotoFormProps) {
       })
 
       if (!response.ok) {
-        const error = await response.json()
-        throw new Error(error.error || "Failed to analyze image")
+        const error = apiErrorSchema.safeParse(await response.json().catch(() => null))
+        throw new Error(error.success ? error.data.error : "Failed to analyze image")
       }
 
-      const analysis = await response.json()
+      const analysis = photoAnalysisSchema.parse(await response.json())
 
       // Populate form fields with AI analysis
       setFormData((prev) => ({

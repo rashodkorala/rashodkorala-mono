@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { MediaImage } from "@rashodkorala/image";
 import Link from "next/link";
 import { poppins, satoshi, cormorantGaramond } from "@/lib/font";
 import type { SatahanItem } from "@/lib/entries";
@@ -167,7 +167,7 @@ export default function SatahanEntry({ item, html, images, previous, next }: Sat
 
         {hero && (
           <div className="se-hero">
-            <Image src={hero} alt={item.title} fill priority className="object-cover" sizes="(max-width: 1024px) 100vw, 1400px" />
+            <MediaImage src={hero} alt={item.title} fill priority className="object-cover" sizes="(max-width: 1024px) 100vw, 1400px" />
           </div>
         )}
 
@@ -205,7 +205,7 @@ export default function SatahanEntry({ item, html, images, previous, next }: Sat
           <div className="se-images">
             {images.map((src, i) => (
               <div key={src}>
-                <Image src={src} alt={`${item.title}, image ${i + 1}`} fill className="object-cover" sizes="(max-width: 700px) 100vw, 540px" />
+                <MediaImage src={src} alt={`${item.title}, image ${i + 1}`} fill className="object-cover" sizes="(max-width: 700px) 100vw, 540px" />
               </div>
             ))}
           </div>

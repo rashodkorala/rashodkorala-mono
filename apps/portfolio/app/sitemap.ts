@@ -3,7 +3,7 @@ import { getCachedAllProjects } from "@/lib/supabase/cached-projects"
 import { getCachedCaseStudies } from "@/lib/supabase/cached-case-studies"
 import { buildSatahanItems, buildProjectItems } from "@/lib/entries"
 
-const BASE_URL = "https://rashodkorala.com"
+const BASE_URL = "https://www.rashodkorala.com"
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticRoutes: MetadataRoute.Sitemap = [

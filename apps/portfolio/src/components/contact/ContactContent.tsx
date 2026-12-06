@@ -1,7 +1,4 @@
 import React from "react";
-import CalendlyPopupButton from "./CalendlyPopupButton";
-import CalendlyInlineWidget from "./CalendlyInlineWidget";
-import { Suspense } from "react";
 type ContactRow = { label: string; value: string; href: string | null };
 
 type ContactGroup = { title: string; items: ContactRow[] };
@@ -152,12 +149,13 @@ export default function ContactContent() {
         .ct-contact-field:last-child { margin-bottom: 0 !important; }
       `}</style>
 
-      {/* lg+: fill viewport below fixed header and vertically center */}
-      <div className="pb-fib-89 lg:flex lg:min-h-[calc(100dvh-var(--header-h-lg))] lg:flex-col lg:justify-center">
+      {/* lg+: fill the viewport below PageShell's 5rem top padding (this box's
+          bottom padding included) and center, so a page that fits never scrolls. */}
+      <div className="pb-fib-89 lg:flex lg:min-h-[calc(100dvh-5rem)] lg:flex-col lg:justify-center">
         <main className="ct-contact-grid min-w-0 max-w-full">
           <div className="ct-col-intro">
             <h1 className="ct-hero-contact mb-[clamp(var(--fib-21),3.5vw,var(--fib-34))]">
-              Get
+              Get{" "}
               <span className="block pl-[clamp(var(--fib-21),3.5vw,var(--fib-55))] text-body-secondary">
                 in touch
               </span>
@@ -169,13 +167,7 @@ export default function ContactContent() {
               <a href="mailto:hello@rashodkorala.com" className={linkUnderlineClass}>
                 open your mail app
               </a>{" "}
-              directly. If you would rather talk,{" "}
-              <Suspense>
-                <CalendlyPopupButton className={linkUnderlineClass}>
-                  book a quick coffee chat
-                </CalendlyPopupButton>
-              </Suspense>{" "}
-              and let&rsquo;s connect.
+              directly.
             </p>
 
             <div className="flex items-center gap-fib-13">
@@ -190,16 +182,6 @@ export default function ContactContent() {
 
             <div className="ct-reach-section">
               <ContactGroupSection group={reachGroup} sectionId="reach-me" />
-              <div className="ct-contact-field mb-[clamp(var(--fib-13),1.8vw,var(--fib-21))]">
-                <p className="mb-fib-8 font-sans text-label uppercase tracking-caps text-body-secondary">
-                  Book a call
-                </p>
-                <p className="ct-contact-value font-sans font-normal leading-[1.35] tracking-h2 text-heading">
-                  <Suspense>
-                    <CalendlyPopupButton className={linkUnderlineClass} />
-                  </Suspense>
-                </p>
-              </div>
             </div>
           </div>
 
@@ -210,12 +192,6 @@ export default function ContactContent() {
           </div>
         </main>
       </div>
-
-      <link
-        href="https://assets.calendly.com/assets/external/widget.css"
-        rel="stylesheet"
-      />
-      <CalendlyInlineWidget />
     </>
   );
 }

@@ -6,6 +6,6 @@ export default function robots(): MetadataRoute.Robots {
       userAgent: "*",
       allow: "/",
     },
-    sitemap: "https://rashodkorala.com/sitemap.xml",
+    sitemap: "https://www.rashodkorala.com/sitemap.xml",
   }
 }
