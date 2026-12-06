@@ -10,6 +10,7 @@ import type { CaseStudy } from "@/lib/types";
 import SatahanEntry from "@/src/components/satahan/SatahanEntry";
 import PageShell from "@/src/components/page-shell";
 import PreviewBanner from "@/src/components/satahan/PreviewBanner";
+import { jsonLdHtml, pageSeo, personJsonLd, SITE_URL } from "@/lib/seo";
 
 export const revalidate = 3600;
 
@@ -77,14 +78,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: entry.title,
     description,
-    alternates: { canonical: `/satahan/${entry.slug}` },
-    ...(preview ? { robots: { index: false, follow: false } } : {}),
-    openGraph: {
-      title: `Satahan: ${entry.title}`,
+    ...pageSeo({
+      path: `/satahan/${entry.slug}`,
+      title: entry.title,
       description,
-      type: "article",
-      images: cover ? [{ url: cover.src }] : [],
-    },
+      images: cover ? [{ url: cover.src, alt: entry.title }] : undefined,
+      article: { publishedTime: entry.published_at, modifiedTime: entry.updated_at },
+    }),
+    ...(preview ? { robots: { index: false, follow: false } } : {}),
   };
 }
 
@@ -99,8 +100,23 @@ export default async function SatahanEntryPage({ params }: Props) {
     .map(mediaUrl)
     .slice(0, 4);
 
+  const cover = caseStudyCover(entry);
+  const articleJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    headline: entry.title,
+    ...(item.summary ? { description: item.summary } : {}),
+    url: `${SITE_URL}/satahan/${entry.slug}`,
+    mainEntityOfPage: `${SITE_URL}/satahan/${entry.slug}`,
+    ...(cover ? { image: cover.src } : {}),
+    ...(entry.published_at ? { datePublished: entry.published_at } : {}),
+    dateModified: entry.updated_at,
+    author: personJsonLd,
+  };
+
   return (
     <PageShell>
+      {!preview && <script type="application/ld+json" dangerouslySetInnerHTML={jsonLdHtml(articleJsonLd)} />}
       {preview && <PreviewBanner status={entry.status ?? "draft"} slug={entry.slug} />}
       <SatahanEntry
         item={item}

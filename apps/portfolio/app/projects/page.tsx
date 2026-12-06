@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageSeo } from "@/lib/seo";
 import ProjectsPageContent from "@/src/components/projects/ProjectsPageContent";
 import PageShell from "@/src/components/page-shell";
 import { getCachedAllProjects } from "@/lib/supabase/cached-projects";
@@ -7,9 +8,12 @@ import { buildProjectItems } from "@/lib/entries";
 
 export const revalidate = 3600;
 
+const description = "Projects by Rashod Korala.";
+
 export const metadata: Metadata = {
   title: "Projects",
-  description: "Projects by Rashod Korala.",
+  description,
+  ...pageSeo({ path: "/projects", title: "Projects", description }),
 };
 
 export default async function ProjectsPage() {

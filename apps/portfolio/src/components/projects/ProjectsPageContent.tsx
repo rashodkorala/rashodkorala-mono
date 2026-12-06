@@ -209,7 +209,7 @@ export default function ProjectsPageContent({ items }: ProjectsPageContentProps)
       <div style={{ paddingBottom: "89px" }}>
         <header className="pf-header">
           <h1 className="pf-h1">
-            Selected
+            Selected{" "}
             <span className="pf-h1-line">Projects</span>
           </h1>
           {headerMeta.length > 0 && (

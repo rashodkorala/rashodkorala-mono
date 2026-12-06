@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
+import { pageSeo } from "@/lib/seo";
 import PageShell from "@/src/components/page-shell";
+
+const description = "How rashodkorala.com uses PostHog analytics, what data is collected, and retention.";
 
 export const metadata: Metadata = {
   title: "Privacy",
-  description:
-    "How rashodkorala.com uses PostHog analytics, what data is collected, and retention.",
+  description,
+  ...pageSeo({ path: "/privacy", title: "Privacy", description }),
 };
 
 export default function PrivacyPage() {
