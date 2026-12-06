@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useLayoutEffect, useReducer, useRef, useState, type ReactNode, type RefObject } from "react"
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react"
 import { IconChevronDown } from "@tabler/icons-react"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
@@ -132,9 +132,8 @@ export function useEditorShortcuts(formRef: RefObject<HTMLFormElement | null>, v
   // Compare against a snapshot of the loaded values (Files by name/size) rather than counting
   // renders, so dev-mode double effects or no-op updates don't flag the form as changed.
   const snapshot = JSON.stringify(values, (_key, v) => (v instanceof File ? `file:${v.name}:${v.size}` : v))
-  const saved = useRef(snapshot)
-  const [, rerender] = useReducer((n: number) => n + 1, 0)
-  const dirty = snapshot !== saved.current
+  const [saved, setSaved] = useState(snapshot)
+  const dirty = snapshot !== saved
 
   useEffect(() => {
     const onBeforeUnload = (e: BeforeUnloadEvent) => {
@@ -158,9 +157,6 @@ export function useEditorShortcuts(formRef: RefObject<HTMLFormElement | null>, v
 
   return {
     dirty,
-    markSaved: () => {
-      saved.current = snapshot
-      rerender()
-    },
+    markSaved: () => setSaved(snapshot),
   }
 }

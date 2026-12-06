@@ -57,9 +57,12 @@ export function ChartAreaInteractive({ analytics }: ChartAreaInteractiveProps) {
   const isMobile = useIsMobile()
   const [timeRange, setTimeRange] = React.useState("30d")
 
-  React.useEffect(() => {
+  // Switch to the last 7 days whenever the viewport becomes mobile.
+  const [wasMobile, setWasMobile] = React.useState(false)
+  if (isMobile !== wasMobile) {
+    setWasMobile(isMobile)
     if (isMobile) setTimeRange("7d")
-  }, [isMobile])
+  }
 
   const hasDomainData = (analytics?.domainDailyViews?.length ?? 0) > 0
 

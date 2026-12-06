@@ -8,7 +8,8 @@ export function notionConfig() {
   if (!token || !databaseId) {
     throw new Error("Notion isn't set up: add NOTION_API_KEY and NOTION_WRITINGS_DATABASE_ID to the CMS environment")
   }
-  return { client: new Client({ auth: token }), databaseId }
+  // The SDK defaults to node-fetch; the platform fetch is what Workers provide.
+  return { client: new Client({ auth: token, fetch: globalThis.fetch.bind(globalThis) }), databaseId }
 }
 
 /** Every page in the Writings database, newest edit first. */

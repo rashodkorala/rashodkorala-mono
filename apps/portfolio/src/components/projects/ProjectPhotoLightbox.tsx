@@ -1,8 +1,9 @@
 "use client";
 
-import Image from "next/image";
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { MediaImage } from "@rashodkorala/image";
+import { useCallback, useEffect, useId, useRef } from "react";
 import { createPortal } from "react-dom";
+import { useIsClient } from "@/lib/use-is-client";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { satoshi } from "@/lib/font";
 
@@ -23,15 +24,11 @@ export default function ProjectPhotoLightbox({
   onClose,
   onIndexChange,
 }: ProjectPhotoLightboxProps) {
-  const [mounted, setMounted] = useState(false);
+  const mounted = useIsClient();
   const closeRef = useRef<HTMLButtonElement>(null);
   const touchStartX = useRef<number | null>(null);
   const titleId = useId();
   const descId = useId();
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
 
   const safeIndex = images.length > 0 ? Math.min(Math.max(index, 0), images.length - 1) : 0;
   const src = images[safeIndex];
@@ -161,7 +158,7 @@ export default function ProjectPhotoLightbox({
                 }}
               />
             ) : (
-              <Image
+              <MediaImage
                 key={src}
                 src={src}
                 alt={`${projectTitle} — image ${safeIndex + 1} of ${images.length}`}

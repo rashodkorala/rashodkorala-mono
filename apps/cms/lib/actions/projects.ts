@@ -3,6 +3,7 @@
 import { createClient } from "@/lib/supabase/server"
 import { requestPortfolioRevalidation } from "@/lib/revalidate-portfolio"
 import { revalidatePath } from "next/cache"
+import { MEDIA_BUCKET, mediaFolder, parseUploadedPath } from "@/lib/storage/media"
 import type { Project, ProjectDB, ProjectFormData, ProjectMediaItem, ProjectStatus } from "@/lib/types/project"
 
 function transformProject(p: ProjectDB): Project {
@@ -42,24 +43,20 @@ function publicationColumns(
   return { status: "draft" as const, published_at: null }
 }
 
-async function uploadProjectMedia(
+/** The public URL stored for a file the browser uploaded to `projects/media/`. */
+function uploadedProjectMediaUrl(supabase: Awaited<ReturnType<typeof createClient>>, path: unknown): string {
+  const validPath = parseUploadedPath(path, mediaFolder.projectMedia)
+  return supabase.storage.from(MEDIA_BUCKET).getPublicUrl(validPath).data.publicUrl
+}
+
+function uploadedProjectMedia(
   supabase: Awaited<ReturnType<typeof createClient>>,
-  file: File
-): Promise<ProjectMediaItem> {
-  const ext = file.name.split(".").pop()
-  const uuid = crypto.randomUUID()
-  const path = `projects/media/${uuid}.${ext}`
-
-  const { error } = await supabase.storage
-    .from("media")
-    .upload(path, file, { upsert: true })
-
-  if (error) throw new Error(`Failed to upload project media: ${error.message}`)
-
-  const { data } = supabase.storage.from("media").getPublicUrl(path)
-  const mime = file.type.toLowerCase()
-  const type: ProjectMediaItem["type"] = mime.startsWith("video/") ? "video" : "image"
-  return { type, url: data.publicUrl }
+  uploads: ProjectFormData["uploadedMedia"]
+): ProjectMediaItem[] {
+  return (uploads || []).map(({ path, kind }) => {
+    if (kind !== "image" && kind !== "video") throw new Error("Invalid project media type")
+    return { type: kind, url: uploadedProjectMediaUrl(supabase, path) }
+  })
 }
 
 export async function getProjects(): Promise<Project[]> {
@@ -138,21 +135,11 @@ export async function createProject(data: ProjectFormData): Promise<Project> {
   } = await supabase.auth.getUser()
   if (!user) throw new Error("Unauthorized")
 
-  let coverImage: string | null = null
-  let logo: string | null = null
-  if (data.logoFile) {
-    const media = await uploadProjectMedia(supabase, data.logoFile)
-    logo = media.url
-  }
-  if (data.coverImageFile) {
-    const media = await uploadProjectMedia(supabase, data.coverImageFile)
-    coverImage = media.url
-  }
-
-  const projectMedia: ProjectMediaItem[] = []
-  for (const file of data.mediaFiles || []) {
-    projectMedia.push(await uploadProjectMedia(supabase, file))
-  }
+  const logo = data.uploadedLogoPath ? uploadedProjectMediaUrl(supabase, data.uploadedLogoPath) : null
+  const coverImage = data.uploadedCoverImagePath
+    ? uploadedProjectMediaUrl(supabase, data.uploadedCoverImagePath)
+    : null
+  const projectMedia = uploadedProjectMedia(supabase, data.uploadedMedia)
 
   const payload = {
     user_id: user.id,
@@ -204,24 +191,18 @@ export async function updateProject(id: string, data: ProjectFormData): Promise<
   if (data.clearLogo) {
     logo = null
   }
-  if (data.logoFile) {
-    const media = await uploadProjectMedia(supabase, data.logoFile)
-    logo = media.url
+  if (data.uploadedLogoPath) {
+    logo = uploadedProjectMediaUrl(supabase, data.uploadedLogoPath)
   }
   if (data.clearCoverImage) {
     coverImage = null
   }
-  if (data.coverImageFile) {
-    const media = await uploadProjectMedia(supabase, data.coverImageFile)
-    coverImage = media.url
+  if (data.uploadedCoverImagePath) {
+    coverImage = uploadedProjectMediaUrl(supabase, data.uploadedCoverImagePath)
   }
 
   const retainedMedia: ProjectMediaItem[] = data.existingProjectMedia || []
-  const uploadedMedia: ProjectMediaItem[] =
-    data.mediaFiles && data.mediaFiles.length > 0
-      ? await Promise.all(data.mediaFiles.map((file) => uploadProjectMedia(supabase, file)))
-      : []
-  const projectMedia: ProjectMediaItem[] = [...retainedMedia, ...uploadedMedia]
+  const projectMedia: ProjectMediaItem[] = [...retainedMedia, ...uploadedProjectMedia(supabase, data.uploadedMedia)]
 
   const payload = {
     slug: data.slug,

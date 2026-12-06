@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import { MediaImage } from "@rashodkorala/image";
 import { motion } from "framer-motion";
 import ThemeToggle from "../ThemeToggle";
 
@@ -69,7 +69,7 @@ const About = () => {
                             className="relative"
                         >
                             <div className="aspect-[4/5] overflow-hidden">
-                                <Image
+                                <MediaImage
                                     src="/about.jpg"
                                     alt="Rashod Korala - Photographer"
                                     className="w-full h-full object-cover"

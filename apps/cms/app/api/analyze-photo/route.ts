@@ -1,5 +1,9 @@
 import { NextRequest, NextResponse } from "next/server"
 import { createClient } from "@/lib/supabase/server"
+import { chatCompletionSchema } from "@/lib/photo-analysis"
+
+/** A 1024px JPEG at quality 0.85 is a few hundred KB; this leaves headroom. */
+const MAX_IMAGE_CHARS = 4_000_000
 
 export async function POST(request: NextRequest) {
     const supabase = await createClient()
@@ -9,13 +13,20 @@ export async function POST(request: NextRequest) {
     }
 
     try {
-        const formData = await request.formData()
-        const file = formData.get("file") as File
+        // The browser sends an already downscaled JPEG data URL (lib/images/downscale.ts),
+        // so this route only forwards it and never decodes image bytes.
+        const { image } = (await request.json().catch(() => ({}))) as { image?: unknown }
 
-        if (!file) {
+        if (typeof image !== "string" || !image.startsWith("data:image/jpeg;base64,")) {
             return NextResponse.json(
-                { error: "No file provided" },
+                { error: "No image provided" },
                 { status: 400 }
+            )
+        }
+        if (image.length > MAX_IMAGE_CHARS) {
+            return NextResponse.json(
+                { error: "Image is too large to analyze" },
+                { status: 413 }
             )
         }
 
@@ -27,12 +38,6 @@ export async function POST(request: NextRequest) {
                 { status: 500 }
             )
         }
-
-        // Convert file to base64
-        const arrayBuffer = await file.arrayBuffer()
-        const buffer = Buffer.from(arrayBuffer)
-        const base64Image = buffer.toString("base64")
-        const mimeType = file.type
 
         // Call OpenAI Vision API
         const response = await fetch("https://api.openai.com/v1/chat/completions", {
@@ -69,7 +74,7 @@ Focus on:
                             {
                                 type: "image_url",
                                 image_url: {
-                                    url: `data:${mimeType};base64,${base64Image}`,
+                                    url: image,
                                 },
                             },
                         ],
@@ -88,8 +93,8 @@ Focus on:
             )
         }
 
-        const data = await response.json()
-        const content = data.choices[0]?.message?.content
+        const data = chatCompletionSchema.safeParse(await response.json())
+        const content = data.success ? data.data.choices[0]?.message.content : null
 
         if (!content) {
             return NextResponse.json(

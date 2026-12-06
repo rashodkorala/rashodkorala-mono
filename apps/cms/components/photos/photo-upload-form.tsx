@@ -23,6 +23,8 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog"
 import { useRouter } from "next/navigation"
+import { uploadMedia } from "@/lib/storage/upload-media"
+import { mediaFolder } from "@/lib/storage/media"
 
 type CategoryOption =
   | "architecture"
@@ -117,15 +119,6 @@ const normalizeCategory = (category?: string): CategoryOption => {
     category
   )
   return DEFAULT_CATEGORY
-}
-
-const generateUniqueName = (file: File) => {
-  const extension = file.name.split(".").pop() ?? "jpg"
-  const randomPart =
-    typeof crypto !== "undefined" && crypto.randomUUID
-      ? crypto.randomUUID()
-      : Math.random().toString(36).slice(2)
-  return `${randomPart}.${extension}`
 }
 
 export function PhotoUploadForm({ open, onOpenChange }: PhotoUploadFormProps) {
@@ -290,21 +283,7 @@ export function PhotoUploadForm({ open, onOpenChange }: PhotoUploadFormProps) {
           throw new Error(`Missing file for ${match.fileName}`)
         }
 
-        const uniqueName = generateUniqueName(file)
-        const filePath = `photography/${uniqueName}`
-
-        const { error: storageError } = await supabase.storage
-          .from("media")
-          .upload(filePath, file)
-
-        if (storageError) {
-          console.error("[BulkUpload] Storage upload error:", storageError)
-          throw storageError
-        }
-
-        const {
-          data: { publicUrl },
-        } = supabase.storage.from("media").getPublicUrl(filePath)
+        const { publicUrl } = await uploadMedia(file, mediaFolder.photography)
 
         const fallbackTitle = match.fileName.replace(/\.[^/.]+$/, "")
 
@@ -531,7 +510,6 @@ export function PhotoUploadForm({ open, onOpenChange }: PhotoUploadFormProps) {
                           <td className="px-4 py-3">
                             {match.previewUrl ? (
                               <div className="relative h-16 w-16 overflow-hidden rounded-lg">
-                                {/* eslint-disable-next-line @next/next/no-img-element */}
                                 <img
                                   src={match.previewUrl}
                                   alt={

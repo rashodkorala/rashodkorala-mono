@@ -2,12 +2,6 @@
   "name": "rashodkorala-mono",
   "version": "1.0.0",
   "private": true,
-  "pnpm": {
-    "overrides": {
-      "@types/react": "^18.3.0",
-      "@types/react-dom": "^18.3.0"
-    }
-  },
   "scripts": {
     "dev": "pnpm --filter \"./apps/*\" dev",
     "dev:cms": "pnpm --filter @rashodkorala/cms dev",
@@ -18,11 +12,20 @@
     "build:portfolio": "pnpm --filter @rashodkorala/portfolio build",
     "build:photos": "pnpm --filter @rashodkorala/photos build",
     "lint": "pnpm --filter \"./apps/*\" lint",
-    "clean": "pnpm --filter \"./apps/*\" exec rm -rf node_modules .next",
-    "clean:all": "rm -rf node_modules && pnpm clean"
+    "clean": "pnpm --filter \"./apps/*\" exec rm -rf node_modules .next .cloudflare .vinext dist",
+    "clean:all": "rm -rf node_modules && pnpm clean",
+    "deploy:portfolio": "pnpm --filter @rashodkorala/portfolio run deploy",
+    "deploy:photos": "pnpm --filter @rashodkorala/photos run deploy",
+    "images": "pnpm --filter @rashodkorala/brand images"
   },
   "engines": {
-    "node": ">=18.0.0"
+    "node": ">=20.9.0"
   },
-  "packageManager": "pnpm@9.0.0"
+  "packageManager": "pnpm@9.0.0",
+  "pnpm": {
+    "overrides": {
+      "miniflare": "5.20261201.0-beta",
+      "workerd": "1.20261201.1"
+    }
+  }
 }

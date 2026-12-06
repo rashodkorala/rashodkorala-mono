@@ -63,21 +63,11 @@ export const metadata: Metadata = {
     title: "Rashod Korala Photography | Professional Photographer | Architecture & Artistic Photography",
     description: "Professional photographer specializing in architecture, interior spaces, nature, street, and artistic photography. Based in St. John's, working worldwide. Available for commercial and artistic projects.",
     siteName: "Rashod Korala Photography",
-    images: [
-      {
-        url: "/og-image.jpg",
-        width: 1200,
-        height: 630,
-        alt: "Rashod Korala Photography Portfolio - Professional Architecture and Artistic Photography",
-        type: "image/jpeg",
-      }
-    ],
   },
   twitter: {
     card: "summary_large_image",
     title: "Rashod Korala Photography | Professional Photographer",
     description: "Professional photographer specializing in architecture, interior spaces, nature, street, and artistic photography. Based in St. John's, working worldwide.",
-    images: ["/og-image.jpg"],
     creator: "@rashodkorala",
     site: "@rashodkorala",
   },
@@ -118,7 +108,7 @@ export default function RootLayout({
     jobTitle: 'Professional Photographer',
     description: 'Professional photographer specializing in architecture, interior spaces, nature, street, and artistic photography',
     url: 'https://photos.rashodkorala.com',
-    image: 'https://photos.rashodkorala.com/og-image.jpg',
+    image: 'https://photos.rashodkorala.com/opengraph-image.png',
     email: 'hello@rashodkorala.com',
     address: {
       '@type': 'PostalAddress',

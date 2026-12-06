@@ -75,7 +75,8 @@ export interface ProjectFormData {
   title: string
   slug: string
   subtitle: string
-  logoFile?: File | null
+  /** A logo just uploaded to `projects/media/`; replaces the current one. */
+  uploadedLogoPath?: string | null
   clearLogo?: boolean
   shortDescription: string
   role: string
@@ -83,9 +84,10 @@ export interface ProjectFormData {
   techStack: string[]
   liveUrl: string
   githubUrl: string
-  coverImageFile?: File | null
+  uploadedCoverImagePath?: string | null
   clearCoverImage?: boolean
   existingProjectMedia?: ProjectMediaItem[]
-  mediaFiles?: File[]
+  /** Photos and videos just uploaded to `projects/media/`, appended after the existing ones. */
+  uploadedMedia?: { path: string; kind: ProjectMediaType }[]
   status: ProjectStatus
 }

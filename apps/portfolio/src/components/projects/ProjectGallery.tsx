@@ -1,8 +1,9 @@
 "use client";
 
-import Image from "next/image";
+import { MediaImage } from "@rashodkorala/image";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { useIsClient } from "@/lib/use-is-client";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 
 type ProjectGalleryProps = {
@@ -12,14 +13,10 @@ type ProjectGalleryProps = {
 
 export default function ProjectGallery({ images, projectTitle }: ProjectGalleryProps) {
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
-  const [mounted, setMounted] = useState(false);
+  const mounted = useIsClient();
   const closeRef = useRef<HTMLButtonElement>(null);
   const titleId = useId();
   const descId = useId();
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
 
   const open = useCallback((index: number) => setLightboxIndex(index), []);
   const close = useCallback(() => setLightboxIndex(null), []);
@@ -110,7 +107,7 @@ export default function ProjectGallery({ images, projectTitle }: ProjectGalleryP
               </button>
             )}
             <div className="pointer-events-auto relative h-full w-full max-w-6xl">
-              <Image
+              <MediaImage
                 src={images[lightboxIndex]!}
                 alt={`${projectTitle} — image ${lightboxIndex + 1} of ${images.length}`}
                 fill
@@ -164,7 +161,7 @@ export default function ProjectGallery({ images, projectTitle }: ProjectGalleryP
             onClick={() => open(0)}
             className="group relative aspect-[16/10] w-full overflow-hidden rounded-2xl border border-line text-left shadow-[0_1px_0_rgba(43,43,43,0.06)] transition-[box-shadow,transform] hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink/30 dark:shadow-none hover:border-line-hover"
           >
-            <Image
+            <MediaImage
               src={images[0]!}
               alt={`${projectTitle} — gallery image`}
               fill
@@ -187,7 +184,7 @@ export default function ProjectGallery({ images, projectTitle }: ProjectGalleryP
                 onClick={() => open(i)}
                 className="group relative aspect-[4/3] w-full overflow-hidden rounded-xl border border-line text-left transition-[box-shadow,transform] hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink/30 hover:border-line-hover"
               >
-                <Image
+                <MediaImage
                   src={url}
                   alt={`${projectTitle} — ${i + 1}`}
                   fill
@@ -207,7 +204,7 @@ export default function ProjectGallery({ images, projectTitle }: ProjectGalleryP
               onClick={() => open(0)}
               className="group relative aspect-[2/1] w-full overflow-hidden rounded-2xl border border-line text-left shadow-[0_1px_0_rgba(43,43,43,0.06)] transition-[box-shadow,transform] hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink/30 md:aspect-[21/9]"
             >
-              <Image
+              <MediaImage
                 src={images[0]!}
                 alt={`${projectTitle} — ${1}`}
                 fill
@@ -229,7 +226,7 @@ export default function ProjectGallery({ images, projectTitle }: ProjectGalleryP
                     onClick={() => open(i)}
                     className="group relative aspect-[4/3] w-full overflow-hidden rounded-xl border border-line text-left transition-[box-shadow,transform] hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink/30 hover:border-line-hover"
                   >
-                    <Image
+                    <MediaImage
                       src={url}
                       alt={`${projectTitle} — ${i + 1}`}
                       fill

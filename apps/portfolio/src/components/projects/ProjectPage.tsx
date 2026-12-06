@@ -3,7 +3,7 @@
 import { useState } from "react";
 import MobileToc from "./MobileToc";
 import ProjectPhotoLightbox from "./ProjectPhotoLightbox";
-import Image from "next/image";
+import { MediaImage } from "@rashodkorala/image";
 import Link from "next/link";
 import { poppins, satoshi } from "@/lib/font";
 import type { Project, CaseStudy } from "@/lib/types";
@@ -64,7 +64,7 @@ function CoverPlaceholder({ initial }: { initial: string }) {
 function GalleryImage({ src, alt, style }: { src: string; alt: string; style?: React.CSSProperties }) {
   return (
     <div style={{ position: "relative", overflow: "hidden", background: "#c4beb6", minWidth: 0, ...style }}>
-      <Image src={src} alt={alt} fill className="object-cover" sizes="(max-width: 900px) 100vw, 55vw" />
+      <MediaImage src={src} alt={alt} fill className="object-cover" sizes="(max-width: 900px) 100vw, 55vw" />
     </div>
   );
 }
@@ -78,7 +78,7 @@ function RelatedCard({ cs }: { cs: CaseStudy }) {
     <Link href={`/satahan/${cs.slug}`} style={{ textDecoration: "none", display: "block", cursor: "pointer" }}>
       <div style={{ width: "100%", aspectRatio: "4 / 3", background: fill, overflow: "hidden", position: "relative" }}>
         {thumb ? (
-          <Image src={thumb} alt={cs.title} fill className="object-cover" sizes="(max-width: 900px) 50vw, 25vw" />
+          <MediaImage src={thumb} alt={cs.title} fill className="object-cover" sizes="(max-width: 900px) 50vw, 25vw" />
         ) : (
           <div style={{ width: "100%", height: "100%", display: "flex", alignItems: "center", justifyContent: "center" }}>
             <span style={{ fontFamily: poppins, fontSize: "clamp(2rem, 4vw, 4rem)", fontWeight: 400, color: "var(--color-inverse)", opacity: 0.3 }}>
@@ -317,7 +317,7 @@ export default function ProjectPage({ project, caseStudies }: { project: Project
         {/* Cover, fading into the page so the title below sits on it */}
         <div className="pd-cover">
           {coverSrc ? (
-            <Image src={coverSrc} alt={project.title} fill className="object-cover" priority sizes="100vw" />
+            <MediaImage src={coverSrc} alt={project.title} fill className="object-cover" priority sizes="100vw" />
           ) : (
             <CoverPlaceholder initial={project.title.charAt(0)} />
           )}
@@ -345,7 +345,7 @@ export default function ProjectPage({ project, caseStudies }: { project: Project
             overflow: "hidden",
           }}>
             {logoSrc ? (
-              <Image src={logoSrc} alt={`${project.title} logo`} fill className="object-cover" sizes="64px" />
+              <MediaImage src={logoSrc} alt={`${project.title} logo`} fill className="object-cover" sizes="64px" />
             ) : (
               <span style={{ color: "var(--color-page)", fontSize: "clamp(14px, 1.4vw, 22px)", fontWeight: 400, fontFamily: poppins }}>
                 {project.title.slice(0, 2).toUpperCase()}

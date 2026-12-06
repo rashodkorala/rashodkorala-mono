@@ -1,10 +1,9 @@
 'use client'
 import type { ReactNode } from "react";
-import Image from "next/image";
+import { MediaImage } from "@rashodkorala/image";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { poppins } from "@/lib/font";
-import CalendlyPopupButton from "@/src/components/contact/CalendlyPopupButton";
 
 const ease: [number, number, number, number] = [0.16, 1, 0.3, 1];
 
@@ -15,13 +14,6 @@ const reveal = {
     transition: { duration: 1, delay: d, ease },
   }),
 };
-
-const defaultSocials = [
-  { label: "GitHub", href: "https://github.com/rashodkorala" },
-  { label: "LinkedIn", href: "https://linkedin.com/in/rashodk" },
-  { label: "Instagram", href: "https://instagram.com/rashodkorala" },
-  { label: "CV", href: "/cv" },
-];
 
 const FALLBACK_BIO = [
   "Software Engineer & Product Designer based in St. John\u2019s, Newfoundland. I bridge full-stack development, UI/UX design, and visual storytelling to transform complex ideas into polished, user-centered products.",
@@ -99,23 +91,15 @@ interface HomeHeroProps {
   imageSrc?: string;
   displayName?: string | null;
   bio?: string | null;
-  /** Undefined keeps the built-in links. An array, including empty, is what was saved. */
-  socials?: { label: string; url: string }[];
 }
 
-export default function HomeHero({ imageSrc, displayName, bio, socials }: HomeHeroProps = {}) {
+export default function HomeHero({ imageSrc, displayName, bio }: HomeHeroProps = {}) {
   const [firstName, lastName] = splitName(displayName);
   const savedBio = bio?.trim() ? bio : null;
   const paragraphs = (savedBio ?? FALLBACK_BIO.join("\n\n"))
     .split(/\n\s*\n/)
     .map((paragraph) => paragraph.trim())
     .filter(Boolean);
-  const footerLinks =
-    socials === undefined
-      ? defaultSocials
-      : socials
-          .map((link) => ({ label: link.label.trim(), href: safeHref(link.url) }))
-          .filter((link): link is { label: string; href: string } => !!link.label && !!link.href);
   return (
     <>
       <style>{`
@@ -199,12 +183,12 @@ export default function HomeHero({ imageSrc, displayName, bio, socials }: HomeHe
         .hero-bio-text + .hero-bio-text { margin-top: var(--fib-21); }
       `}</style>
 
-      <div className="hero-shell min-h-svh bg-page flex flex-col w-full max-w-[100vw] overflow-x-hidden lg:h-screen lg:max-w-none lg:overflow-hidden lg:pl-sidenav pt-16 lg:pt-20">
+      <div className="hero-shell min-h-svh bg-page flex flex-col w-full max-w-[100vw] overflow-x-hidden lg:h-screen lg:max-w-none lg:overflow-hidden lg:pl-sidenav pt-16 lg:pt-20 lg:pb-20">
 
         {/* Main grid: 50/50 md–lg landscape; portrait md–xl stacks via CSS; φ split from xl */}
         <main className="hero-main flex-1 min-h-0 grid grid-cols-1 md:grid-cols-[1fr_1fr] xl:grid-cols-[55fr_34fr] w-full min-w-0 px-page-px sm:px-page-px-sm md:px-page-px-md lg:px-page-px-lg gap-fib-21 md:gap-fib-34">
 
-          {/* Left — name + bio only (socials moved to footer) */}
+          {/* Left — name + bio */}
           <div className="hero-copy-col flex flex-col min-w-0">
 
             <div className="hero-top-spacer" aria-hidden="true" />
@@ -264,13 +248,12 @@ export default function HomeHero({ imageSrc, displayName, bio, socials }: HomeHe
             transition={{ duration: 1.4, delay: 0.3, ease }}
           >
             {imageSrc ? (
-              <Image
+              <MediaImage
                 src={imageSrc}
                 alt={displayName?.trim() || "Rashod Korala"}
                 fill
                 sizes={HERO_PORTRAIT_SIZES}
                 className="object-cover object-[center_20%] grayscale"
-                quality={88}
                 priority
               />
             ) : (
@@ -279,39 +262,6 @@ export default function HomeHero({ imageSrc, displayName, bio, socials }: HomeHe
           </motion.div>
         </main>
 
-        {/* Footer — location left, social links right */}
-        <motion.footer
-          className="shrink-0 px-page-px sm:px-page-px-sm md:px-page-px-md lg:px-page-px-lg py-fib-13 md:py-fib-21 flex items-center justify-center sm:justify-between"
-          initial="hidden"
-          animate="visible"
-          variants={reveal}
-          custom={0.9}
-        >
-
-          <div className="flex w-full max-w-full flex-wrap justify-center gap-x-4 gap-y-2 sm:w-auto sm:justify-start sm:items-center">
-            {footerLinks.map((s) => (
-              <a
-                key={s.label}
-                href={s.href}
-                target={s.href.startsWith("http") ? "_blank" : undefined}
-                rel={s.href.startsWith("http") ? "noopener noreferrer" : undefined}
-                className="font-body font-normal text-xs text-heading underline underline-offset-4 tracking-[0.01em] sm:text-[13px]"
-              >
-                {s.label}
-              </a>
-            ))}
-            <CalendlyPopupButton className="font-body font-normal text-xs text-heading underline underline-offset-4 tracking-[0.01em] sm:text-[13px]">
-              Schedule a call
-            </CalendlyPopupButton>
-          </div>
-
-          <Link
-            href="/privacy"
-            className="font-body font-normal text-xs text-body-secondary underline underline-offset-4 tracking-[0.01em] transition-opacity hover:opacity-80 sm:text-[13px]"
-          >
-            Privacy
-          </Link>
-        </motion.footer>
       </div>
     </>
   );

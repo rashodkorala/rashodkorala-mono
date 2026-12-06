@@ -24,6 +24,8 @@ import { TagInput } from "@/components/work-editor/tag-input"
 import { openSatahanPreview } from "@/components/case-studies/open-preview"
 import { confirmReplaceBody } from "@/components/case-studies/notion-confirm"
 import { pullNotionPage } from "@/lib/actions/notion"
+import { mediaFolder } from "@/lib/storage/media"
+import { uploadMedia } from "@/lib/storage/upload-media"
 
 interface CaseStudyFormProps {
   caseStudy?: CaseStudy
@@ -81,11 +83,8 @@ export function CaseStudyForm({ caseStudy, availableProjects }: CaseStudyFormPro
     featured: caseStudy?.featured || false,
     tags: caseStudy?.tags || [],
     existingGallery: caseStudy?.gallery || [],
-    galleryFiles: [],
     clearBeforeImage: false,
     clearAfterImage: false,
-    beforeImageFile: null,
-    afterImageFile: null,
     order: caseStudy?.order ?? 0,
     status: caseStudy?.status ?? "draft",
     summary: caseStudy?.summary ?? "",
@@ -96,13 +95,17 @@ export function CaseStudyForm({ caseStudy, availableProjects }: CaseStudyFormPro
     kind: caseStudy?.kind ?? "case_study",
     // No longer edited here; carried through so saving keeps any existing value.
     inShort: caseStudy?.inShort ?? "",
-    coverImageFile: null,
     clearCoverImage: false,
   })
 
   const [isLoading, setIsLoading] = useState(false)
 
   const [galleryFiles, setGalleryFiles] = useState<File[]>([])
+  const [imageFiles, setImageFiles] = useState<Record<"cover" | "before" | "after", File | null>>({
+    cover: null,
+    before: null,
+    after: null,
+  })
   const [existingGallery, setExistingGallery] = useState<string[]>(caseStudy?.gallery || [])
   const [galleryPreviewUrls, setGalleryPreviewUrls] = useState<string[]>([])
   const [beforePreviewUrl, setBeforePreviewUrl] = useState<string | null>(
@@ -118,7 +121,7 @@ export function CaseStudyForm({ caseStudy, availableProjects }: CaseStudyFormPro
 
   const { dirty, markSaved } = useEditorShortcuts(
     formRef,
-    [formData, linkedProjectIds, galleryFiles, existingGallery],
+    [formData, linkedProjectIds, galleryFiles, existingGallery, imageFiles],
     isLoading
   )
 
@@ -169,30 +172,8 @@ export function CaseStudyForm({ caseStudy, availableProjects }: CaseStudyFormPro
   /** Uploads media pasted/dropped into the editor; returns its public URL. */
   const uploadInlineMedia = async (file: File): Promise<string> => {
     if (!formData.slug.trim()) throw new Error("Add a title first — media is stored under the case study's slug")
-
-    // Signed upload URL from the server avoids Next.js body size limits.
-    const urlRes = await fetch(
-      `/api/case-studies/signed-upload-url?slug=${encodeURIComponent(formData.slug)}&filename=${encodeURIComponent(file.name)}`
-    )
-    if (!urlRes.ok) {
-      const payload = await urlRes.json().catch(() => ({ error: "Failed to get upload URL" }))
-      throw new Error(payload.error || "Failed to get upload URL")
-    }
-    const { signedUrl, publicUrl } = await urlRes.json()
-
-    // Supabase signed upload expects multipart FormData (file under "" key).
-    // Remap video/quicktime (.mov) → video/mp4 since Supabase doesn't accept quicktime.
-    const mimeType = file.type === "video/quicktime" ? "video/mp4" : file.type
-    const uploadBlob = mimeType !== file.type ? new Blob([file], { type: mimeType }) : file
-    const uploadForm = new FormData()
-    uploadForm.append("cacheControl", "3600")
-    uploadForm.append("", uploadBlob, file.name)
-    const uploadRes = await fetch(signedUrl, { method: "PUT", body: uploadForm })
-    if (!uploadRes.ok) {
-      const errText = await uploadRes.text().catch(() => "")
-      throw new Error(`Upload failed (${uploadRes.status})${errText ? `: ${errText}` : ""}`)
-    }
-    return publicUrl as string
+    const { publicUrl } = await uploadMedia(file, mediaFolder.caseStudyAssets(formData.slug))
+    return publicUrl
   }
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -211,7 +192,27 @@ export function CaseStudyForm({ caseStudy, availableProjects }: CaseStudyFormPro
     setIsLoading(true)
 
     try {
-      await createOrUpdateCaseStudy({ ...formData, existingGallery, galleryFiles }, caseStudy?.id, linkedProjectIds)
+      const { slug } = formData
+      const beforeAfterFolder = mediaFolder.caseStudyBeforeAfter(slug)
+      const [gallery, cover, before, after] = await Promise.all([
+        Promise.all(galleryFiles.map((file) => uploadMedia(file, mediaFolder.caseStudyAssets(slug)))),
+        imageFiles.cover && uploadMedia(imageFiles.cover, mediaFolder.caseStudyCover(slug)),
+        imageFiles.before && uploadMedia(imageFiles.before, beforeAfterFolder),
+        imageFiles.after && uploadMedia(imageFiles.after, beforeAfterFolder),
+      ])
+
+      await createOrUpdateCaseStudy(
+        {
+          ...formData,
+          existingGallery,
+          uploadedGalleryPaths: gallery.map((media) => media.path),
+          uploadedCoverPath: cover?.path ?? null,
+          uploadedBeforeImagePath: before?.path ?? null,
+          uploadedAfterImagePath: after?.path ?? null,
+        },
+        caseStudy?.id,
+        linkedProjectIds
+      )
 
       markSaved()
       toast.success(isEditing ? "Case study updated" : "Case study created")
@@ -421,7 +422,8 @@ export function CaseStudyForm({ caseStudy, availableProjects }: CaseStudyFormPro
             alt="Cover"
             onRemove={() => {
               setCoverPreviewUrl(null)
-              setFormData((p) => ({ ...p, coverImageFile: null, clearCoverImage: true }))
+              setImageFiles((f) => ({ ...f, cover: null }))
+              update("clearCoverImage", true)
             }}
           />
         )}
@@ -430,7 +432,8 @@ export function CaseStudyForm({ caseStudy, availableProjects }: CaseStudyFormPro
           accept="image/*"
           onChange={(e) => {
             const file = e.target.files?.[0] || null
-            setFormData((p) => ({ ...p, coverImageFile: file, clearCoverImage: false }))
+            setImageFiles((f) => ({ ...f, cover: file }))
+            update("clearCoverImage", false)
             if (file) readPreview(file, setCoverPreviewUrl)
           }}
         />
@@ -528,8 +531,8 @@ export function CaseStudyForm({ caseStudy, availableProjects }: CaseStudyFormPro
       >
         {(
           [
-            ["Before", beforePreviewUrl, setBeforePreviewUrl, "beforeImageFile", "clearBeforeImage"],
-            ["After", afterPreviewUrl, setAfterPreviewUrl, "afterImageFile", "clearAfterImage"],
+            ["Before", beforePreviewUrl, setBeforePreviewUrl, "before", "clearBeforeImage"],
+            ["After", afterPreviewUrl, setAfterPreviewUrl, "after", "clearAfterImage"],
           ] as const
         ).map(([label, preview, setPreview, fileKey, clearKey]) => (
           <div key={label} className="space-y-2">
@@ -540,7 +543,8 @@ export function CaseStudyForm({ caseStudy, availableProjects }: CaseStudyFormPro
                 alt={`${label} image`}
                 onRemove={() => {
                   setPreview(null)
-                  setFormData((p) => ({ ...p, [fileKey]: null, [clearKey]: true }))
+                  setImageFiles((f) => ({ ...f, [fileKey]: null }))
+                  update(clearKey, true)
                 }}
               />
             )}
@@ -549,7 +553,8 @@ export function CaseStudyForm({ caseStudy, availableProjects }: CaseStudyFormPro
               accept="image/*"
               onChange={(e) => {
                 const file = e.target.files?.[0] || null
-                setFormData((p) => ({ ...p, [fileKey]: file, [clearKey]: false }))
+                setImageFiles((f) => ({ ...f, [fileKey]: file }))
+                update(clearKey, false)
                 if (file) readPreview(file, setPreview)
               }}
             />

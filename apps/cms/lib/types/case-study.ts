@@ -77,11 +77,13 @@ export interface CaseStudyFormData {
   featured: boolean
   tags: string[]
   existingGallery?: string[]
-  galleryFiles?: File[]
+  /** Files just uploaded to `case-studies/{slug}/assets/`, appended after the existing gallery. */
+  uploadedGalleryPaths?: string[]
   clearBeforeImage?: boolean
   clearAfterImage?: boolean
-  beforeImageFile?: File | null
-  afterImageFile?: File | null
+  /** Images just uploaded to `case-studies/{slug}/before-after/`. */
+  uploadedBeforeImagePath?: string | null
+  uploadedAfterImagePath?: string | null
   order: number
   status: 'draft' | 'published' | 'archived'
   summary: string
@@ -91,6 +93,7 @@ export interface CaseStudyFormData {
   stack: string[]
   kind: CaseStudyKind
   inShort: string
-  coverImageFile?: File | null
+  /** An image just uploaded to `case-studies/{slug}/cover/`; replaces the current cover. */
+  uploadedCoverPath?: string | null
   clearCoverImage?: boolean
 }

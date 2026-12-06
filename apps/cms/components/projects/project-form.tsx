@@ -8,6 +8,8 @@ import { Label } from "@/components/ui/label"
 import { IconX } from "@tabler/icons-react"
 import type { Project, ProjectFormData } from "@/lib/types/project"
 import { createProject, updateProject } from "@/lib/actions/projects"
+import { mediaFolder } from "@/lib/storage/media"
+import { uploadMedia } from "@/lib/storage/upload-media"
 import {
   AutoGrowTextarea,
   EditorLayout,
@@ -49,15 +51,12 @@ export function ProjectForm({ project }: ProjectFormProps) {
     title: project?.title || "",
     slug: project?.slug || "",
     subtitle: project?.subtitle || "",
-    logoFile: null,
     shortDescription: project?.shortDescription || "",
     role: project?.role || "",
     timeline: project?.timeline || "",
     techStack: project?.techStack || [],
     liveUrl: project?.liveUrl || "",
     githubUrl: project?.githubUrl || "",
-    coverImageFile: null,
-    mediaFiles: [],
     status: project?.status || "draft",
   })
 
@@ -101,7 +100,13 @@ export function ProjectForm({ project }: ProjectFormProps) {
     const files = Array.from(e.target.files || [])
     if (files.length === 0) return
     setMediaFiles((prev) => [...prev, ...files])
-    const previews = await Promise.all(files.map((file) => new Promise<string>((resolve) => readPreview(file, resolve))))
+    const previews = await Promise.all(
+      files.map((file) =>
+        file.type.startsWith("video/")
+          ? Promise.resolve(URL.createObjectURL(file))
+          : new Promise<string>((resolve) => readPreview(file, resolve))
+      )
+    )
     setMediaPreviewUrls((prev) => [...prev, ...previews])
   }
 
@@ -121,14 +126,21 @@ export function ProjectForm({ project }: ProjectFormProps) {
     setIsLoading(true)
 
     try {
+      const folder = mediaFolder.projectMedia
+      const [logo, cover, uploadedMedia] = await Promise.all([
+        logoFile && uploadMedia(logoFile, folder),
+        coverFile && uploadMedia(coverFile, folder),
+        Promise.all(mediaFiles.map((file) => uploadMedia(file, folder))),
+      ])
+
       const submitData: ProjectFormData = {
         ...formData,
-        logoFile,
+        uploadedLogoPath: logo?.path ?? null,
         clearLogo,
-        coverImageFile: coverFile,
+        uploadedCoverImagePath: cover?.path ?? null,
         clearCoverImage,
         existingProjectMedia,
-        mediaFiles,
+        uploadedMedia,
       }
 
       if (isEditing && project) {
@@ -312,7 +324,11 @@ export function ProjectForm({ project }: ProjectFormProps) {
             ))}
             {mediaPreviewUrls.map((url, i) => (
               <div key={`new-${i}`} className="relative">
-                <img src={url} alt={`New media ${i + 1}`} className="h-20 w-full rounded object-cover" />
+                {mediaFiles[i]?.type.startsWith("video/") ? (
+                  <video src={url} className="h-20 w-full rounded object-cover" muted playsInline />
+                ) : (
+                  <img src={url} alt={`New media ${i + 1}`} className="h-20 w-full rounded object-cover" />
+                )}
                 <RemoveButton label={`Remove new media ${i + 1}`} onClick={() => removeMedia(i)} />
               </div>
             ))}
