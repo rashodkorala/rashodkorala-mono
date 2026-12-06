@@ -64,7 +64,7 @@ export const metadata: Metadata = {
     title: "InkBar: Cocktail Scaler",
     description:
       "Scale any cocktail to any batch in seconds. Convert oz, ml, cl, and parts, estimate dilution, and keep house specs in one place.",
-    url: "https://rashodkorala.com/apps/inkbar",
+    url: "https://www.rashodkorala.com/apps/inkbar",
   },
 };
 

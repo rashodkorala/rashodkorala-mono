@@ -46,7 +46,7 @@ export const metadata: Metadata = {
     title: "MOOV",
     description:
       "An iPhone morning app built during an internship. Wake alarm, sleep sounds, and a short list for the day.",
-    url: "https://rashodkorala.com/apps/moov",
+    url: "https://www.rashodkorala.com/apps/moov",
   },
 };
 

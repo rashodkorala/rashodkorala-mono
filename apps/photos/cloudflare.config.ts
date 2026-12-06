@@ -6,6 +6,7 @@ export default defineConfig({
     entrypoint: "vinext/server/fetch-handler",
     // Workers Logs: per-request CPU time, status, and console output (free up to 200k lines a day).
     observability: { enabled: true },
+    domains: ["photos.rashodkorala.com"],
     compatibilityDate: "2026-12-05",
     assets: {
       htmlHandling: "none",

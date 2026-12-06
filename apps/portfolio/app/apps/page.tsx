@@ -13,7 +13,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Apps by Rashod Korala",
     description: "Apps built by Rashod Korala.",
-    url: "https://rashodkorala.com/apps",
+    url: "https://www.rashodkorala.com/apps",
   },
 };
 

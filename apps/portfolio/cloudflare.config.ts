@@ -10,6 +10,8 @@ export default defineConfig({
     entrypoint: "vinext/server/fetch-handler",
     // Workers Logs: per-request CPU time, status, and console output (free up to 200k lines a day).
     observability: { enabled: true },
+    // The apex (rashodkorala.com) is a zone redirect rule to www, not a Worker route.
+    domains: ["www.rashodkorala.com"],
     compatibilityDate: "2026-12-05",
     assets: {
       htmlHandling: "none",
