@@ -21,17 +21,10 @@ export default async function Index() {
   const about = await getAboutContent();
 
   return (
-    <>
-      <link
-        href="https://assets.calendly.com/assets/external/widget.css"
-        rel="stylesheet"
-      />
-      <HomeHero
-        imageSrc={about?.avatarUrl || "/about.jpg"}
-        displayName={about?.displayName}
-        bio={about?.bioMd}
-        socials={about ? about.socialLinks : undefined}
-      />
-    </>
+    <HomeHero
+      imageSrc={about?.avatarUrl || "/about.jpg"}
+      displayName={about?.displayName}
+      bio={about?.bioMd}
+    />
   );
 }

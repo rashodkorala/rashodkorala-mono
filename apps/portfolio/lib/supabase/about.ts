@@ -1,15 +1,9 @@
 import { createClient } from "@supabase/supabase-js"
 
-export interface AboutSocialLink {
-  label: string
-  url: string
-}
-
 export interface AboutContent {
   displayName: string | null
   bioMd: string
   avatarUrl: string | null
-  socialLinks: AboutSocialLink[]
 }
 
 /**
@@ -28,7 +22,7 @@ export async function getAboutContent(): Promise<AboutContent | null> {
 
   const { data, error } = await supabase
     .from("about_profiles")
-    .select("display_name, bio_md, avatar_url, social_links")
+    .select("display_name, bio_md, avatar_url")
     .order("updated_at", { ascending: false })
     .limit(1)
     .maybeSingle()
@@ -38,18 +32,9 @@ export async function getAboutContent(): Promise<AboutContent | null> {
     return null
   }
 
-  const links = Array.isArray(data.social_links) ? data.social_links : []
-
   return {
     displayName: data.display_name,
     bioMd: data.bio_md || "",
     avatarUrl: data.avatar_url,
-    socialLinks: links.filter(
-      (link): link is AboutSocialLink =>
-        !!link &&
-        typeof link === "object" &&
-        typeof (link as AboutSocialLink).label === "string" &&
-        typeof (link as AboutSocialLink).url === "string"
-    ),
   }
 }
