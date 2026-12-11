@@ -223,7 +223,8 @@ Types exist in the codebase for a **structured project** record (used by portfol
 
 ## 8. Analytics events (API, not a manual form)
 
-The track endpoint expects an **`AnalyticsEvent`** payload (e.g. `path`, event type, metadata). This is for instrumentation, not author-facing content.
+PostHog tracks page views on the portfolio and photos, and the CMS dashboard reads them from PostHog.
+There is no analytics table, API, or authoring form.
 
 ---
 
