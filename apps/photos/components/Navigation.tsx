@@ -147,7 +147,6 @@ const Navigation = () => {
                     transition={{ duration: 0.5, delay: 0.7 }}
                     className="space-y-3 text-xs uppercase tracking-[0.3em] text-muted-foreground hidden lg:block"
                 >
-                    <p>Currently booking 2025</p>
                     <a
                         href="mailto:hello@rashodkorala.com"
                         className="text-foreground hover:underline tracking-[0.2em]"
