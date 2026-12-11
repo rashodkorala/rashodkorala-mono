@@ -268,7 +268,7 @@ export function CaseStudyForm({ caseStudy, availableProjects }: CaseStudyFormPro
   }
 
   const galleryCount = existingGallery.length + galleryFiles.length
-  const publishChecks = getPublishChecks(formData, { hasCover: !!coverPreviewUrl })
+  const publishChecks = getPublishChecks(formData)
   const publishIssues = publishChecks.filter((c) => !c.ok)
   const summaryLength = formData.summary.trim().length
   const detailsHint = [formData.role, formData.timeline].filter(Boolean).join(" · ")
@@ -333,7 +333,7 @@ export function CaseStudyForm({ caseStudy, availableProjects }: CaseStudyFormPro
         </ul>
         <p className="text-xs text-muted-foreground">
           {formData.kind === "case_study"
-            ? "Case studies also need a cover, role and timeline."
+            ? "Case studies also need a role and timeline. A cover is optional."
             : "Articles and notes need only the basics."}
         </p>
       </SidebarSection>

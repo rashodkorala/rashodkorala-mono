@@ -26,9 +26,10 @@ const filled = (v?: string | null) => !!v && v.trim().length > 0
 
 /**
  * Every field a Satahan entry needs before it can be published, with whether it is met.
- * Title, slug, kind, summary and body apply to every entry; cover, role and timeline only to case studies.
+ * Title, slug, kind, summary and body apply to every entry; role and timeline only to case studies.
+ * A cover is optional for every kind.
  */
-export function getPublishChecks(data: PublishableFields, { hasCover }: { hasCover: boolean }): PublishCheck[] {
+export function getPublishChecks(data: PublishableFields): PublishCheck[] {
   const summary = data.summary?.trim() ?? ""
   const checks: PublishCheck[] = [
     { field: "title", message: "Title", ok: filled(data.title) },
@@ -43,7 +44,6 @@ export function getPublishChecks(data: PublishableFields, { hasCover }: { hasCov
   ]
   if (data.kind === "case_study") {
     checks.push(
-      { field: "cover", message: "Cover image", ok: hasCover },
       { field: "role", message: "Role", ok: filled(data.role) },
       { field: "timeline", message: "Timeline", ok: filled(data.timeline) }
     )
@@ -52,8 +52,8 @@ export function getPublishChecks(data: PublishableFields, { hasCover }: { hasCov
 }
 
 /** The requirements an entry still misses before it can be published. Empty means ready. */
-export function getPublishIssues(data: PublishableFields, options: { hasCover: boolean }): PublishIssue[] {
-  return getPublishChecks(data, options)
+export function getPublishIssues(data: PublishableFields): PublishIssue[] {
+  return getPublishChecks(data)
     .filter((c) => !c.ok)
     .map(({ field, message }) => ({ field, message }))
 }
