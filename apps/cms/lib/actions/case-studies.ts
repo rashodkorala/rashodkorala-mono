@@ -165,8 +165,7 @@ export async function createOrUpdateCaseStudy(
   }
 
   if (formData.status === "published") {
-    const hasCover = !!formData.uploadedCoverPath || (!formData.clearCoverImage && !!existingCoverPath)
-    const issues = getPublishIssues(formData, { hasCover })
+    const issues = getPublishIssues(formData)
     if (issues.length > 0) {
       throw new Error(`Can't publish yet. Missing: ${issues.map((i) => i.message).join(", ")}`)
     }
