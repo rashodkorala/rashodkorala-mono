@@ -132,8 +132,8 @@ export function NotionImportDialog() {
                 {rows.map((row) => (
                   <TableRow key={row.pageId}>
                     <TableCell className="max-w-xs">
-                      <a href={row.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-medium hover:underline">
-                        <span className="truncate">{row.title}</span>
+                      <a href={row.url} target="_blank" rel="noreferrer" className="inline-flex max-w-full items-center gap-1 font-medium hover:underline">
+                        <span className="min-w-0 truncate">{row.title}</span>
                         <IconExternalLink className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
                       </a>
                       {row.entry && <p className="truncate text-xs text-muted-foreground">/{row.entry.slug}</p>}
