@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import MobileToc from "./MobileToc";
+import ProjectFilmstrip from "./ProjectFilmstrip";
 import ProjectPhotoLightbox from "./ProjectPhotoLightbox";
 import { MediaImage } from "@rashodkorala/image";
 import Link from "next/link";
@@ -25,7 +26,7 @@ function normalizeHref(url: string | null | undefined): string | null {
 
 function MetaLabel({ children }: { children: React.ReactNode }) {
   return (
-    <p style={{ fontSize: "clamp(10px, 0.8vw, 15px)", color: "var(--color-body-secondary)", letterSpacing: "0.08em", textTransform: "uppercase", fontFamily: satoshi, marginBottom: 8 }}>
+    <p style={{ fontSize: "clamp(10px, 0.75vw, 11px)", color: "var(--color-body-secondary)", letterSpacing: "0.1em", textTransform: "uppercase", fontFamily: satoshi, marginBottom: 6 }}>
       {children}
     </p>
   );
@@ -33,7 +34,7 @@ function MetaLabel({ children }: { children: React.ReactNode }) {
 
 function MetaValue({ children }: { children: React.ReactNode }) {
   return (
-    <p style={{ fontFamily: satoshi, fontSize: "clamp(15px, 1.3vw, 24px)", color: "var(--color-heading)", fontWeight: 400, letterSpacing: "-0.01em", lineHeight: 1.3 }}>
+    <p style={{ fontFamily: satoshi, fontSize: "clamp(14px, 1vw, 17px)", color: "var(--color-heading)", fontWeight: 400, lineHeight: 1.35 }}>
       {children}
     </p>
   );
@@ -41,6 +42,11 @@ function MetaValue({ children }: { children: React.ReactNode }) {
 
 function Divider() {
   return <div style={{ height: 1, background: "var(--color-border)" }} />;
+}
+
+/** A link's address without the scheme, a leading www. or a trailing slash. */
+function shortUrl(url: string) {
+  return url.replace(/^https?:\/\//, "").replace(/^www\./, "").replace(/\/$/, "");
 }
 
 function ArrowIcon() {
@@ -57,14 +63,6 @@ function CoverPlaceholder({ initial }: { initial: string }) {
       <span style={{ fontFamily: poppins, fontSize: "clamp(4rem, 12vw, 10rem)", fontWeight: 400, color: "var(--color-inverse)", opacity: 0.18 }}>
         {initial}
       </span>
-    </div>
-  );
-}
-
-function GalleryImage({ src, alt, style }: { src: string; alt: string; style?: React.CSSProperties }) {
-  return (
-    <div style={{ position: "relative", overflow: "hidden", background: "#c4beb6", minWidth: 0, ...style }}>
-      <MediaImage src={src} alt={alt} fill className="object-cover" sizes="(max-width: 900px) 100vw, 55vw" />
     </div>
   );
 }
@@ -101,47 +99,9 @@ function RelatedCard({ cs }: { cs: CaseStudy }) {
   );
 }
 
-// ─── In-page navigation ───────────────────────────────────────────────────────
-
-function PageNav({ sections }: { sections: { id: string; label: string }[] }) {
-  if (sections.length === 0) return null;
-  return (
-    <div>
-      <p style={{ fontSize: "10px", color: "var(--color-body-secondary)", letterSpacing: "0.14em", textTransform: "uppercase", fontFamily: satoshi, marginBottom: 14 }}>
-        On this page
-      </p>
-      <nav style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-        {sections.map(({ id, label }) => (
-          <a
-            key={id}
-            href={`#${id}`}
-            style={{
-              fontSize: "clamp(11px, 0.9vw, 13px)",
-              color: "var(--color-body-secondary)",
-              fontFamily: satoshi,
-              textDecoration: "none",
-              letterSpacing: "0.01em",
-              transition: "color 0.15s",
-              display: "flex",
-              alignItems: "center",
-              gap: 8,
-            }}
-            onMouseEnter={e => (e.currentTarget.style.color = "var(--color-heading)")}
-            onMouseLeave={e => (e.currentTarget.style.color = "var(--color-body-secondary)")}
-          >
-            <span style={{ width: 14, height: 1, background: "currentColor", flexShrink: 0, display: "inline-block" }} />
-            {label}
-          </a>
-        ))}
-      </nav>
-    </div>
-  );
-}
-
 // ─── Main component ───────────────────────────────────────────────────────────
 
 export default function ProjectPage({ project, caseStudies }: { project: Project; caseStudies: CaseStudy[] }) {
-  const [galleryExpanded, setGalleryExpanded] = useState(false);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
 
   const coverSrc  = resolveUrl(project.cover_image);
@@ -157,10 +117,6 @@ export default function ProjectPage({ project, caseStudies }: { project: Project
   const galleryResolvedUrls = media.map(m => resolveUrl(m.url) ?? m.url);
   // Case studies about this project live in Satahan; link out to them.
   const related   = caseStudies;
-
-  // First 3 images shown by default: 1 wide + 2 square
-  const visibleMedia  = galleryExpanded ? media : media.slice(0, 3);
-  const hiddenCount   = media.length - 3;
 
   // Build in-page nav based on what sections actually exist
   const sections: { id: string; label: string }[] = [];
@@ -181,51 +137,16 @@ export default function ProjectPage({ project, caseStudies }: { project: Project
   return (
     <>
       <style>{`
-        .pd-tag {
-          font-size: clamp(11px, 0.85vw, 13px);
-          color: var(--color-heading);
-          border: 1px solid var(--color-border-strong);
-          padding: 6px 14px;
-          font-family: ${satoshi};
-          letter-spacing: 0.03em;
-          background: transparent;
-        }
         .pd-meta-link {
           font-family: ${satoshi};
-          font-size: clamp(13px, 1vw, 15px);
+          font-size: clamp(14px, 1vw, 17px);
+          line-height: 1.35;
           color: var(--color-link);
           text-decoration: underline;
           text-underline-offset: 4px;
-          display: inline-flex;
-          align-items: center;
-          gap: 6px;
+          overflow-wrap: anywhere;
         }
-        .pd-view-more-btn {
-          background: transparent;
-          border: 1px solid var(--color-border-strong);
-          padding: clamp(10px, 1.2vw, 16px) clamp(20px, 2.5vw, 36px);
-          font-size: clamp(11px, 0.9vw, 13px);
-          font-family: ${satoshi};
-          letter-spacing: 0.08em;
-          text-transform: uppercase;
-          cursor: pointer;
-          color: var(--color-heading);
-          transition: background 0.2s, color 0.2s;
-        }
-        .pd-view-more-btn:hover { background: var(--color-heading); color: var(--color-page); }
-
-        .pd-gallery-thumb {
-          padding: 0; border: none; margin: 0; width: 100%; max-width: 100%; min-width: 0;
-          cursor: pointer; display: block; box-sizing: border-box;
-          text-align: left; background: transparent; font: inherit; color: inherit;
-          transition: opacity 0.2s;
-        }
-        .pd-gallery-thumb:hover { opacity: 0.92; }
-        .pd-gallery-thumb:focus-visible {
-          outline: 2px solid var(--color-heading);
-          outline-offset: 3px;
-        }
-
+        .pd-meta-link svg { display: inline-block; margin-left: 6px; vertical-align: 0.05em; }
         /* Every edge fades out (a soft vignette, strongest at the bottom), so any cover blends into either theme. */
         .pd-cover {
           position: relative; width: 100%; aspect-ratio: 16 / 7; overflow: hidden; background: #b8b2aa;
@@ -259,7 +180,6 @@ export default function ProjectPage({ project, caseStudies }: { project: Project
         @media (max-width: 900px) {
           .pd-body-grid    { grid-template-columns: 1fr !important; }
           .pd-sidebar      { position: static !important; order: -1; }
-          .pd-desktop-toc  { display: none; }
           .pd-mobile-toc   {
             display: block; position: sticky; top: 0; z-index: 10;
             background: var(--color-page);
@@ -270,19 +190,8 @@ export default function ProjectPage({ project, caseStudies }: { project: Project
             scroll-margin-top: var(--mobile-toc-height, 56px);
           }
           .pd-related-grid { grid-template-columns: 1fr 1fr !important; }
-          /* One column + cancel span-2 on lead thumb — avoids implicit grid tracks / horizontal overflow */
-          .pd-photos-grid {
-            grid-template-columns: 1fr !important;
-            min-width: 0;
-            width: 100%;
-          }
-          .pd-photo-wide {
-            grid-column: span 1 !important;
-            aspect-ratio: 16 / 9 !important;
-          }
         }
         @media (max-width: 600px) {
-          .pd-photo-wide   { aspect-ratio: 4 / 3 !important; }
           .pd-related-grid { grid-template-columns: 1fr !important; }
           .pd-title-row    { flex-direction: column !important; align-items: flex-start !important; }
           .pd-cover        { aspect-ratio: 3 / 2; }
@@ -372,18 +281,15 @@ export default function ProjectPage({ project, caseStudies }: { project: Project
           />
         )}
 
-        {/* Body grid: content | sidebar */}
-        {/* Body grid — golden ratio: 55fr main / 34fr sidebar (φ = 55/34 ≈ 1.618).
-            Gap clamp bounds changed to Fibonacci: 32→34px min, 72→55px max. */}
+        {/* Text beside a narrow rail of facts; the photos run full width below both. */}
         <div
           className="pd-body-grid"
-          style={{ display: "grid", gridTemplateColumns: "55fr 34fr", gap: "clamp(34px, 5vw, 55px)", alignItems: "start" }}
+          style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr) clamp(200px, 16vw, 248px)", gap: "clamp(34px, 5vw, 89px)", alignItems: "start" }}
         >
-          {/* ── Left ── */}
           <div style={{ minWidth: 0 }}>
             {project.short_description && (
               // A blank line in the CMS text starts a new paragraph.
-              <div id="pd-overview" style={{ fontSize: "clamp(14px, 1.15vw, 22px)", color: "var(--color-body)", lineHeight: 1.65, fontFamily: satoshi, fontWeight: 400, marginBottom: "clamp(32px, 4vw, 56px)", maxWidth: "var(--measure-reading)" }}>
+              <div id="pd-overview" style={{ fontSize: "clamp(14px, 1.15vw, 22px)", color: "var(--color-body)", lineHeight: 1.65, fontFamily: satoshi, fontWeight: 400, maxWidth: "var(--measure-reading)" }}>
                 {project.short_description
                   .split(/\n\s*\n/)
                   .map((paragraph) => paragraph.trim())
@@ -395,79 +301,11 @@ export default function ProjectPage({ project, caseStudies }: { project: Project
                   ))}
               </div>
             )}
-
-            {/* Photos */}
-            {media.length > 0 && (
-              <div id="pd-photos" style={{ marginBottom: "clamp(32px, 4vw, 56px)" }}>
-                <p style={sectionLabel}>Project photos</p>
-                {/* gap: 16px→13px (fib); margin-bottom: 16px→13px, 24px→21px (fib) */}
-                <div
-                  className="pd-photos-grid"
-                  style={{
-                    display: "grid",
-                    gridTemplateColumns: "1fr 1fr",
-                    gap: "clamp(8px, 1.2vw, 13px)",
-                    marginBottom: hiddenCount > 0 && !galleryExpanded ? "clamp(13px, 1.5vw, 21px)" : 0,
-                    minWidth: 0,
-                    width: "100%",
-                  }}
-                >
-                  {visibleMedia.map((m, globalIdx) => {
-                    const src = galleryResolvedUrls[globalIdx] ?? resolveUrl(m.url) ?? m.url;
-                    return (
-                      <button
-                        key={`${m.url}-${globalIdx}`}
-                        type="button"
-                        className={`pd-gallery-thumb${globalIdx === 0 ? " pd-photo-wide" : ""}`}
-                        aria-label={`Open photo ${globalIdx + 1} of ${media.length} in full screen`}
-                        onClick={() => setLightboxIndex(globalIdx)}
-                        style={globalIdx === 0
-                          ? { gridColumn: "span 2", aspectRatio: "16 / 9" } as React.CSSProperties
-                          : { aspectRatio: "4 / 3" }
-                        }
-                      >
-                        <GalleryImage
-                          src={src}
-                          alt={`${project.title} photo ${globalIdx + 1}`}
-                          style={{ width: "100%", height: "100%", minHeight: 0 }}
-                        />
-                      </button>
-                    );
-                  })}
-                </div>
-
-                {/* Expand / collapse */}
-                {media.length > 3 && (
-                  <button
-                    className="pd-view-more-btn"
-                    onClick={() => setGalleryExpanded(v => !v)}
-                  >
-                    {galleryExpanded
-                      ? "Show less"
-                      : `View all photos  (+${hiddenCount})`}
-                  </button>
-                )}
-              </div>
-            )}
-
-            {/* Video */}
-            {videos.length > 0 && (
-              <div id="pd-video" style={{ marginBottom: "clamp(32px, 4vw, 56px)" }}>
-                <p style={sectionLabel}>Video</p>
-                <div style={{ display: "grid", gap: "clamp(8px, 1.2vw, 16px)" }}>
-                  {videos.map((v, i) => (
-                    <video key={i} src={v.url} controls style={{ width: "100%", display: "block" }} />
-                  ))}
-                </div>
-              </div>
-            )}
-
           </div>
 
-          {/* ── Sidebar ── */}
-          <aside className="pd-sidebar" style={{ position: "sticky", top: 32, display: "flex", flexDirection: "column", gap: "clamp(20px, 2.2vw, 32px)" }}>
-
-            {/* Meta details. Year is when the CMS row was created, so a timeline replaces it. */}
+          {/* The rail sits below the fixed top bar (80px) while the text scrolls. */}
+          <aside className="pd-sidebar" style={{ position: "sticky", top: 96, display: "flex", flexDirection: "column", gap: 18 }}>
+            {/* Year is when the CMS row was created, so a timeline replaces it. */}
             <div>
               <MetaLabel>{timeline ? "Timeline" : "Year"}</MetaLabel>
               <MetaValue>{timeline ?? year}</MetaValue>
@@ -483,14 +321,13 @@ export default function ProjectPage({ project, caseStudies }: { project: Project
               </>
             )}
 
-
             {liveUrl && (
               <>
                 <Divider />
                 <div>
                   <MetaLabel>Live site</MetaLabel>
                   <a className="pd-meta-link" href={liveUrl} target="_blank" rel="noreferrer">
-                    {liveUrl.replace(/^https?:\/\//, "")}
+                    {shortUrl(liveUrl)}
                     <ArrowIcon />
                   </a>
                 </div>
@@ -503,37 +340,43 @@ export default function ProjectPage({ project, caseStudies }: { project: Project
                 <div>
                   <MetaLabel>GitHub</MetaLabel>
                   <a className="pd-meta-link" href={githubUrl} target="_blank" rel="noreferrer">
-                    {githubUrl.replace(/^https?:\/\//, "")}
+                    {shortUrl(githubUrl)}
                     <ArrowIcon />
                   </a>
                 </div>
               </>
             )}
 
-            {/* Tech stack */}
             {tech.length > 0 && (
               <>
                 <Divider />
                 <div id="pd-tech">
                   <MetaLabel>Tools &amp; technology</MetaLabel>
-                  <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 4 }}>
-                    {tech.map(t => <span key={t} className="pd-tag">{t}</span>)}
-                  </div>
+                  <p style={{ fontFamily: satoshi, fontSize: "clamp(13px, 0.95vw, 15px)", color: "var(--color-body)", lineHeight: 1.6 }}>
+                    {tech.join(", ")}
+                  </p>
                 </div>
               </>
             )}
-
-            {/* In-page navigation — hidden on mobile (mobile TOC is sticky above) */}
-            <div className="pd-desktop-toc">
-              {sections.length > 1 && (
-                <>
-                  <Divider />
-                  <PageNav sections={sections} />
-                </>
-              )}
-            </div>
           </aside>
         </div>
+
+        {media.length > 0 && (
+          <div id="pd-photos" style={{ marginTop: "clamp(32px, 4vw, 56px)" }}>
+            <ProjectFilmstrip images={galleryResolvedUrls} title={project.title} label={sectionLabel} onOpen={setLightboxIndex} />
+          </div>
+        )}
+
+        {videos.length > 0 && (
+          <div id="pd-video" style={{ marginTop: "clamp(32px, 4vw, 56px)" }}>
+            <p style={sectionLabel}>Video</p>
+            <div style={{ display: "grid", gap: "clamp(8px, 1.2vw, 16px)" }}>
+              {videos.map((v, i) => (
+                <video key={i} src={v.url} controls style={{ width: "100%", display: "block" }} />
+              ))}
+            </div>
+          </div>
+        )}
 
         {/* Related case studies */}
         {related.length > 0 && (

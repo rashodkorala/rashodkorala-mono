@@ -18,6 +18,7 @@ export default function PageShell({ children, noScroll }: PageShellProps) {
           with some block/flex descendants). Padding uses --page-px-* tokens. */}
       <div
         ref={scrollRef}
+        data-page-scroll
         className={`h-full min-w-0 lg:ml-sidenav scrollbar-hide ${noScroll ? "overflow-y-auto lg:overflow-hidden" : "overflow-y-auto"}`}
       >
         <div className="box-border mx-auto w-[min(100%,var(--content-max-w))] min-w-0 px-page-px sm:px-page-px-sm md:px-page-px-md lg:px-page-px-lg xl:px-page-px-xl pt-16 lg:pt-20">
