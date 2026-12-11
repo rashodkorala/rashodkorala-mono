@@ -19,7 +19,7 @@ export const PORTFOLIO_NAV: readonly PortfolioNavItem[] = [
 
 export function getActiveNavSectionId(pathname: string): string {
   if (pathname === "/") return "about";
-  if (pathname.startsWith("/projects") || pathname.startsWith("/apps")) return "projects";
+  if (pathname.startsWith("/projects")) return "projects";
   if (pathname.startsWith("/satahan")) return "satahan";
   if (pathname.startsWith("/cv")) return "cv";
   const match = PORTFOLIO_NAV.find(
