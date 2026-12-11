@@ -106,7 +106,7 @@ export default function RootLayout({
             <body
                 className={`${satoshi.variable} ${poppins.variable} ${cormorantGaramond.variable} ${jetbrainsMono.variable} ${notoSerifSinhala.variable}`}
             >
-                <PostHogProvider app="portfolio">
+                <PostHogProvider app="portfolio" liveHost="www.rashodkorala.com">
                     <TopBar />
                     <SideNav />
                     {children}

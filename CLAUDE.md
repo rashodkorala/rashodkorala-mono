@@ -41,7 +41,7 @@ pnpm clean:all        # Remove build output + node_modules
 - **Database:** Supabase PostgreSQL with RLS
 - **Auth:** Supabase Auth (email/password)
 - **AI:** OpenAI API (GPT-4o for vision, GPT-4o-mini for text)
-- **Analytics:** PostHog (portfolio page views, events)
+- **Analytics:** PostHog (portfolio and photos page views)
 - **Other:** Framer Motion
 
 ## Architecture
@@ -220,6 +220,6 @@ POSTHOG_API_HOST                  # optional; defaults to the US or EU app host 
 - Image optimization: AVIF/WebP formats, responsive sizes, 60s cache TTL
 - Auth: Supabase SSR with cookie-based sessions, middleware enforces protected routes
 - Shared packages: Use workspace packages (`packages/*`) for code shared across multiple apps
-- Analytics: PostHog tracks page views and events on the portfolio — no custom analytics table
+- Analytics: PostHog tracks page views on the portfolio and photos through `PostHogProvider` (`packages/posthog-next`), only on the host its `liveHost` prop names, so local and preview traffic is never sent; the CMS does not track, and its dashboard counts only www and photos — no custom analytics table
 - Case study content: `content_md` stored directly in DB; use `renderMarkdown()` from `@rashodkorala/theView` to render it
 - Media paths: case study cover/gallery images are stored as paths (not full URLs) in `cover_path` / `gallery_paths`; resolve via `supabase.storage.from('media').getPublicUrl(path)` before rendering
