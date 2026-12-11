@@ -27,6 +27,8 @@ interface Entry {
   org: string;
   /** One-line context in italics under the org (what the product is). */
   context?: string;
+  /** Where to read more: a project page, live site or repository. */
+  link?: { href: string; label: string };
   bullets: Bullet[];
 }
 
@@ -35,64 +37,116 @@ interface Entry {
 const plain = (...names: string[]): Skill[] => names.map((name) => ({ name }));
 const bulletText = (b: Bullet) => (typeof b === "string" ? b : `${b[0]}: ${b[1]}`);
 
+const intro =
+  "Software developer with a background in computer science, business administration and product design. Experience building commercial software across web applications, native mobile platforms, cloud infrastructure and connected devices, with a particular interest in applied AI, software architecture and agentic engineering.";
+
 const skills: SkillGroup[] = [
   {
     label: "Languages",
     items: [
       ...plain("TypeScript", "JavaScript"),
-      { name: "Python", entries: ["transcriber"] },
+      { name: "Python", entries: ["transcriber", "iceberg"] },
       { name: "Swift", entries: ["moov", "aetherlabs"] },
       { name: "Kotlin", entries: ["moov", "aetherlabs"] },
       ...plain("Java", "SQL", "C"),
     ],
   },
   {
-    label: "Frameworks",
+    label: "Frontend",
     items: [
-      { name: "NestJS", match: /NestJS/ },
-      { name: "Node.js" },
-      { name: "FastAPI", entries: ["transcriber"] },
-      ...plain("REST APIs", "OpenAPI", "React", "Next.js"),
+      { name: "React" },
+      { name: "Next.js", match: /Next\.js/ },
+      ...plain("HTML", "CSS", "Tailwind CSS"),
       { name: "SwiftUI", match: /SwiftUI/, entries: ["moov"] },
-      { name: "Jetpack Compose", entries: ["moov"] },
-      { name: "AlarmKit", match: /AlarmKit/ },
-      { name: "RevenueCat", match: /RevenueCat/ },
+      { name: "Jetpack Compose", match: /Jetpack Compose/ },
     ],
   },
   {
-    label: "Cloud & AI",
+    label: "Backend",
     items: [
-      { name: "AWS (Lambda, Fargate, RDS, Cognito, CDK)", match: /\bAWS\b/ },
+      { name: "Node.js" },
+      { name: "NestJS", match: /NestJS/ },
+      { name: "FastAPI", match: /FastAPI/, entries: ["transcriber"] },
+      ...plain("REST APIs", "OpenAPI"),
+      { name: "Serverless architecture", match: /serverless/i },
+    ],
+  },
+  {
+    label: "AI",
+    items: [
+      { name: "Amazon Bedrock", match: /Bedrock/ },
+      { name: "Claude API", match: /Claude API/, entries: ["transcript"] },
+      { name: "LangGraph", match: /LangGraph/ },
+      { name: "RAG", match: /retrieval/i },
+      { name: "ChromaDB", match: /ChromaDB/ },
+      { name: "Multilingual embeddings", entries: ["transcriber"] },
+      { name: "Structured outputs", match: /structured outputs|schema-validated/i },
+      { name: "Model evaluation", match: /automated evaluation|cross-validation/i },
+      { name: "Azure Speech", entries: ["transcriber"] },
+      { name: "ElevenLabs", entries: ["transcriber"] },
+    ],
+  },
+  {
+    label: "Agentic Engineering",
+    items: [
+      { name: "Agent orchestration", match: /AI coding agents/ },
+      { name: "Context engineering" },
+      { name: "Specification driven development", match: /specification driven/i },
+      ...plain("Claude Code", "Codex"),
+    ],
+  },
+  {
+    label: "Databases",
+    items: [
       { name: "PostgreSQL", match: /PostgreSQL/ },
       { name: "MySQL", match: /MySQL/ },
-      { name: "Amazon Bedrock", match: /Bedrock/ },
-      { name: "Claude API", entries: ["transcriber", "transcript"] },
-      { name: "LangGraph", entries: ["transcriber"] },
-      { name: "Speech (Azure, ElevenLabs)", entries: ["transcriber"] },
-      { name: "AI coding agents", match: /AI coding agents/ },
+      { name: "MongoDB", match: /MongoDB/ },
+      { name: "Prisma", entries: ["moov"] },
+      { name: "Relational data modelling" },
+    ],
+  },
+  {
+    label: "Cloud & DevOps",
+    items: [
+      { name: "AWS Lambda", match: /Lambda/ },
+      { name: "AWS Fargate, RDS, Cognito", entries: ["moov"] },
+      { name: "AWS CDK", match: /CDK/ },
+      { name: "Docker" },
+      { name: "GitHub Actions", match: /GitHub Actions/ },
+      { name: "CI/CD", match: /continuous integration|\bCI\b/ },
     ],
   },
   {
     label: "Embedded",
     items: [
       { name: "nRF52840", entries: ["moov"] },
-      { name: "Zephyr RTOS", entries: ["moov"] },
-      { name: "Bluetooth Low Energy", entries: ["moov"] },
-      { name: "Wireless firmware updates", match: /firmware update/i },
-      { name: "NFC (NTAG 424 DNA)", match: /\bNFC\b|NTAG/ },
       { name: "ESP32" },
+      { name: "Zephyr RTOS", entries: ["moov"] },
+      { name: "Bluetooth Low Energy", match: /Bluetooth Low Energy/ },
+      { name: "MCUboot", match: /firmware update/i },
+      { name: "NFC", match: /\bNFC\b/ },
+      { name: "NTAG 424 DNA", match: /NTAG/ },
     ],
   },
   {
-    label: "Testing & Tools",
+    label: "Software Quality",
     items: [
-      { name: "Jest" },
+      { name: "Unit testing", match: /unit and contract tests|server tests/ },
+      { name: "Integration testing" },
       { name: "Contract testing", match: /contract tests/ },
-      { name: "Automated testing", match: /\btests\b/ },
-      { name: "GitHub Actions & CI", match: /\bCI\b/ },
-      { name: "Spec-driven development", match: /specification driven/i },
-      { name: "Security", match: /secur|cryptograph|cloned/i },
-      ...plain("Docker", "Git", "Linux"),
+      { name: "Automated validation", match: /automated validation|automated testing/i },
+      { name: "Security auditing", match: /security audit/i },
+      ...plain("Git", "Linux"),
+    ],
+  },
+  {
+    label: "Product Design",
+    items: [
+      { name: "Figma", match: /Figma/ },
+      ...plain("Wireframing", "Prototyping", "Design systems"),
+      { name: "Information architecture", match: /Information architecture/ },
+      { name: "Data visualisation", match: /visualisation|charting/i },
+      { name: "Accessibility" },
     ],
   },
 ];
@@ -111,28 +165,43 @@ const experience: Entry[] = [
     date: "Aug 2026 — Nov 2026",
     title: "Software Engineering Intern (Mitacs)",
     org: "MOOV Technologies Inc. · St. John's, NL",
-    context: "Connected smart alarm: device firmware, iPhone and Android apps, and cloud backend",
+    context: "Connected smart alarm spanning native mobile applications, cloud infrastructure and embedded firmware",
     bullets: [
-      ["Backend modernization", "Rebuilt a legacy Express/MySQL backend using NestJS, PostgreSQL and AWS CDK, resolving security audit findings, with 194 unit and contract tests in CI."],
-      ["Native mobile development", "Developed and shipped native iOS and Android applications using Swift and Kotlin, delivering three App Store releases and a Google Play launch."],
-      ["Applied AI", "Took an AI routine builder from business concept to production, integrating Amazon Bedrock with structured outputs, model guardrails and automated evaluation."],
-      ["Product monetization", "Implemented the MOOV+ subscription platform across iOS, Android and backend services, integrating RevenueCat, billing and entitlement management."],
-      ["Agentic engineering", "Designed a specification driven workflow for AI coding agents across five repositories, incorporating shared system contracts, architectural decisions and automated validation."],
+      ["Backend architecture", "Redesigned and rebuilt a legacy Express/MySQL backend using NestJS, PostgreSQL and AWS CDK, resolving security audit findings, with 194 unit and contract tests in CI."],
+      ["Native application development", "Developed and shipped native iOS and Android applications using SwiftUI and Jetpack Compose, delivering three App Store releases and a Google Play launch."],
+      ["Applied AI", "Took the company's first AI feature from business concept and feasibility assessment to production, incorporating model selection, structured outputs, guardrails and automated evaluation on Amazon Bedrock."],
+      ["Product monetization", "Implemented the MOOV+ subscription platform across iOS, Android and backend services, integrating RevenueCat, entitlement management and subscription lifecycle policies."],
+      ["Agentic engineering", "Established a specification driven development framework across five repositories, coordinating AI coding agents through shared system contracts, architectural decisions and automated validation."],
       ["Firmware reliability", "Delivered the company's first wireless firmware update system with automatic rollback, downgrade protection and battery safety checks."],
-      ["Alarm reliability", "Worked around iOS limits with AlarmKit and layered fallback alarms, so only the physical device can stop the alarm."],
-      ["Platform access", "Won Apple's approval for restricted Screen Time access, used to block distracting apps during morning and sleep focus."],
+      ["Alarm architecture", "Designed a layered alarm system using AlarmKit and Bluetooth Low Energy to enforce physical device interaction during the normal alarm dismissal flow."],
+      ["Platform capabilities", "Secured Apple's approval for restricted Screen Time entitlements, enabling application blocking during morning and sleep focus sessions."],
+      ["Engineering infrastructure", "Established automated testing, continuous integration, deployment approval gates and production monitoring across the backend and mobile applications."],
     ],
   },
   {
     id: "aetherlabs",
     date: "Aug 2024 — Present",
     title: "Founder",
-    org: "AetherLabs · aetherlabs.art · Propel ICT & Genesis Evolve accelerators",
-    context: "Proof of authenticity for physical artwork",
+    org: "AetherLabs · aetherlabs.art",
+    context: "Digital certificates of authenticity and provenance for physical artworks",
     bullets: [
-      ["Mobile apps", "Built iOS (SwiftUI) and Android (Kotlin) apps that verify a physical artwork with a single tap on its NFC tag."],
-      ["Anti-counterfeiting", "Implemented cryptographic chip authentication (NTAG 424 DNA, AES-CMAC) that rejects cloned or fake chips, creating a secure provenance record."],
-      ["Serverless backend", "Built a serverless TypeScript backend on AWS Lambda with a PostgreSQL database."],
+      ["Product development", "Designed and developed native iOS and Android applications that connect physical artworks to their digital certificates through NFC technology."],
+      ["Cryptographic authentication", "Implemented NTAG 424 DNA authentication using AES-CMAC, so each NFC tap produces a unique signature and copied or replayed links fail verification."],
+      ["Backend architecture", "Developed a serverless TypeScript backend on AWS Lambda with PostgreSQL for artwork records and certificate management."],
+      ["Business development", "Developed the product through the Propel ICT and Genesis Evolve accelerator programs, and launched a private beta with invited artists."],
+    ],
+  },
+  {
+    id: "fyyndfit",
+    date: "Mar 2026",
+    title: "Product Design Consultant",
+    org: "Fyynd Fit · St. John's, NL",
+    context: "Fitness application that guides beginners through exercise and structured progression",
+    bullets: [
+      ["UX research", "Audited the existing application, reviewed competing fitness apps and explored Flutter's charting capabilities, so every proposed data visualisation could be built in time."],
+      ["Information architecture", "Redesigned the profile and progress experience, establishing a clearer hierarchy for activity summaries, historical trends and training details."],
+      ["Product design", "Took the redesign from early sketches to high fidelity interfaces in Figma, prioritising readability and implementation feasibility."],
+      ["Developer collaboration", "Guided the founder and development team through implementation, with the redesigned experience shipping in the app's initial App Store release on March 14, 2026."],
     ],
   },
 ];
@@ -143,20 +212,41 @@ const projects: Entry[] = [
     date: "Oct — Nov 2026",
     title: "Patient-Physician Transcriber",
     org: "AI medical interpreter prototype · Open source",
-    context: "Live interpretation for patients and physicians who don't share a language",
+    link: { href: "/projects/patient-physician-transcriber", label: "Project page" },
     bullets: [
-      "Built a live medical interpreter prototype in English with Canadian French, Punjabi or Tamil: each person speaks in turn, a shared screen shows what they said beside the translation, and the translation is read aloud.",
-      "Made the software check medication doses and frequencies in both languages before anything is spoken, pausing playback until the physician confirms a mismatch.",
-      "Produced a clinical note linked to the conversation, a summary in the patient's language, and a record that shows whether anything was changed, validated with 458 server tests.",
+      "Built a live medical interpreter for patients and physicians who don't share a language: each turn is shown beside its translation and read aloud, and medication doses are checked in both languages before anything is spoken.",
+      "Orchestrated the Claude API with LangGraph and retrieval over ChromaDB, kept the physician in control of every flagged mismatch, and backed it with 458 server tests.",
     ],
   },
   {
     id: "transcript",
     date: "Feb 2026",
     title: "Transcript Processing Pipeline",
-    org: "AI tool for financial advisers · Open source",
+    org: "AI tool for financial advisers",
     bullets: [
-      "Built a pipeline that turns meeting transcripts into schema-validated CRM updates, action items, and follow-up emails, and sends anything uncertain to a person to check instead of guessing.",
+      "Built a pipeline with the Claude API that turns meeting transcripts into schema-validated CRM updates, action items and follow-up emails, and sends anything uncertain to a person to check instead of guessing.",
+    ],
+  },
+  {
+    id: "iceberg",
+    date: "Apr — Dec 2026",
+    title: "Iceberg Tracker",
+    org: "North Atlantic iceberg map",
+    link: { href: "https://iceberg-tracker-web.onrender.com", label: "Live site" },
+    bullets: [
+      "Built and deployed a full-stack tracker (FastAPI, MongoDB, Next.js, React-Leaflet, Three.js) that maps satellite radar iceberg detections from a scheduled GitHub Actions ingest, with a 3D size viewer and a dashboard.",
+      "Directed AI coding agents to move the data source to Copernicus Marine, seeding 221,024 detections into a 512 MB free tier, and to add a CNN that tells icebergs from ships with 0.905 accuracy in cross-validation.",
+    ],
+  },
+  {
+    id: "stockwise",
+    date: "Oct 2026",
+    title: "Stockwise",
+    org: "ETF look-through tool · Open source",
+    link: { href: "https://github.com/rashodkorala/stockwise", label: "GitHub" },
+    bullets: [
+      "Directed AI coding agents to build a local tool that looks through ETFs, including funds of funds, to the companies they hold, with fund overlap and total portfolio exposure.",
+      "Matches securities across iShares holdings files and SEC N-PORT filings by ISIN, CUSIP, ticker and normalised name, reconciling 97.5% of ITOT's weight with VTI's filing.",
     ],
   },
   {
@@ -165,17 +255,7 @@ const projects: Entry[] = [
     title: "MOOV Shopify Storefront",
     org: "Paid client project",
     bullets: [
-      "Built a custom Shopify 2.0 theme that merged two legacy websites into one storefront, with a custom product page and live pricing.",
-      "Made all site copy editable from Shopify admin, so the client can update content without a developer.",
-    ],
-  },
-  {
-    id: "fyyndfit",
-    date: "Jan 2026",
-    title: "Fyyndfit",
-    org: "Dashboard & UI Design",
-    bullets: [
-      "Redesigned the progress dashboard of an AI fitness app so non-technical users could read their results at a glance.",
+      "Built a custom Shopify 2.0 theme that merged two legacy websites into one storefront, with a custom product page, live pricing and copy the client edits from Shopify admin.",
     ],
   },
 ];
@@ -279,6 +359,16 @@ function EntryGrid({ entries, skill }: { entries: Entry[]; skill: Skill | null }
               <p className="mb-0 mt-0.5 font-sans text-[length:clamp(var(--text-caption),0.85vw,0.8125rem)] font-normal italic text-[color:var(--color-label)]">
                 {e.context}
               </p>
+            )}
+            {e.link && (
+              <a
+                href={e.link.href}
+                target={e.link.href.startsWith("http") ? "_blank" : undefined}
+                rel={e.link.href.startsWith("http") ? "noopener noreferrer" : undefined}
+                className={`${metaLinkClass} mt-1`}
+              >
+                {e.link.label} <ArrowIcon />
+              </a>
             )}
             <ul className="mt-[clamp(var(--fib-8),1vw,var(--fib-13))] max-w-reading list-none space-y-fib-8 p-0">
               {e.bullets.map((b) => {
@@ -461,7 +551,7 @@ export default function CVContent() {
             className="cv-sidebar order-2 flex flex-col gap-[clamp(var(--fib-34),3vw,2.75rem)] self-start border-l border-line pl-[clamp(var(--fib-21),2vw,var(--fib-34))] ml-[clamp(var(--fib-21),3vw,3rem)] min-[1201px]:sticky min-[1201px]:top-fib-21"
           >
             <div className="cv-sidebar-title min-[1201px]:hidden">
-              <SectionHeader title="Skills" />
+              <SectionHeader title="Technical Skills" />
             </div>
             <p className="cv-skill-hint cv-no-print -mb-fib-13 font-sans text-[length:var(--text-label)] leading-body text-[color:var(--color-label)]">
               Pick a highlighted skill to see where I&apos;ve used it.
@@ -509,6 +599,18 @@ export default function CVContent() {
             ))}
 
             <div>
+              <SidebarLabel>Education</SidebarLabel>
+              <p className="font-sans text-[length:clamp(var(--text-caption),0.9vw,0.875rem)] font-normal leading-sub text-heading">
+                Bachelor of Science in Computer Science
+              </p>
+              <p className="font-sans text-[length:clamp(var(--text-label),0.85vw,0.8125rem)] font-normal leading-sub text-body-secondary">
+                Minor in Business Administration
+              </p>
+              <p className="mt-0.5 font-sans text-[length:var(--text-label)] font-normal text-[color:var(--color-label)]">
+                Memorial University of Newfoundland · Graduated Winter 2025
+              </p>
+            </div>
+            <div>
               <SidebarLabel>Certifications</SidebarLabel>
               {certs.map((c) => (
                 <div key={c.name} className="mb-fib-13">
@@ -522,18 +624,6 @@ export default function CVContent() {
               ))}
             </div>
 
-            <div>
-              <SidebarLabel>Education</SidebarLabel>
-              <p className="font-sans text-[length:clamp(var(--text-caption),0.9vw,0.875rem)] font-normal leading-sub text-heading">
-                Bachelor of Science in Computer Science
-              </p>
-              <p className="font-sans text-[length:clamp(var(--text-label),0.85vw,0.8125rem)] font-normal leading-sub text-body-secondary">
-                Minor in Business Administration
-              </p>
-              <p className="mt-0.5 font-sans text-[length:var(--text-label)] font-normal text-[color:var(--color-label)]">
-                Memorial University of Newfoundland · Graduated Winter 2025
-              </p>
-            </div>
           </aside>
 
           <main className="cv-main order-1 flex min-w-0 flex-col gap-[clamp(var(--fib-34),4.5vw,3.75rem)]">
@@ -565,13 +655,17 @@ export default function CVContent() {
               </div>
             )}
 
+            <p className="max-w-reading font-sans text-[length:clamp(1rem,1.15vw,1.1875rem)] font-normal leading-body text-body">
+              {intro}
+            </p>
+
             <section>
-              <SectionHeader title="Experience" />
+              <SectionHeader title="Professional Experience" />
               <EntryGrid entries={experience} skill={selected} />
             </section>
 
             <section>
-              <SectionHeader title="Projects" />
+              <SectionHeader title="Selected Projects" />
               <EntryGrid entries={projects} skill={selected} />
             </section>
 
