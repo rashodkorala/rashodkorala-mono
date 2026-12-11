@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { GeistSans } from "geist/font/sans";
+import { Geist } from "next/font/google";
 import { ThemeProvider } from "next-themes";
 import { Toaster } from "@/components/ui/sonner";
 import "./globals.css";
@@ -31,7 +31,8 @@ export const metadata: Metadata = {
   },
 };
 
-// GeistSans from the geist package pre-configures --font-geist-sans
+// Not the geist package: vinext leaves its relative font path unresolved, so the font 404s.
+const geistSans = Geist({ subsets: ["latin"], variable: "--font-geist-sans", display: "swap" });
 
 
 export default function RootLayout({
@@ -41,7 +42,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning className="dark" style={{ colorScheme: "dark" }}>
-      <body className={`${GeistSans.variable} ${GeistSans.className} antialiased bg-background text-foreground`}>
+      <body className={`${geistSans.variable} ${geistSans.className} antialiased bg-background text-foreground`}>
         <ThemeProvider
           attribute="class"
           defaultTheme="dark"
