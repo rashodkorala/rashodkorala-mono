@@ -161,7 +161,7 @@ export default function RootLayout({
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd) }}
         />
-        <PostHogProvider app="photos">
+        <PostHogProvider app="photos" liveHost="photos.rashodkorala.com">
           <ThemeProvider>
           <div className="bg-background text-foreground min-h-screen transition-colors duration-300">
             <div className="lg:flex lg:min-h-screen">

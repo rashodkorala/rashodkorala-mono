@@ -4,6 +4,10 @@ import {
   posthogHogQL,
 } from "@/lib/posthog/hogql-client"
 
+// Only the live sites count. Pageviews from localhost, LAN addresses, and preview
+// URLs (sent before the apps stopped tracking off their live host) are left out.
+const LIVE_SITES = `domain(properties.$current_url) IN ('www.rashodkorala.com', 'photos.rashodkorala.com')`
+
 function num(v: unknown): number {
   if (typeof v === "number" && !Number.isNaN(v)) return v
   if (typeof v === "string") {
@@ -56,6 +60,7 @@ FROM events
 WHERE event = '$pageview'
   AND timestamp >= toDateTime('${t0}')
   AND timestamp <= toDateTime('${t1}')
+  AND ${LIVE_SITES}
 `.trim(),
       "cms_dashboard_summary"
     ),
@@ -68,6 +73,7 @@ FROM events
 WHERE event = '$pageview'
   AND timestamp >= toDateTime('${t0}')
   AND timestamp <= toDateTime('${t1}')
+  AND ${LIVE_SITES}
 GROUP BY day
 ORDER BY day ASC
 `.trim(),
@@ -89,6 +95,7 @@ FROM events
 WHERE event = '$pageview'
   AND timestamp >= toDateTime('${t0}')
   AND timestamp <= toDateTime('${t1}')
+  AND ${LIVE_SITES}
 GROUP BY path
 ORDER BY views DESC
 LIMIT 15
@@ -102,9 +109,9 @@ SELECT
   count() AS views
 FROM events
 WHERE event = '$pageview'
-  AND notEmpty(properties.$current_url)
   AND timestamp >= toDateTime('${t0}')
   AND timestamp <= toDateTime('${t1}')
+  AND ${LIVE_SITES}
 GROUP BY domain
 HAVING domain != ''
 ORDER BY views DESC
@@ -121,6 +128,7 @@ FROM events
 WHERE event = '$pageview'
   AND timestamp >= toDateTime('${t0}')
   AND timestamp <= toDateTime('${t1}')
+  AND ${LIVE_SITES}
 GROUP BY device
 ORDER BY cnt DESC
 LIMIT 20
@@ -137,7 +145,7 @@ FROM events
 WHERE event = '$pageview'
   AND timestamp >= toDateTime('${t0}')
   AND timestamp <= toDateTime('${t1}')
-  AND domain(properties.$current_url) IN ('www.rashodkorala.com', 'photos.rashodkorala.com')
+  AND ${LIVE_SITES}
 GROUP BY domain, day
 ORDER BY day ASC
 `.trim(),

@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  transpilePackages: ["@rashodkorala/posthog-next", "@rashodkorala/brand"],
+  transpilePackages: ["@rashodkorala/brand"],
   // "Work" was split into Projects and Satahan (case studies); keep old bookmarks working.
   async redirects() {
     return [

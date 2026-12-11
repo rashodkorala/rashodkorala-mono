@@ -32,8 +32,8 @@ function PostHogPageView() {
   const searchParams = useSearchParams();
 
   useEffect(() => {
-    const key = getPostHogToken();
-    if (!key || !pathname) return;
+    // posthog.init only runs on the live host, so this skips local and preview hosts.
+    if (!posthog.__loaded || !pathname) return;
 
     const search = searchParams?.toString();
     const url = `${window.location.origin}${pathname}${search ? `?${search}` : ""}`;
@@ -47,9 +47,14 @@ export type PostHogProviderProps = {
   children: ReactNode;
   /** Super property for filtering in PostHog when multiple apps share one project */
   app?: string;
+  /**
+   * The live hostname, e.g. "www.rashodkorala.com". Events are sent only from this
+   * host, so localhost, LAN addresses, and preview URLs are never counted.
+   */
+  liveHost: string;
 };
 
-export function PostHogProvider({ children, app }: PostHogProviderProps) {
+export function PostHogProvider({ children, app, liveHost }: PostHogProviderProps) {
   const key = getPostHogToken();
   const host = normalizePostHogHost(process.env.NEXT_PUBLIC_POSTHOG_HOST);
 
@@ -62,6 +67,7 @@ export function PostHogProvider({ children, app }: PostHogProviderProps) {
       }
       return;
     }
+    if (window.location.hostname !== liveHost) return;
 
     posthog.init(key, {
       api_host: host,
@@ -69,10 +75,9 @@ export function PostHogProvider({ children, app }: PostHogProviderProps) {
       capture_pageview: false,
       loaded: (ph) => {
         if (app) ph.register({ app });
-        if (process.env.NODE_ENV === "development") ph.debug();
       },
     });
-  }, [key, host, app]);
+  }, [key, host, app, liveHost]);
 
   if (!key) {
     return <>{children}</>;
