@@ -169,7 +169,7 @@ const experience: Entry[] = [
     bullets: [
       ["Backend architecture", "Redesigned and rebuilt a legacy Express/MySQL backend using NestJS, PostgreSQL and AWS CDK, resolving security audit findings, with 194 unit and contract tests in CI."],
       ["Native application development", "Developed and shipped native iOS and Android applications using SwiftUI and Jetpack Compose, delivering three App Store releases and a Google Play launch."],
-      ["Applied AI", "Took the company's first AI feature from business concept and feasibility assessment to production, incorporating model selection, structured outputs, guardrails and automated evaluation on Amazon Bedrock."],
+      ["Applied AI", "Led the development of MOOV's first commercial AI feature, from feasibility assessment and model selection to production deployment on Amazon Bedrock, incorporating structured outputs, guardrails and automated evaluation."],
       ["Product monetization", "Implemented the MOOV+ subscription platform across iOS, Android and backend services, integrating RevenueCat, entitlement management and subscription lifecycle policies."],
       ["Agentic engineering", "Established a specification driven development framework across five repositories, coordinating AI coding agents through shared system contracts, architectural decisions and automated validation."],
       ["Firmware reliability", "Delivered the company's first wireless firmware update system with automatic rollback, downgrade protection and battery safety checks."],
