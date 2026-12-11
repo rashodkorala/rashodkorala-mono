@@ -1,23 +1,3 @@
-export type EventType = "pageview" | "click" | "custom"
-
-export interface AnalyticsEvent {
-  eventType: EventType
-  domain: string
-  path: string
-  referrer?: string | null
-  userAgent?: string | null
-  ipAddress?: string | null
-  country?: string | null
-  city?: string | null
-  deviceType?: "desktop" | "mobile" | "tablet" | null
-  browser?: string | null
-  os?: string | null
-  screenWidth?: number | null
-  screenHeight?: number | null
-  sessionId?: string | null
-  metadata?: Record<string, unknown> | null
-}
-
 export interface AnalyticsSummary {
   totalPageviews: number
   uniqueVisitors: number

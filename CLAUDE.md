@@ -82,7 +82,7 @@ rashodkorala-mono/
 
 ## Database Tables
 
-Active tables (8 total):
+Active tables (7 total):
 - `projects` — Portfolio projects (renamed from projects_archived)
 - `case_studies` — Case studies with inline `content_md` (no storage bucket for content); shown on the portfolio as Satahan entries (`kind` case_study|article|note: case studies and articles open on their cover, only case studies need cover/role/timeline; listed newest `published_at` first, the old `entry_number` column is unused; optional `in_short`; `> [!margin] …` in markdown renders a margin note)
 - `case_study_projects` — Junction table linking case_studies → projects
@@ -90,8 +90,6 @@ Active tables (8 total):
 - `photos` — Photography metadata
 - `about_profiles` — About page content
 - `media_library` — Centralized media asset registry
-- `contact_submissions` — Contact form entries
-- `page_views` — Page view tracking
 
 ## Storage
 
@@ -143,7 +141,7 @@ The CMS renders plain `<img>` on purpose.
 - `apps/cms/lib/actions/notion.ts` — Import/pull Satahan entries from the Notion Writings database (`lib/notion/`): manual pulls, Notion owns the body and its mapped columns (Title, Slug, Kind, Summary, Role, Timeline, Tags, Stack); cover/project/status/slug stay CMS-owned (the CMS mirrors status onto the page's Status column on save, via `syncWritingStatus` in `lib/notion/client.ts`); images are re-hosted under `case-studies/{slug}/assets/notion-*` and the page cover under `case-studies/{slug}/cover/notion-cover-*` (it becomes `cover_path`; no Notion cover leaves the CMS cover alone), and each pull deletes `notion-*` copies the entry no longer uses; callouts become margin notes; `notion_body_hash` detects CMS body edits so a pull asks before overwriting
 - `apps/cms/lib/actions/photos.ts` — Photo metadata management
 - `apps/cms/lib/actions/media.ts` — Media library (queries `media_library` table)
-- `apps/cms/lib/actions/analytics.ts` — Analytics summary via RPC (PostHog handles tracking)
+- `apps/cms/lib/actions/analytics.ts` — Dashboard analytics summary, read from PostHog with HogQL (`lib/posthog/`); there is no analytics table, and the dashboard shows the error when PostHog is not configured or a query fails
 - `apps/cms/lib/actions/about.ts` — About page management
 
 ### Portfolio Data Layer
@@ -197,6 +195,11 @@ CONTACT_FORM_KEY                  # Web3Forms access key
 # Analytics
 NEXT_PUBLIC_POSTHOG_KEY
 NEXT_PUBLIC_POSTHOG_HOST
+
+# CMS dashboard analytics (PostHog query API)
+POSTHOG_PERSONAL_API_KEY          # personal API key with query read access
+POSTHOG_PROJECT_ID
+POSTHOG_API_HOST                  # optional; defaults to the US or EU app host that NEXT_PUBLIC_POSTHOG_HOST points at
 ```
 
 ## Database Patterns
