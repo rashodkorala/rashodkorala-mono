@@ -17,6 +17,8 @@ import React, { useState } from "react";
 interface Skill      { name: string; match?: RegExp; entries?: string[]; }
 interface SkillGroup { label: string; items: Skill[]; }
 interface Cert       { name: string; issuer: string; }
+/** A plain line, or a [label, text] pair whose label leads in bold, as on the printed resume. */
+type Bullet = string | readonly [label: string, text: string];
 interface Entry {
   id: string;
   date: string;
@@ -25,12 +27,13 @@ interface Entry {
   org: string;
   /** One-line context in italics under the org (what the product is). */
   context?: string;
-  bullets: string[];
+  bullets: Bullet[];
 }
 
 // ─── Data ─────────────────────────────────────────────────────────────────────
 
 const plain = (...names: string[]): Skill[] => names.map((name) => ({ name }));
+const bulletText = (b: Bullet) => (typeof b === "string" ? b : `${b[0]}: ${b[1]}`);
 
 const skills: SkillGroup[] = [
   {
@@ -87,7 +90,7 @@ const skills: SkillGroup[] = [
       { name: "Contract testing", match: /contract tests/ },
       { name: "Automated testing", match: /\btests\b/ },
       { name: "GitHub Actions & CI", match: /\bCI\b/ },
-      { name: "Spec-driven development", match: /specification-driven/i },
+      { name: "Spec-driven development", match: /specification driven/i },
       { name: "Security", match: /secur|cryptograph|cloned/i },
       ...plain("Docker", "Git", "Linux"),
     ],
@@ -110,15 +113,14 @@ const experience: Entry[] = [
     org: "MOOV Technologies Inc. · St. John's, NL",
     context: "Connected smart alarm: device firmware, iPhone and Android apps, and cloud backend",
     bullets: [
-      "Sole engineer across firmware, iOS, Android, and cloud on a live product, with 1,267 commits across five repositories.",
-      "Rebuilt a legacy Express/MySQL backend with NestJS, PostgreSQL, and AWS CDK, fixing every security audit finding and adding 194 unit and contract tests in CI.",
-      "Developed and shipped native iOS and Android apps in Swift and Kotlin, delivering three App Store releases and the Google Play launch.",
-      "Took an AI routine builder from business concept to production on Amazon Bedrock, with structured outputs, model guardrails, and automated evaluation.",
-      "Built the MOOV+ subscription across iOS, Android, and the backend, with RevenueCat billing and entitlement management.",
-      "Designed a specification-driven workflow for AI coding agents across five repositories, with shared system contracts, architecture decision records, and automated validation.",
-      "Delivered the company's first wireless firmware update system, with automatic rollback, downgrade protection, and battery safety checks.",
-      "Worked around iOS limits with AlarmKit and layered fallback alarms, so only the physical device can stop the alarm.",
-      "Won Apple's approval for restricted Screen Time access, used to block distracting apps during morning and sleep focus.",
+      ["Backend modernization", "Rebuilt a legacy Express/MySQL backend using NestJS, PostgreSQL and AWS CDK, resolving security audit findings, with 194 unit and contract tests in CI."],
+      ["Native mobile development", "Developed and shipped native iOS and Android applications using Swift and Kotlin, delivering three App Store releases and a Google Play launch."],
+      ["Applied AI", "Took an AI routine builder from business concept to production, integrating Amazon Bedrock with structured outputs, model guardrails and automated evaluation."],
+      ["Product monetization", "Implemented the MOOV+ subscription platform across iOS, Android and backend services, integrating RevenueCat, billing and entitlement management."],
+      ["Agentic engineering", "Designed a specification driven workflow for AI coding agents across five repositories, incorporating shared system contracts, architectural decisions and automated validation."],
+      ["Firmware reliability", "Delivered the company's first wireless firmware update system with automatic rollback, downgrade protection and battery safety checks."],
+      ["Alarm reliability", "Worked around iOS limits with AlarmKit and layered fallback alarms, so only the physical device can stop the alarm."],
+      ["Platform access", "Won Apple's approval for restricted Screen Time access, used to block distracting apps during morning and sleep focus."],
     ],
   },
   {
@@ -128,9 +130,9 @@ const experience: Entry[] = [
     org: "AetherLabs · aetherlabs.art · Propel ICT & Genesis Evolve accelerators",
     context: "Proof of authenticity for physical artwork",
     bullets: [
-      "Built iOS (SwiftUI) and Android (Kotlin) apps that verify a physical artwork with a single tap on its NFC tag.",
-      "Implemented cryptographic chip authentication (NTAG 424 DNA, AES-CMAC) that rejects cloned or fake chips, creating a secure provenance record.",
-      "Built a serverless TypeScript backend on AWS Lambda with a PostgreSQL database.",
+      ["Mobile apps", "Built iOS (SwiftUI) and Android (Kotlin) apps that verify a physical artwork with a single tap on its NFC tag."],
+      ["Anti-counterfeiting", "Implemented cryptographic chip authentication (NTAG 424 DNA, AES-CMAC) that rejects cloned or fake chips, creating a secure provenance record."],
+      ["Serverless backend", "Built a serverless TypeScript backend on AWS Lambda with a PostgreSQL database."],
     ],
   },
 ];
@@ -185,9 +187,9 @@ const additionalExperience: Entry[] = [
     title: "Sales Associate & Technical Support",
     org: "LS Travel Retail · St. John's, NL",
     bullets: [
-      "Coordinated with colleagues and management across three stores to keep operations running and meet customer needs at peak hours.",
-      "Trained 10 employees on retail systems, explaining technical processes clearly and adapting to different learning needs.",
-      "Worked with corporate IT and store teams to diagnose point-of-sale and network issues and put fixes in place.",
+      ["Team collaboration", "Coordinated with colleagues and management across three stores to maintain efficient operations and meet customer needs during peak hours."],
+      ["Communication and training", "Trained 10 employees on retail systems, explaining technical processes clearly and adapting to different learning needs."],
+      ["Technical troubleshooting", "Collaborated with corporate IT and store teams to diagnose system issues, implement solutions and learn new operational procedures."],
     ],
   },
 ];
@@ -230,8 +232,8 @@ function SidebarLabel({ children }: { children: React.ReactNode }) {
  * How `e` relates to the selected skill: `linked` if it shows the skill at all, and which
  * bullets to emphasise (only those that name it — a whole-entry link emphasises none).
  */
-function skillHits(e: Entry, skill: Skill): { linked: boolean; bullets: Set<string> } {
-  const bullets = new Set(skill.match ? e.bullets.filter((b) => skill.match!.test(b)) : []);
+function skillHits(e: Entry, skill: Skill): { linked: boolean; bullets: Set<Bullet> } {
+  const bullets = new Set(skill.match ? e.bullets.filter((b) => skill.match!.test(bulletText(b))) : []);
   const inContext = !!skill.match && skill.match.test(`${e.context ?? ""} ${e.org}`);
   // A match only in the context line (e.g. "device firmware") counts for the whole entry.
   if (!bullets.size && inContext) e.bullets.forEach((b) => bullets.add(b));
@@ -283,14 +285,20 @@ function EntryGrid({ entries, skill }: { entries: Entry[]; skill: Skill | null }
                 const hit = !!hits && hits.has(b);
                 return (
                   <li
-                    key={b}
+                    key={bulletText(b)}
                     className={`relative pl-fib-21 font-sans text-[length:clamp(var(--text-caption),0.92vw,1.0625rem)] font-normal leading-body transition-colors before:absolute before:left-0 before:content-['–'] ${
                       hit
                         ? "text-heading before:text-heading"
                         : `text-body-secondary before:text-[color:var(--color-label)] ${emphasise ? "opacity-50" : ""}`
                     }`}
                   >
-                    {b}
+                    {typeof b === "string" ? (
+                      b
+                    ) : (
+                      <>
+                        <span className="font-medium text-heading">{b[0]}:</span> {b[1]}
+                      </>
+                    )}
                   </li>
                 );
               })}
