@@ -14,14 +14,6 @@ const STATIC_PATHS = [
   "/contact",
   "/cv",
   "/privacy",
-  "/apps",
-  "/apps/inkbar",
-  "/apps/moov",
-  "/apps/inkbar/support",
-  "/apps/inkbar/privacy",
-  "/inkbar",
-  "/inkbar/privacy",
-  "/inkbar/support",
 ] as const
 
 function unauthorized() {

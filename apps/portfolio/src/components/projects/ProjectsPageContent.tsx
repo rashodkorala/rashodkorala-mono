@@ -7,25 +7,6 @@ interface ProjectsPageContentProps {
   items: ProjectItem[];
 }
 
-const APPS = [
-  {
-    href: "/apps/inkbar",
-    title: "InkBar",
-    body: "A cocktail spec scaler for iPhone. Scale, convert, batch, and keep house specs in one offline app.",
-    image: "/inkbar/scaler.png",
-    alt: "InkBar cocktail scaler screen.",
-    frame: "#f7f2e8",
-  },
-  {
-    href: "/apps/moov",
-    title: "MOOV",
-    body: "A morning app for iPhone, built during an internship. Wake alarm, sleep sounds, and a short list for the day.",
-    image: "/moov/launch.png",
-    alt: "MOOV welcome screen on iPhone.",
-    frame: "#1a1816",
-  },
-] as const;
-
 function ProjectCard({ item }: { item: ProjectItem }) {
   const meta = [String(item.year), item.role].filter(Boolean).join(" · ");
   const inline = item.cover?.variant === "inline";
@@ -193,14 +174,6 @@ export default function ProjectsPageContent({ items }: ProjectsPageContentProps)
           outline: 2px solid var(--color-heading);
           outline-offset: 4px;
         }
-        .pf-apps {
-          display: grid;
-          grid-template-columns: minmax(0, 1fr);
-          gap: clamp(12px, 1.4vw, 16px);
-        }
-        @media (min-width: 768px) {
-          .pf-apps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-        }
         @media (prefers-reduced-motion: reduce) {
           .pf-img { transition: none; }
         }
@@ -235,77 +208,6 @@ export default function ProjectsPageContent({ items }: ProjectsPageContentProps)
           </ul>
         )}
 
-        {/* Apps sit apart from the project grid. */}
-        <section style={{ marginTop: "clamp(48px, 6vw, 96px)" }}>
-          <p style={{
-            fontFamily: satoshi,
-            fontSize: "11px",
-            fontWeight: 400,
-            letterSpacing: "0.14em",
-            textTransform: "uppercase",
-            color: "var(--color-body-secondary)",
-            margin: "0 0 clamp(12px, 1.4vw, 20px)",
-          }}>
-            Apps
-          </p>
-          <div className="pf-apps">
-            {APPS.map((app) => (
-              <Link
-                key={app.href}
-                href={app.href}
-                style={{
-                  display: "grid",
-                  gridTemplateColumns: "minmax(0, 1fr) minmax(72px, 110px)",
-                  gap: "clamp(16px, 2vw, 34px)",
-                  alignItems: "center",
-                  border: "1px solid var(--color-border)",
-                  background: "var(--color-surface-raised)",
-                  color: "inherit",
-                  padding: "clamp(14px, 2vw, 24px)",
-                  textDecoration: "none",
-                }}
-              >
-                <div>
-                  <h2 style={{
-                    fontFamily: poppins,
-                    fontSize: "clamp(26px, 3vw, 40px)",
-                    fontWeight: 400,
-                    lineHeight: 1,
-                    color: "var(--color-heading)",
-                    margin: 0,
-                  }}>
-                    {app.title}
-                  </h2>
-                  <p style={{
-                    maxWidth: "54ch",
-                    fontFamily: satoshi,
-                    fontSize: "clamp(13px, 0.9vw, 15px)",
-                    lineHeight: 1.6,
-                    color: "var(--color-body-secondary)",
-                    margin: "10px 0 0",
-                  }}>
-                    {app.body}
-                  </p>
-                </div>
-                <div style={{
-                  position: "relative",
-                  aspectRatio: "1320 / 2868",
-                  overflow: "hidden",
-                  background: app.frame,
-                  border: "1px solid var(--color-border-subtle)",
-                }}>
-                  <MediaImage
-                    src={app.image}
-                    alt={app.alt}
-                    fill
-                    className="object-cover"
-                    sizes="110px"
-                  />
-                </div>
-              </Link>
-            ))}
-          </div>
-        </section>
       </div>
     </>
   );

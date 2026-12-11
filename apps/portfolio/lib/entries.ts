@@ -51,7 +51,7 @@ const supabaseUrl = (process.env.NEXT_PUBLIC_SUPABASE_URL ?? "").replace(/\/+$/,
 
 /**
  * Public URL for a storage path in the `media` bucket. Absolute URLs pass through, and so do
- * root-relative paths ("/moov/cover.png"), which point at the portfolio's own `public/` files.
+ * root-relative paths ("/about.jpg"), which point at the portfolio's own `public/` files.
  */
 export function mediaUrl(raw: string): string {
   const t = raw.trim();
