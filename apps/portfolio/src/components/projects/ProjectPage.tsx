@@ -382,9 +382,18 @@ export default function ProjectPage({ project, caseStudies }: { project: Project
           {/* ── Left ── */}
           <div style={{ minWidth: 0 }}>
             {project.short_description && (
-              <p id="pd-overview" style={{ fontSize: "clamp(14px, 1.15vw, 22px)", color: "var(--color-body)", lineHeight: 1.65, fontFamily: satoshi, fontWeight: 400, marginBottom: "clamp(32px, 4vw, 56px)", maxWidth: "var(--measure-reading)" }}>
-                {project.short_description}
-              </p>
+              // A blank line in the CMS text starts a new paragraph.
+              <div id="pd-overview" style={{ fontSize: "clamp(14px, 1.15vw, 22px)", color: "var(--color-body)", lineHeight: 1.65, fontFamily: satoshi, fontWeight: 400, marginBottom: "clamp(32px, 4vw, 56px)", maxWidth: "var(--measure-reading)" }}>
+                {project.short_description
+                  .split(/\n\s*\n/)
+                  .map((paragraph) => paragraph.trim())
+                  .filter(Boolean)
+                  .map((paragraph, index) => (
+                    <p key={index} style={{ margin: index === 0 ? 0 : "var(--fib-21) 0 0" }}>
+                      {paragraph}
+                    </p>
+                  ))}
+              </div>
             )}
 
             {/* Photos */}
@@ -458,10 +467,10 @@ export default function ProjectPage({ project, caseStudies }: { project: Project
           {/* ── Sidebar ── */}
           <aside className="pd-sidebar" style={{ position: "sticky", top: 32, display: "flex", flexDirection: "column", gap: "clamp(20px, 2.2vw, 32px)" }}>
 
-            {/* Meta details */}
+            {/* Meta details. Year is when the CMS row was created, so a timeline replaces it. */}
             <div>
-              <MetaLabel>Year</MetaLabel>
-              <MetaValue>{year}</MetaValue>
+              <MetaLabel>{timeline ? "Timeline" : "Year"}</MetaLabel>
+              <MetaValue>{timeline ?? year}</MetaValue>
             </div>
 
             {role && (
@@ -474,15 +483,6 @@ export default function ProjectPage({ project, caseStudies }: { project: Project
               </>
             )}
 
-            {timeline && (
-              <>
-                <Divider />
-                <div>
-                  <MetaLabel>Timeline</MetaLabel>
-                  <MetaValue>{timeline}</MetaValue>
-                </div>
-              </>
-            )}
 
             {liveUrl && (
               <>
