@@ -1,16 +1,14 @@
 "use server"
 
 import { createClient } from "@/lib/supabase/server"
-import {
-  isPostHogApiConfigured,
-} from "@/lib/posthog/hogql-client"
+import { isPostHogApiConfigured } from "@/lib/posthog/hogql-client"
 import { fetchPostHogAnalyticsSummary } from "@/lib/posthog/posthog-dashboard-summary"
 import type { AnalyticsSummary } from "@/lib/types/analytics"
 
 export async function getAnalyticsSummary(
   startDate?: Date,
   endDate?: Date
-): Promise<AnalyticsSummary | null> {
+): Promise<AnalyticsSummary> {
   const supabase = await createClient()
   const {
     data: { user },
@@ -20,52 +18,14 @@ export async function getAnalyticsSummary(
     throw new Error("Unauthorized")
   }
 
+  if (!isPostHogApiConfigured()) {
+    throw new Error(
+      "PostHog is not configured: set POSTHOG_PERSONAL_API_KEY and POSTHOG_PROJECT_ID in apps/cms/.dev.vars"
+    )
+  }
+
   const start = startDate || new Date(Date.now() - 30 * 24 * 60 * 60 * 1000) // 30 days ago
   const end = endDate || new Date()
 
-  if (isPostHogApiConfigured()) {
-    try {
-      return await fetchPostHogAnalyticsSummary(start, end)
-    } catch (err) {
-      console.error("PostHog dashboard analytics failed, using Supabase:", err)
-    }
-  }
-
-  const { data, error } = await supabase.rpc("get_analytics_summary", {
-    p_user_id: user.id,
-    p_start_date: start.toISOString(),
-    p_end_date: end.toISOString(),
-  })
-
-  if (error) {
-    console.error("Analytics summary error:", error)
-    throw new Error(`Failed to fetch analytics: ${error.message}`)
-  }
-
-  if (!data || data.length === 0) {
-    return {
-      totalPageviews: 0,
-      uniqueVisitors: 0,
-      uniqueSessions: 0,
-      topPages: [],
-      topDomains: [],
-      deviceBreakdown: [],
-      dailyViews: [],
-      domainDailyViews: [],
-    }
-  }
-
-  const result = data[0]
-
-  return {
-    totalPageviews: Number(result.total_pageviews) || 0,
-    uniqueVisitors: Number(result.unique_visitors) || 0,
-    uniqueSessions: Number(result.unique_sessions) || 0,
-    topPages: (result.top_pages as Array<{ path: string; views: number }>) || [],
-    topDomains: (result.top_domains as Array<{ domain: string; views: number }>) || [],
-    deviceBreakdown: (result.device_breakdown as Array<{ device: string; count: number }>) || [],
-    dailyViews: (result.daily_views as Array<{ date: string; views: number }>) || [],
-    domainDailyViews: [],
-  }
+  return fetchPostHogAnalyticsSummary(start, end)
 }
-

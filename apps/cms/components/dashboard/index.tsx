@@ -7,14 +7,24 @@ import type { AnalyticsSummary } from "@/lib/types/analytics"
 interface DashboardProps {
     photosCount: number
     analytics: AnalyticsSummary | null
+    analyticsError: string | null
 }
 
-const Dashboard = ({ photosCount, analytics }: DashboardProps) => {
+const Dashboard = ({ photosCount, analytics, analyticsError }: DashboardProps) => {
     return (
         <>
             <div className="flex flex-grow flex-col">
                 <div className="@container/main flex flex-1 flex-col gap-2">
                     <div className="flex flex-col gap-4 py-4 md:gap-6 md:py-6">
+                        {analyticsError && (
+                            <p
+                                role="alert"
+                                className="mx-4 rounded-lg border border-red-500/40 bg-red-500/10 px-4 py-3 text-sm lg:mx-6"
+                            >
+                                <span className="font-medium text-red-500">Analytics unavailable.</span>{" "}
+                                {analyticsError}
+                            </p>
+                        )}
                         <SectionCards
                             photosCount={photosCount}
                             analytics={analytics}

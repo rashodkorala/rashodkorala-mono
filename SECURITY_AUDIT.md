@@ -112,7 +112,7 @@ Base64 is not a hash — it is a reversible encoding. The stored "hashed" IPs ca
 
 ### 6. `SECURITY DEFINER` Function Without `search_path` Restriction
 
-**Status:** Referenced SQL file has been removed from this repository. Validate the deployed function definition directly in Supabase.
+**Status:** Resolved. The function no longer exists in production (checked 2026-12-11); its `analytics` table was dropped in `supabase/migrations/20260326180000_canonical_schema.sql`, and the CMS dashboard now reads analytics from PostHog.
 **Severity:** MEDIUM
 
 The `get_analytics_summary` function uses `SECURITY DEFINER` without setting a restricted `search_path`:

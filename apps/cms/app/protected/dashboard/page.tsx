@@ -5,13 +5,23 @@ import { getAnalyticsSummary } from "@/lib/actions/analytics";
 export default async function Page() {
   const [photos, analytics] = await Promise.all([
     getPhotos().catch(() => []),
-    getAnalyticsSummary().catch(() => null),
+    getAnalyticsSummary().then(
+      (summary) => ({ summary, error: null }),
+      (error: unknown) => {
+        console.error("Analytics summary error:", error);
+        return {
+          summary: null,
+          error: error instanceof Error ? error.message : String(error),
+        };
+      }
+    ),
   ]);
 
   return (
     <Dashboard
       photosCount={photos.length}
-      analytics={analytics}
+      analytics={analytics.summary}
+      analyticsError={analytics.error}
     />
   );
 }
