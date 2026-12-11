@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 
 export const metadata: Metadata = {
     title: "Contact",
-    description: "Get in touch with Rashod Korala for photography services, commissions, collaborations, print requests, or to discuss your project. Based in St. John's, working worldwide. Currently booking 2025. Email for bookings, print requests, or to talk about the work.",
+    description: "Get in touch with Rashod Korala for photography services, commissions, collaborations, print requests, or to discuss your project. Based in St. John's, working worldwide. Email for bookings, print requests, or to talk about the work.",
     keywords: [
         "contact photographer",
         "hire photographer",
@@ -19,7 +19,7 @@ export const metadata: Metadata = {
     },
     openGraph: {
         title: "Contact | Rashod Korala Photography | Book Your Session",
-        description: "Get in touch with Rashod Korala for photography services, commissions, collaborations, print requests, or to discuss your project. Based in St. John's, working worldwide. Currently booking 2025.",
+        description: "Get in touch with Rashod Korala for photography services, commissions, collaborations, print requests, or to discuss your project. Based in St. John's, working worldwide.",
         url: "https://photos.rashodkorala.com/contact",
         siteName: "Rashod Korala Photography",
         locale: "en_US",
