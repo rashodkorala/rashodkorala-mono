@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { poppins, satoshi, notoSerifSinhala } from "@/lib/font";
 import type { SatahanItem } from "@/lib/entries";
+import TermCard from "./TermCard";
 
 type Filter = "all" | SatahanItem["kind"];
 
@@ -118,7 +119,15 @@ export default function SatahanPageContent({ items }: { items: SatahanItem[] }) 
           </h1>
           <p className="st-say">sa&middot;ta&middot;han</p>
           <p style={{ margin: "clamp(10px, 1.2vw, 16px) 0 0", maxWidth: "70ch", fontSize: "clamp(13px, 0.95vw, 15px)", lineHeight: 1.6, color: "var(--color-body-secondary)" }}>
-            A Sinhala word that translates to notes or records.
+            A{" "}
+            <TermCard
+              term="Sinhala"
+              title={<>Sinhala · <span lang="si" className="st-si">සිංහල</span></>}
+              definition="The language of the Sinhalese people of Sri Lanka, and one of the country's two official languages."
+              href="https://en.wikipedia.org/wiki/Sinhala_language"
+              linkLabel="Read more on Wikipedia"
+            />{" "}
+            word that translates to notes or records.
             <br />
             About how I work, what I&rsquo;ve learnt, and what I think.
           </p>
