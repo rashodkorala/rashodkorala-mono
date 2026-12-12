@@ -156,7 +156,6 @@ const certs: Cert[] = [
   { name: "Google IT Support Professional Certificate", issuer: "Google" },
   { name: "Meta Front-End Developer Certificate",       issuer: "Meta" },
   { name: "Comprehensive Master Java Developer",        issuer: "IJSE" },
-  { name: "AWS Cloud Practitioner",                     issuer: "Amazon · In progress" },
 ];
 
 const experience: Entry[] = [
