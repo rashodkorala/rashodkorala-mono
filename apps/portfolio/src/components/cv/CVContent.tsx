@@ -234,7 +234,7 @@ const projects: Entry[] = [
     link: { href: "https://iceberg-tracker-web.onrender.com", label: "Live site" },
     bullets: [
       "Built and deployed a full-stack tracker (FastAPI, MongoDB, Next.js, React-Leaflet, Three.js) that maps satellite radar iceberg detections from a scheduled GitHub Actions ingest, with a 3D size viewer and a dashboard.",
-      "Directed AI coding agents to move the data source to Copernicus Marine, seeding 221,024 detections into a 512 MB free tier, and to add a CNN that tells icebergs from ships with 0.905 accuracy in cross-validation.",
+      "Moved the data source to Copernicus Marine, seeding 221,024 detections into a 512 MB free tier, and added a CNN that tells icebergs from ships with 0.905 accuracy in cross-validation.",
     ],
   },
   {
@@ -244,7 +244,7 @@ const projects: Entry[] = [
     org: "ETF look-through tool · Open source",
     link: { href: "https://github.com/rashodkorala/stockwise", label: "GitHub" },
     bullets: [
-      "Directed AI coding agents to build a local tool that looks through ETFs, including funds of funds, to the companies they hold, with fund overlap and total portfolio exposure.",
+      "Built a local tool that looks through ETFs, including funds of funds, to the companies they hold, with fund overlap and total portfolio exposure.",
       "Matches securities across iShares holdings files and SEC N-PORT filings by ISIN, CUSIP, ticker and normalised name, reconciling 97.5% of ITOT's weight with VTI's filing.",
     ],
   },
