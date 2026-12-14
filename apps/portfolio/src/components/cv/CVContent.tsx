@@ -229,7 +229,7 @@ const projects: Entry[] = [
   {
     id: "iceberg",
     date: "Apr — Dec 2026",
-    title: "Iceberg Tracker",
+    title: "Iceberg Observatory",
     org: "North Atlantic iceberg map",
     link: { href: "https://iceberg-tracker-web.onrender.com", label: "Live site" },
     bullets: [
