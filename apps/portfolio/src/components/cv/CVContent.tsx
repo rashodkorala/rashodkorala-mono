@@ -11,8 +11,9 @@ import React, { useState } from "react";
 /**
  * How a skill links to the entries that show it:
  *   - `match` highlights the specific bullets that mention it (tested against context + bullets);
- *   - `entries` links whole entries by id, for skills used there but not named in a bullet.
- * Skills with neither (or that link to nothing) render as plain labels.
+ *   - `entries` links whole entries by id, for skills used there but not named in a bullet;
+ *   - an entry's `languages` link it to the skill of the same name, so languages need neither.
+ * Skills that link to nothing render as plain labels.
  */
 interface Skill      { name: string; match?: RegExp; entries?: string[]; }
 interface SkillGroup { label: string; items: Skill[]; }
@@ -29,6 +30,8 @@ interface Entry {
   context?: string;
   /** Where to read more: a project page, live site or repository. */
   link?: { href: string; label: string };
+  /** Languages written there, each the name of a skill; shown under the entry and clickable. */
+  languages?: string[];
   bullets: Bullet[];
 }
 
@@ -44,18 +47,14 @@ const skills: SkillGroup[] = [
   {
     label: "Languages",
     items: [
-      ...plain("TypeScript", "JavaScript"),
-      { name: "Python", entries: ["transcriber", "iceberg"] },
-      { name: "Swift", entries: ["moov", "aetherlabs"] },
-      { name: "Kotlin", entries: ["moov", "aetherlabs"] },
-      ...plain("Java", "SQL", "C"),
+      ...plain("TypeScript", "JavaScript", "Python", "Swift", "Kotlin", "Java", "SQL", "C", "Liquid"),
     ],
   },
   {
     label: "Frontend",
     items: [
-      { name: "React" },
-      { name: "Next.js", match: /Next\.js/ },
+      { name: "React", entries: ["transcriber", "iceberg", "stockwise"] },
+      { name: "Next.js", match: /Next\.js/, entries: ["transcriber", "stockwise"] },
       ...plain("HTML", "CSS", "Tailwind CSS"),
       { name: "SwiftUI", match: /SwiftUI/, entries: ["moov"] },
       { name: "Jetpack Compose", match: /Jetpack Compose/ },
@@ -64,7 +63,7 @@ const skills: SkillGroup[] = [
   {
     label: "Backend",
     items: [
-      { name: "Node.js" },
+      { name: "Node.js", entries: ["moov", "aetherlabs", "transcript"] },
       { name: "NestJS", match: /NestJS/ },
       { name: "FastAPI", match: /FastAPI/, entries: ["transcriber"] },
       ...plain("REST APIs", "OpenAPI"),
@@ -151,6 +150,8 @@ const skills: SkillGroup[] = [
   },
 ];
 
+const skillByName = new Map(skills.flatMap((g) => g.items).map((skill) => [skill.name, skill]));
+
 const certs: Cert[] = [
   { name: "Mitacs Innovation Leader",                   issuer: "Mitacs" },
   { name: "Google IT Support Professional Certificate", issuer: "Google" },
@@ -165,6 +166,7 @@ const experience: Entry[] = [
     title: "Software Engineering Intern (Mitacs)",
     org: "MOOV Technologies Inc. · St. John's, NL",
     context: "Connected smart alarm spanning native mobile applications, cloud infrastructure and embedded firmware",
+    languages: ["TypeScript", "Swift", "Kotlin", "C", "SQL"],
     bullets: [
       ["Backend architecture", "Redesigned and rebuilt a legacy Express/MySQL backend using NestJS, PostgreSQL and AWS CDK, resolving security audit findings, with 194 unit and contract tests in CI."],
       ["Native application development", "Developed and shipped native iOS and Android applications using SwiftUI and Jetpack Compose, delivering three App Store releases and a Google Play launch."],
@@ -183,6 +185,7 @@ const experience: Entry[] = [
     title: "Founder",
     org: "AetherLabs · aetherlabs.art",
     context: "Digital certificates of authenticity and provenance for physical artworks",
+    languages: ["Swift", "Kotlin", "TypeScript", "SQL"],
     bullets: [
       ["Product development", "Designed and developed native iOS and Android applications that connect physical artworks to their digital certificates through NFC technology."],
       ["Cryptographic authentication", "Implemented NTAG 424 DNA authentication using AES-CMAC, so each NFC tap produces a unique signature and copied or replayed links fail verification."],
@@ -212,6 +215,7 @@ const projects: Entry[] = [
     title: "Patient-Physician Transcriber",
     org: "AI medical interpreter prototype · Open source",
     link: { href: "/projects/patient-physician-transcriber", label: "Project page" },
+    languages: ["Python", "TypeScript"],
     bullets: [
       "Built a live medical interpreter for patients and physicians who don't share a language: each turn is shown beside its translation and read aloud, and medication doses are checked in both languages before anything is spoken.",
       "Orchestrated the Claude API with LangGraph and retrieval over ChromaDB, kept the physician in control of every flagged mismatch, and backed it with 458 server tests.",
@@ -222,6 +226,7 @@ const projects: Entry[] = [
     date: "Feb 2026",
     title: "Transcript Processing Pipeline",
     org: "AI tool for financial advisers",
+    languages: ["TypeScript"],
     bullets: [
       "Built a pipeline with the Claude API that turns meeting transcripts into schema-validated CRM updates, action items and follow-up emails, and sends anything uncertain to a person to check instead of guessing.",
     ],
@@ -232,6 +237,7 @@ const projects: Entry[] = [
     title: "Iceberg Observatory",
     org: "North Atlantic iceberg map",
     link: { href: "https://iceberg-tracker-web.onrender.com", label: "Live site" },
+    languages: ["Python", "TypeScript"],
     bullets: [
       "Built and deployed a full-stack tracker (FastAPI, MongoDB, Next.js, React-Leaflet, Three.js) that maps satellite radar iceberg detections from a scheduled GitHub Actions ingest, with a 3D size viewer and a dashboard.",
       "Moved the data source to Copernicus Marine, seeding 221,024 detections into a 512 MB free tier, and added a CNN that tells icebergs from ships with 0.905 accuracy in cross-validation.",
@@ -243,6 +249,7 @@ const projects: Entry[] = [
     title: "Stockwise",
     org: "ETF look-through tool · Open source",
     link: { href: "https://github.com/rashodkorala/stockwise", label: "GitHub" },
+    languages: ["TypeScript"],
     bullets: [
       "Built a local tool that looks through ETFs, including funds of funds, to the companies they hold, with fund overlap and total portfolio exposure.",
       "Matches securities across iShares holdings files and SEC N-PORT filings by ISIN, CUSIP, ticker and normalised name, reconciling 97.5% of ITOT's weight with VTI's filing.",
@@ -253,6 +260,7 @@ const projects: Entry[] = [
     date: "Mar — Apr 2026",
     title: "MOOV Shopify Storefront",
     org: "Paid client project",
+    languages: ["Liquid", "JavaScript", "HTML", "CSS"],
     bullets: [
       "Built a custom Shopify 2.0 theme that merged two legacy websites into one storefront, with a custom product page, live pricing and copy the client edits from Shopify admin.",
     ],
@@ -316,11 +324,48 @@ function skillHits(e: Entry, skill: Skill): { linked: boolean; bullets: Set<Bull
   const inContext = !!skill.match && skill.match.test(`${e.context ?? ""} ${e.org}`);
   // A match only in the context line (e.g. "device firmware") counts for the whole entry.
   if (!bullets.size && inContext) e.bullets.forEach((b) => bullets.add(b));
-  const linked = bullets.size > 0 || !!skill.entries?.includes(e.id);
+  const linked = bullets.size > 0 || !!skill.entries?.includes(e.id) || !!e.languages?.includes(skill.name);
   return { linked, bullets };
 }
 
-function EntryGrid({ entries, skill }: { entries: Entry[]; skill: Skill | null }) {
+/** The languages written in an entry; each one selects its skill, as picking it in the sidebar does. */
+function EntryLanguages({ names, selected, onPick }: { names: string[]; selected: Skill | null; onPick: (skill: Skill) => void }) {
+  return (
+    <p className="cv-entry-langs mt-fib-8 flex flex-wrap items-baseline gap-x-fib-8 gap-y-1 font-sans text-[length:clamp(var(--text-label),0.85vw,0.8125rem)] text-[color:var(--color-label)]">
+      {names.map((name, i) => {
+        const skill = skillByName.get(name);
+        const separator = i > 0 && <span aria-hidden="true">·</span>;
+        if (!skill) {
+          return (
+            <React.Fragment key={name}>
+              {separator}
+              <span>{name}</span>
+            </React.Fragment>
+          );
+        }
+        const active = selected?.name === name;
+        return (
+          <React.Fragment key={name}>
+            {separator}
+            <button
+              type="button"
+              aria-pressed={active}
+              onClick={() => onPick(skill)}
+              title={`Highlight where I've used ${name}`}
+              className={`py-0.5 underline decoration-dotted underline-offset-4 transition-colors ${
+                active ? "text-heading decoration-heading" : "text-body-secondary decoration-line-hover hover:text-heading"
+              }`}
+            >
+              {name}
+            </button>
+          </React.Fragment>
+        );
+      })}
+    </p>
+  );
+}
+
+function EntryGrid({ entries, skill, onPick }: { entries: Entry[]; skill: Skill | null; onPick: (skill: Skill) => void }) {
   return (
     <>
       {entries.map((e) => {
@@ -369,6 +414,7 @@ function EntryGrid({ entries, skill }: { entries: Entry[]; skill: Skill | null }
                 {e.link.label} <ArrowIcon />
               </a>
             )}
+            {e.languages && <EntryLanguages names={e.languages} selected={skill} onPick={onPick} />}
             <ul className="mt-[clamp(var(--fib-8),1vw,var(--fib-13))] max-w-reading list-none space-y-fib-8 p-0">
               {e.bullets.map((b) => {
                 const hit = !!hits && hits.has(b);
@@ -403,7 +449,6 @@ function EntryGrid({ entries, skill }: { entries: Entry[]; skill: Skill | null }
 const allEntries = () => [...experience, ...projects, ...additionalExperience];
 
 function hitCount(skill: Skill): number {
-  if (!skill.match && !skill.entries?.length) return 0;
   return allEntries().filter((e) => skillHits(e, skill).linked).length;
 }
 
@@ -412,11 +457,11 @@ function hitCount(skill: Skill): number {
 export default function CVContent() {
   const [selected, setSelected] = useState<Skill | null>(null);
 
-  const toggleSkill = (skill: Skill) => {
+  /** `fromSidebar`: on narrow screens the skills sit below the entries, so bring the first match into view. */
+  const toggleSkill = (skill: Skill, fromSidebar: boolean) => {
     const next = selected?.name === skill.name ? null : skill;
     setSelected(next);
-    // On narrow screens the skills sit below the entries — bring the first match into view.
-    if (next && window.matchMedia("(max-width: 1200px)").matches) {
+    if (next && fromSidebar && window.matchMedia("(max-width: 1200px)").matches) {
       requestAnimationFrame(() =>
         document.querySelector("[data-cv-hit]")?.scrollIntoView({ behavior: "smooth", block: "center" })
       );
@@ -483,6 +528,7 @@ export default function CVContent() {
         }
         @media print {
           .cv-no-print   { display: none !important; }
+          .cv-entry-langs button { text-decoration: none !important; }
           .cv-body-grid  { grid-template-columns: 1fr clamp(10rem, 17vw, 13.75rem) !important; }
           .cv-sidebar    {
             order: 2 !important;
@@ -553,7 +599,7 @@ export default function CVContent() {
               <SectionHeader title="Technical Skills" />
             </div>
             <p className="cv-skill-hint cv-no-print -mb-fib-13 font-sans text-[length:var(--text-label)] leading-body text-[color:var(--color-label)]">
-              Pick a highlighted skill to see where I&apos;ve used it.
+              Pick a highlighted skill, or a language under any entry, to see where I&apos;ve used it.
             </p>
             {skills.map((group) => (
               <div key={group.label}>
@@ -579,7 +625,7 @@ export default function CVContent() {
                       key={skill.name}
                       type="button"
                       aria-pressed={active}
-                      onClick={() => toggleSkill(skill)}
+                      onClick={() => toggleSkill(skill, true)}
                       title={`Highlight where I've used ${skill.name}`}
                       className={`cv-skill mb-1 flex w-full items-start gap-fib-13 text-left underline decoration-line-hover underline-offset-4 transition-colors ${text} ${
                         active ? "text-heading decoration-heading" : "text-body hover:text-heading"
@@ -660,17 +706,17 @@ export default function CVContent() {
 
             <section>
               <SectionHeader title="Professional Experience" />
-              <EntryGrid entries={experience} skill={selected} />
+              <EntryGrid entries={experience} skill={selected} onPick={(skill) => toggleSkill(skill, false)} />
             </section>
 
             <section>
               <SectionHeader title="Selected Projects" />
-              <EntryGrid entries={projects} skill={selected} />
+              <EntryGrid entries={projects} skill={selected} onPick={(skill) => toggleSkill(skill, false)} />
             </section>
 
             <section>
               <SectionHeader title="Additional Experience" />
-              <EntryGrid entries={additionalExperience} skill={selected} />
+              <EntryGrid entries={additionalExperience} skill={selected} onPick={(skill) => toggleSkill(skill, false)} />
             </section>
 
           </main>
