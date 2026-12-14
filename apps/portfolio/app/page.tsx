@@ -10,7 +10,7 @@ export const revalidate = 3600;
 export const metadata: Metadata = {
   // absolute: the layout's "%s | Rashod Korala" template does not reach the page that sits
   // next to it, and this is the title a search for the name shows.
-  title: { absolute: "Rashod Korala - Software Engineer" },
+  title: { absolute: "Rashod Korala" },
   description: SITE_DESCRIPTION,
   ...pageSeo({ path: "/", title: SITE_NAME, description: SITE_DESCRIPTION }),
 };

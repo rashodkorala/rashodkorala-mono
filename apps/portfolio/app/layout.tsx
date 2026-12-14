@@ -59,7 +59,7 @@ const notoSerifSinhala = Noto_Serif_Sinhala({
 export const metadata: Metadata = {
     metadataBase: new URL(SITE_URL),
     title: {
-        default: 'Rashod Korala - Software Engineer',
+        default: 'Rashod Korala',
         template: '%s | Rashod Korala'
     },
     description: SITE_DESCRIPTION,
