@@ -1,20 +1,23 @@
 "use client"
 
 import { useState, useTransition } from "react"
+import { useRouter } from "next/navigation"
 import { IconRefresh } from "@tabler/icons-react"
 
 import { Button } from "@/components/ui/button"
-import { syncPhotos, type PhotoSyncOutcome } from "@/lib/actions/lightroom-sync"
+import { syncPhotos } from "@/lib/actions/lightroom-sync"
+import type { PhotoSyncOutcome } from "@/lib/lightroom-sync"
+import { ADOBE_SIGN_IN_HELP } from "@/lib/adobe-sign-in-help"
 import { cn } from "@/lib/utils"
 
 const photoCount = (count: number) => `${count} photo${count === 1 ? "" : "s"}`
 
 function summarize(outcome: PhotoSyncOutcome): { text: string; isProblem: boolean } {
   if (!outcome.ok) {
-    const help = outcome.accessLost
-      ? " To sign in to Adobe again, run: pnpm --filter @rashodkorala/lightroom-sync connect"
-      : ""
-    return { text: `Sync failed. ${outcome.error}${help}`, isProblem: true }
+    return {
+      text: ["Sync failed.", outcome.error, outcome.accessLost && ADOBE_SIGN_IN_HELP].filter(Boolean).join(" "),
+      isProblem: true,
+    }
   }
   const changes = [
     outcome.added > 0 && `${outcome.added} added`,
@@ -31,6 +34,7 @@ function summarize(outcome: PhotoSyncOutcome): { text: string; isProblem: boolea
 
 /** Copies the Lightroom "Website" album to the photo storage. */
 export function SyncPhotosButton() {
+  const router = useRouter()
   const [isSyncing, startSync] = useTransition()
   const [message, setMessage] = useState<{ text: string; isProblem: boolean } | null>(null)
 
@@ -39,6 +43,7 @@ export function SyncPhotosButton() {
     startSync(async () => {
       try {
         setMessage(summarize(await syncPhotos()))
+        router.refresh()
       } catch {
         setMessage({ text: "Sync failed. The CMS did not answer.", isProblem: true })
       }

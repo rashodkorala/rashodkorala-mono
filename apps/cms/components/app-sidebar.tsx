@@ -4,7 +4,6 @@ import * as React from "react"
 import {
   IconUser,
   IconDashboard,
-  IconSettings,
   IconCode,
   IconNews,
 } from "@tabler/icons-react"
@@ -12,7 +11,6 @@ import {
 import Link from "next/link"
 import { Mark } from "@rashodkorala/brand/mark"
 import { NavMain } from "@/components/nav-main"
-import { NavSecondary } from "@/components/nav-secondary"
 import { NavUser } from "@/components/nav-user"
 import {
   Sidebar,
@@ -23,8 +21,6 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "@/components/ui/sidebar"
-// import Image from "next/image"
-// import logo from "@/public/images/logo.jpg"
 const data = {
   navMain: [
     {
@@ -47,13 +43,6 @@ const data = {
       url: "/protected/about",
       icon: IconUser,
     },
-  ],
-  navSecondary: [
-    {
-      title: "Settings",
-      url: "/protected/settings",
-      icon: IconSettings,
-    }
   ],
 }
 
@@ -80,7 +69,6 @@ export function AppSidebar({
       </SidebarHeader>
       <SidebarContent>
         <NavMain items={data.navMain} />
-        <NavSecondary items={data.navSecondary} className="mt-auto" />
       </SidebarContent>
       <SidebarFooter>
         <NavUser />

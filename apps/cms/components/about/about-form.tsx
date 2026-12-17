@@ -72,7 +72,7 @@ export function AboutForm({ profile }: { profile: AboutProfile | null }) {
         <div>
           <h1 className="text-2xl font-bold">About</h1>
           <p className="text-sm text-muted-foreground">
-            This is the home page intro. It loads fresh on every visit.
+            This is the home page intro. Saving updates the site right away.
           </p>
         </div>
         <Button type="submit" disabled={saving}>

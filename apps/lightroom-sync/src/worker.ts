@@ -1,6 +1,7 @@
 import { DurableObject, cache } from "cloudflare:workers";
 import { AdobeSignInError, renewSession, sessionSchema, type Session } from "./adobe-auth.ts";
 import { createLightroomClient } from "./lightroom.ts";
+import { CATEGORIES } from "./photo.ts";
 import { servePublicFile } from "./public-files.ts";
 import { createPhotoStore } from "./store.ts";
 import { isAccessLost, syncPass, type PassResult } from "./sync.ts";
@@ -18,6 +19,12 @@ type PassOutcome = { ok: true; result: PassResult } | { ok: false; accessLost: b
 export type SyncOutcome =
   | { ok: true; added: number; updated: number; removed: number; failed: number; remaining: number }
   | { ok: false; accessLost: boolean; error: string };
+
+interface FinishedSync {
+  /** Epoch milliseconds. */
+  finishedAt: number;
+  outcome: SyncOutcome;
+}
 
 /**
  * The only owner of the Adobe sign-in. There is one instance, so two syncs can never renew the
@@ -44,6 +51,14 @@ export class LightroomSync extends DurableObject<Env> {
     // A failed task must not stop the ones after it; its own caller still gets the error.
     this.#lastTask = result.catch(() => {});
     return result;
+  }
+
+  async saveLastSync(outcome: SyncOutcome): Promise<void> {
+    await this.ctx.storage.put<FinishedSync>("lastSync", { finishedAt: Date.now(), outcome });
+  }
+
+  async lastSync(): Promise<FinishedSync | null> {
+    return (await this.ctx.storage.get<FinishedSync>("lastSync")) ?? null;
   }
 
   /** Emails once per outage, not once per hour. */
@@ -106,6 +121,7 @@ async function runSync(sync: DurableObjectStub<LightroomSync>): Promise<SyncOutc
     const purge = await cache.purge({ purgeEverything: true });
     if (!purge.success) console.error("Could not clear the photo cache:", purge.errors);
   }
+  await sync.saveLastSync(outcome);
   return outcome;
 }
 
@@ -167,6 +183,8 @@ export default {
       // Lets the sign-in command check the address and secret before it opens Adobe.
       case "GET /":
         return new Response(null, { status: 204, headers: PRIVATE });
+      case "GET /status":
+        return Response.json({ lastSync: await sync.lastSync(), categoryKeywords: CATEGORIES }, { headers: PRIVATE });
       case "POST /sync":
         return Response.json(await runSync(sync));
       case "PUT /session": {

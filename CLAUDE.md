@@ -53,11 +53,11 @@ rashodkorala-mono/
 │   ├── cms/                    # CMS Dashboard
 │   │   ├── app/
 │   │   │   ├── api/            # API routes (projects, case study template)
-│   │   │   ├── auth/           # Auth pages (login, sign-up, forgot-password, confirm)
-│   │   │   └── protected/      # Auth-required routes (dashboard, work, case-studies, media, about)
+│   │   │   ├── auth/           # Auth pages (login, forgot-password, confirm)
+│   │   │   └── protected/      # Auth-required routes (dashboard, projects, satahan, about)
 │   │   ├── components/         # UI component directories
 │   │   ├── lib/
-│   │   │   ├── actions/        # Server actions (projects, case-studies, lightroom-sync, media, about, analytics)
+│   │   │   ├── actions/        # Server actions (projects, case-studies, lightroom-sync, notion, about, analytics)
 │   │   │   ├── supabase/       # Server client + middleware
 │   │   │   └── types/          # TypeScript types for all entities
 │   │   └── middleware.ts       # Auth middleware protecting /protected/* routes
@@ -90,7 +90,7 @@ Active tables (7 total):
 - `preview_tokens` — Short-lived (10 min) tokens the CMS creates for one entry; the portfolio exchanges them via the `preview_case_study(token)` security-definer function with the public key, so draft previews need no service-role key (public RLS only exposes published case_studies)
 - `photos` — The 21 photos from before the Lightroom sync; nothing reads it, and it goes once Rashod confirms the deletion
 - `about_profiles` — About page content
-- `media_library` — Centralized media asset registry
+- `media_library` — Empty; nothing reads or writes it
 
 ## Storage
 
@@ -139,18 +139,17 @@ The CMS renders plain `<img>` on purpose.
 - `apps/cms/lib/actions/projects.ts` — CRUD for projects table
 - `apps/cms/lib/actions/case-studies.ts` — CRUD for case_studies table (content_md inline, cover/gallery stored as paths in media bucket)
 - `apps/cms/lib/actions/notion.ts` — Import/pull Satahan entries from the Notion Writings database (`lib/notion/`): manual pulls, Notion owns the body and its mapped columns (Title, Slug, Kind, Summary, Role, Timeline, Tags, Stack); cover/project/status/slug stay CMS-owned (the CMS mirrors status onto the page's Status column on save, via `syncWritingStatus` in `lib/notion/client.ts`); images are re-hosted under `case-studies/{slug}/assets/notion-*` and the page cover under `case-studies/{slug}/cover/notion-cover-*` (it becomes `cover_path`; no Notion cover leaves the CMS cover alone), and each pull deletes `notion-*` copies the entry no longer uses; callouts become margin notes; `notion_body_hash` detects CMS body edits so a pull asks before overwriting
-- `apps/cms/lib/actions/media.ts` — Media library (queries `media_library` table)
 - `apps/cms/lib/actions/analytics.ts` — Dashboard analytics summary, read from PostHog with HogQL (`lib/posthog/`); there is no analytics table, and the dashboard shows the error when PostHog is not configured or a query fails
 - `apps/cms/lib/actions/about.ts` — About page management
 
 ### Lightroom Sync
 - `docs/lightroom-sync-plan.md` - The rules the sync must keep and what is left to build
-- `apps/lightroom-sync/src/worker.ts` - `POST /sync` (Bearer `LIGHTROOM_SYNC_SECRET`) and the hourly run; the `LightroomSync` Durable Object owns the Adobe sign-in and runs one pass at a time
+- `apps/lightroom-sync/src/worker.ts` - `POST /sync`, `GET /status` (when the last sync ended and how; both need Bearer `LIGHTROOM_SYNC_SECRET`) and the hourly run; the `LightroomSync` Durable Object owns the Adobe sign-in and runs one pass at a time
 - `apps/lightroom-sync/src/sync.ts` - Makes the published list match the album, 6 photos per pass because the free plan allows 50 outside requests per invocation and drawing the watermark on a file counts as one (local dev does not enforce that)
 - `apps/lightroom-sync/src/store.ts` - The public `PHOTOS` KV namespace: `photos.json` plus `photos/{id}/{version}/{640,1280,2048}.jpg`; never put anything private in it. The sync reads its own list from the Durable Object, because KV can return an old one
 - `apps/lightroom-sync/src/watermark.ts` - Draws "© Rashod Korala" on every file with the Images binding. Local dev calls the real service, because the local stand-in skips `.draw()` without an error. The mark is `src/watermark.png`, rendered by `pnpm images`; after changing it, raise `FILE_FORMAT` in `src/photo.ts` so every photo is copied again
 - `apps/lightroom-sync/src/public-files.ts` - Serves those files without a secret; every other route needs one
-- `apps/cms/lib/actions/lightroom-sync.ts` - Server action behind the dashboard's Sync photos button
+- `apps/cms/lib/lightroom-sync.ts` - Reads the sync's status and the live photo counts for the dashboard; `lib/actions/lightroom-sync.ts` is the server action behind its Sync photos button
 - `pnpm --filter @rashodkorala/lightroom-sync connect` - Signs in to Adobe and hands the sign-in to the Worker
 
 ### Portfolio Data Layer

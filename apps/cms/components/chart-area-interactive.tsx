@@ -90,7 +90,7 @@ export function ChartAreaInteractive({ analytics }: ChartAreaInteractiveProps) {
 
   const filteredData = React.useMemo(() => {
     if (chartData.length === 0) return []
-    const daysToSubtract = timeRange === "90d" ? 90 : timeRange === "7d" ? 7 : 30
+    const daysToSubtract = timeRange === "7d" ? 7 : 30
     const startDate = new Date()
     startDate.setDate(startDate.getDate() - daysToSubtract)
     return chartData.filter((item) => new Date(item.date) >= startDate)
@@ -99,13 +99,8 @@ export function ChartAreaInteractive({ analytics }: ChartAreaInteractiveProps) {
   return (
     <Card className="@container/card">
       <CardHeader>
-        <CardTitle>Pageviews Over Time</CardTitle>
-        <CardDescription>
-          <span className="hidden @[540px]/card:block">
-            Portfolio vs Photos — daily pageviews
-          </span>
-          <span className="@[540px]/card:hidden">Daily pageviews</span>
-        </CardDescription>
+        <CardTitle>Page views by day</CardTitle>
+        <CardDescription className="hidden @[540px]/card:block">On the portfolio and the photo site</CardDescription>
         <CardAction>
           <ToggleGroup
             type="single"
@@ -114,7 +109,6 @@ export function ChartAreaInteractive({ analytics }: ChartAreaInteractiveProps) {
             variant="outline"
             className="hidden *:data-[slot=toggle-group-item]:!px-4 @[767px]/card:flex"
           >
-            <ToggleGroupItem value="90d">Last 3 months</ToggleGroupItem>
             <ToggleGroupItem value="30d">Last 30 days</ToggleGroupItem>
             <ToggleGroupItem value="7d">Last 7 days</ToggleGroupItem>
           </ToggleGroup>
@@ -127,7 +121,6 @@ export function ChartAreaInteractive({ analytics }: ChartAreaInteractiveProps) {
               <SelectValue placeholder="Last 30 days" />
             </SelectTrigger>
             <SelectContent className="rounded-xl">
-              <SelectItem value="90d" className="rounded-lg">Last 3 months</SelectItem>
               <SelectItem value="30d" className="rounded-lg">Last 30 days</SelectItem>
               <SelectItem value="7d" className="rounded-lg">Last 7 days</SelectItem>
             </SelectContent>
@@ -137,7 +130,7 @@ export function ChartAreaInteractive({ analytics }: ChartAreaInteractiveProps) {
       <CardContent className="px-2 pt-4 sm:px-6 sm:pt-6">
         {filteredData.length === 0 ? (
           <div className="flex h-[250px] items-center justify-center text-muted-foreground text-sm">
-            No pageview data in this range yet.
+            No page views in this range yet.
           </div>
         ) : (
           <ChartContainer config={chartConfig} className="aspect-auto h-[250px] w-full">
