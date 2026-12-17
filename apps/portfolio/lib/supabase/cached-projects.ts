@@ -9,7 +9,7 @@ const TAGS = ["projects"]
 export async function getCachedAllProjects(): Promise<Project[]> {
   return unstable_cache(
     () => getAllProjects(),
-    ["projects-list"],
+    ["projects-list-in-cms-order"],
     { revalidate: REVALIDATE, tags: TAGS }
   )()
 }

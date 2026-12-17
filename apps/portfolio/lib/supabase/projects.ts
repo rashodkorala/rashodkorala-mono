@@ -1,12 +1,13 @@
 import { supabase } from '../supabase';
 import type { Project } from '../types';
 
+/** In the order set in the CMS. Projects not placed yet come first, newest first. */
 export async function getAllProjects(): Promise<Project[]> {
   const { data, error } = await supabase
     .from('projects')
     .select('*')
     .eq('status', 'published')
-    .order('published_at', { ascending: false })
+    .order('position', { ascending: true, nullsFirst: true })
     .order('created_at', { ascending: false });
 
   if (error) {

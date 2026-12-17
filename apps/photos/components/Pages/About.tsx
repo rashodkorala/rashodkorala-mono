@@ -1,10 +1,24 @@
 "use client";
 
+import { useEffect, useState } from "react";
+import { paragraphs, type PhotosAbout } from "@rashodkorala/site-content/photos-about";
 import { MediaImage } from "@rashodkorala/image";
 import { motion } from "framer-motion";
+import { fetchAboutText } from "@/lib/about-text";
 import ThemeToggle from "../ThemeToggle";
 
-const About = () => {
+/** `builtText` is what the CMS held at the last deploy. Pages here are static files, so the browser asks for newer text. */
+const About = ({ builtText }: { builtText: PhotosAbout }) => {
+    const [text, setText] = useState(builtText);
+
+    useEffect(() => {
+        const controller = new AbortController();
+        fetchAboutText(controller.signal).then(setText, (error: unknown) => {
+            if (!controller.signal.aborted) console.error("Could not check for newer About text:", error);
+        });
+        return () => controller.abort();
+    }, []);
+
     const sectionVariants = {
         hidden: { opacity: 0, y: 50 },
         visible: {
@@ -45,7 +59,7 @@ const About = () => {
                         transition={{ duration: 0.7, delay: 0.3 }}
                         className="text-[clamp(3rem,8vw,6.5rem)] leading-[0.95] font-light"
                     >
-                        About Me
+                        {text.heading}
                     </motion.h1>
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-start">
                         <motion.p
@@ -55,11 +69,9 @@ const About = () => {
                             transition={{ duration: 0.6, delay: 0.5 }}
                             className="text-lg md:text-xl text-muted-foreground leading-relaxed space-y-4"
                         >
-                            <span className="block">I want to make images that inspire me. Something honest. Something bold. Something that feels real.</span>
-                            <span className="block">I was born in Sri Lanka, now based in Canada, and my camera has been with me every step of the way. From the vibrant chaos of Colombo&apos;s streets to the quiet beauty of the Canadian coast, I chase the moments that move me.</span>
-                            <span className="block">Photography started as curiosity, a way to freeze time, to hold on to feeling, but it became something bigger. I&apos;ve gone from shooting local events and candid street stories to crafting visual narratives that reflect who I am and where I come from.</span>
-                            <span className="block">Alongside my work as a software developer, I&apos;ve built a path in photography by sharing everything I learn. The growth. The grind. The gear. The good light. I believe in showing the journey, not just the highlights, because that&apos;s where the real magic lives.</span>
-                            <span className="block">This isn&apos;t just about photos. It&apos;s about progress. And I&apos;m just getting started.</span>
+                            {paragraphs(text.intro).map((paragraph, index) => (
+                                <span key={index} className="block">{paragraph}</span>
+                            ))}
                         </motion.p>
                         <motion.div
                             initial={{ opacity: 0, y: 20 }}
@@ -108,45 +120,22 @@ const About = () => {
                         transition={{ duration: 0.6, delay: 0.2 }}
                         className="text-4xl md:text-5xl font-light max-w-3xl leading-tight"
                     >
-                        My approach to photography.
+                        {text.approachHeading}
                     </motion.h2>
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mt-12">
-                        <motion.div
-                            initial={{ opacity: 0, y: 20 }}
-                            whileInView={{ opacity: 1, y: 0 }}
-                            viewport={{ once: true }}
-                            transition={{ duration: 0.5, delay: 0.3 }}
-                            className="space-y-3"
-                        >
-                            <h3 className="text-lg font-light text-foreground">Street Photography</h3>
-                            <p className="text-muted-foreground leading-relaxed">
-                                Capturing the essence of urban life and cultural moments in vibrant streets.
-                            </p>
-                        </motion.div>
-                        <motion.div
-                            initial={{ opacity: 0, y: 20 }}
-                            whileInView={{ opacity: 1, y: 0 }}
-                            viewport={{ once: true }}
-                            transition={{ duration: 0.5, delay: 0.4 }}
-                            className="space-y-3"
-                        >
-                            <h3 className="text-lg font-light text-foreground">Landscape Photography</h3>
-                            <p className="text-muted-foreground leading-relaxed">
-                                Showcasing the breathtaking natural beauty of diverse landscapes and seascapes.
-                            </p>
-                        </motion.div>
-                        <motion.div
-                            initial={{ opacity: 0, y: 20 }}
-                            whileInView={{ opacity: 1, y: 0 }}
-                            viewport={{ once: true }}
-                            transition={{ duration: 0.5, delay: 0.5 }}
-                            className="space-y-3"
-                        >
-                            <h3 className="text-lg font-light text-foreground">Cultural Documentation</h3>
-                            <p className="text-muted-foreground leading-relaxed">
-                                Preserving and sharing rich cultural heritage and traditions through photography.
-                            </p>
-                        </motion.div>
+                        {text.approach.map(({ title, text: description }, index) => (
+                            <motion.div
+                                key={index}
+                                initial={{ opacity: 0, y: 20 }}
+                                whileInView={{ opacity: 1, y: 0 }}
+                                viewport={{ once: true }}
+                                transition={{ duration: 0.5, delay: 0.3 + (index % 3) * 0.1 }}
+                                className="space-y-3"
+                            >
+                                <h3 className="text-lg font-light text-foreground">{title}</h3>
+                                <p className="text-muted-foreground leading-relaxed">{description}</p>
+                            </motion.div>
+                        ))}
                     </div>
                 </div>
             </motion.section>
@@ -175,7 +164,7 @@ const About = () => {
                     transition={{ duration: 0.6, delay: 0.2 }}
                     className="text-4xl md:text-5xl font-light max-w-3xl leading-tight"
                 >
-                    Let&apos;s work together.
+                    {text.connectHeading}
                 </motion.h2>
                 <motion.p
                     initial={{ opacity: 0, y: 20 }}
@@ -184,7 +173,7 @@ const About = () => {
                     transition={{ duration: 0.5, delay: 0.3 }}
                     className="text-lg text-muted-foreground max-w-2xl leading-relaxed"
                 >
-                    I&apos;m always excited to collaborate on new projects, share knowledge with fellow photographers, and connect with art enthusiasts. Whether you&apos;re interested in purchasing prints, commissioning work, or just want to chat about photography, feel free to reach out.
+                    {text.connectText}
                 </motion.p>
                 <motion.div
                     initial={{ opacity: 0, y: 20 }}

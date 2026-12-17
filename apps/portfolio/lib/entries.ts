@@ -22,8 +22,6 @@ export interface ProjectItem {
   year: number;
   role: string | null;
   cover: Cover | null;
-  /** For sorting (newest first). */
-  date: string;
   updatedAt: string;
 }
 
@@ -109,6 +107,7 @@ export function projectCaseStudies(projectId: string, caseStudies: CaseStudy[]):
     });
 }
 
+/** Keeps the order of `projects`, which is the one set in the CMS. */
 export function buildProjectItems(projects: Project[], caseStudies: CaseStudy[]): ProjectItem[] {
   return projects
     .map((project) => {
@@ -125,11 +124,9 @@ export function buildProjectItems(projects: Project[], caseStudies: CaseStudy[])
           : story
             ? caseStudyCover(story)
             : null,
-        date: project.created_at,
         updatedAt: project.updated_at,
       };
-    })
-    .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+    });
 }
 
 function toSatahanItem(cs: CaseStudy, projectsById: Map<string, Project>): SatahanItem {

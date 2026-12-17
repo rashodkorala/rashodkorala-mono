@@ -94,12 +94,16 @@ export function SaveBar({
   saving,
   submitLabel,
   onCancel,
+  cancelLabel = "Cancel",
+  cancelDisabled = false,
   extra,
 }: {
   dirty: boolean
   saving: boolean
   submitLabel: string
   onCancel: () => void
+  cancelLabel?: string
+  cancelDisabled?: boolean
   extra?: ReactNode
 }) {
   return (
@@ -112,8 +116,8 @@ export function SaveBar({
         </p>
         <div className="flex items-center gap-2">
           {extra}
-          <Button type="button" variant="ghost" onClick={onCancel} disabled={saving}>
-            Cancel
+          <Button type="button" variant="ghost" onClick={onCancel} disabled={saving || cancelDisabled}>
+            {cancelLabel}
           </Button>
           <Button type="submit" disabled={saving}>
             {saving ? "Saving…" : submitLabel}

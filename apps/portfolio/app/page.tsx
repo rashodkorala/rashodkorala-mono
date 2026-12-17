@@ -1,7 +1,8 @@
-import { Metadata } from "next";
+import type { Metadata } from "next";
+import type { SiteLink } from "@rashodkorala/site-content/links";
 import HomeHero from "@/src/components/home-hero";
 import { getAboutContent } from "@/lib/supabase/about";
-import { jsonLdHtml, pageSeo, personJsonLd, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/seo";
+import { jsonLdHtml, pageSeo, personJsonLd, personRef, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/seo";
 
 // Cached like the other pages; saving the About profile in the CMS calls
 // /api/revalidate, which clears every page, so edits still show at once.
@@ -15,7 +16,7 @@ export const metadata: Metadata = {
   ...pageSeo({ path: "/", title: SITE_NAME, description: SITE_DESCRIPTION }),
 };
 
-const homeJsonLd = {
+const homeJsonLd = (links: SiteLink[]) => ({
   "@context": "https://schema.org",
   "@graph": [
     {
@@ -23,7 +24,7 @@ const homeJsonLd = {
       "@id": `${SITE_URL}/#website`,
       name: SITE_NAME,
       url: SITE_URL,
-      publisher: { "@id": personJsonLd["@id"] },
+      publisher: personRef,
     },
     {
       "@type": "ProfilePage",
@@ -31,21 +32,21 @@ const homeJsonLd = {
       url: SITE_URL,
       name: SITE_NAME,
       isPartOf: { "@id": `${SITE_URL}/#website` },
-      mainEntity: personJsonLd,
+      mainEntity: personJsonLd(links),
     },
   ],
-};
+});
 
 export default async function Index() {
   const about = await getAboutContent();
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLdHtml(homeJsonLd)} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLdHtml(homeJsonLd(about.links))} />
       <HomeHero
-        imageSrc={about?.avatarUrl || "/about.jpg"}
-        displayName={about?.displayName}
-        bio={about?.bioMd}
+        imageSrc={about.avatarUrl || "/about.jpg"}
+        displayName={about.displayName}
+        bio={about.bioMd}
       />
     </>
   );

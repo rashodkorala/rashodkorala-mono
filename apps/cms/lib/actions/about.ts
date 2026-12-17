@@ -2,9 +2,11 @@
 
 import { createClient } from "@/lib/supabase/server"
 import { revalidatePath } from "next/cache"
+import { siteLinksSchema } from "@rashodkorala/site-content/links"
 import { requestPortfolioRevalidation } from "@/lib/revalidate-portfolio"
 import { MEDIA_BUCKET, mediaFolder, parseUploadedPath } from "@/lib/storage/media"
-import type { AboutFormData, AboutProfile, AboutProfileDB, AboutSocialLink } from "@/lib/types/about"
+import { validateContent } from "@/lib/validate-content"
+import type { AboutFormData, AboutProfile, AboutProfileDB } from "@/lib/types/about"
 
 function transform(row: AboutProfileDB): AboutProfile {
   return {
@@ -16,7 +18,7 @@ function transform(row: AboutProfileDB): AboutProfile {
     location: row.location,
     emailPublic: row.email_public,
     avatarUrl: row.avatar_url,
-    socialLinks: row.social_links || [],
+    socialLinks: validateContent(siteLinksSchema, row.social_links ?? []),
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   }
@@ -37,12 +39,6 @@ export async function getAboutProfile(): Promise<AboutProfile | null> {
   return data ? transform(data as AboutProfileDB) : null
 }
 
-function cleanLinks(links: AboutSocialLink[]): AboutSocialLink[] {
-  return links
-    .map((link) => ({ label: link.label.trim(), url: link.url.trim() }))
-    .filter((link) => link.label && link.url)
-}
-
 export async function saveAboutProfile(data: AboutFormData): Promise<AboutProfile> {
   const supabase = await createClient()
   const { data: authData } = await supabase.auth.getUser()
@@ -61,7 +57,7 @@ export async function saveAboutProfile(data: AboutFormData): Promise<AboutProfil
     display_name: data.displayName.trim() || null,
     bio_md: data.bioMd,
     avatar_url: avatarUrl,
-    social_links: cleanLinks(data.socialLinks),
+    social_links: validateContent(siteLinksSchema, data.socialLinks),
     updated_at: new Date().toISOString(),
   }
 

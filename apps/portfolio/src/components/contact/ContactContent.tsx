@@ -1,43 +1,28 @@
-import React from "react";
+import { linkText, type SiteLink } from "@rashodkorala/site-content/links";
+
 type ContactRow = { label: string; value: string; href: string | null };
 
 type ContactGroup = { title: string; items: ContactRow[] };
 
-const contactGroups: ContactGroup[] = [
-  {
-    title: "Reach me",
-    items: [
-      { label: "Email", value: "hello@rashodkorala.com", href: "mailto:hello@rashodkorala.com" },
-      { label: "Based in", value: "Canada", href: null },
-      { label: "Typical response", value: "Within 48 hours", href: null },
-    ],
-  },
-  {
-    title: "Studios & portfolio",
-    items: [
-      {
-        label: "AetherLabs",
-        value: "aetherlabs.art",
-        href: "https://www.aetherlabs.art",
-      },
-      {
-        label: "Photography",
-        value: "photos.rashodkorala.com",
-        href: "https://photos.rashodkorala.com",
-      },
-    ],
-  },
-  {
-    title: "Social",
-    items: [
-      { label: "GitHub", value: "rashodkorala", href: "https://github.com/rashodkorala" },
-      { label: "Instagram", value: "@rashodk_", href: "https://instagram.com/rashodk_" },
-      { label: "LinkedIn", value: "rashodk", href: "https://linkedin.com/in/rashodk" },
-    ],
-  },
-];
+const reachGroup: ContactGroup = {
+  title: "Reach me",
+  items: [
+    { label: "Email", value: "hello@rashodkorala.com", href: "mailto:hello@rashodkorala.com" },
+    { label: "Based in", value: "Canada", href: null },
+    { label: "Typical response", value: "Within 48 hours", href: null },
+  ],
+};
 
-const [reachGroup, ...linkGroups] = contactGroups;
+function linkGroups(links: SiteLink[]): ContactGroup[] {
+  const rows = (group: SiteLink["group"]) =>
+    links
+      .filter((link) => link.group === group)
+      .map((link) => ({ label: link.label, value: linkText(link), href: link.url }));
+  return [
+    { title: "Studios & portfolio", items: rows("work") },
+    { title: "Social", items: rows("social") },
+  ].filter((group) => group.items.length > 0);
+}
 
 const linkUnderlineClass = "text-link underline decoration-link-underline underline-offset-4 transition-colors hover:text-link-hover";
 
@@ -95,7 +80,7 @@ function ContactGroupSection({
   );
 }
 
-export default function ContactContent() {
+export default function ContactContent({ links }: { links: SiteLink[] }) {
   return (
     <>
       <style>{`
@@ -186,7 +171,7 @@ export default function ContactContent() {
           </div>
 
           <div className="ct-col-links">
-            {linkGroups.map((group) => (
+            {linkGroups(links).map((group) => (
               <ContactGroupSection key={group.title} group={group} />
             ))}
           </div>
