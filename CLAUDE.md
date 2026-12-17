@@ -146,8 +146,9 @@ The CMS renders plain `<img>` on purpose.
 ### Lightroom Sync
 - `docs/lightroom-sync-plan.md` - The rules the sync must keep and what is left to build
 - `apps/lightroom-sync/src/worker.ts` - `POST /sync` (Bearer `LIGHTROOM_SYNC_SECRET`) and the hourly run; the `LightroomSync` Durable Object owns the Adobe sign-in and runs one pass at a time
-- `apps/lightroom-sync/src/sync.ts` - Makes the published list match the album, 12 photos per pass because the free plan allows 50 outside requests per invocation
+- `apps/lightroom-sync/src/sync.ts` - Makes the published list match the album, 6 photos per pass because the free plan allows 50 outside requests per invocation and drawing the watermark on a file counts as one (local dev does not enforce that)
 - `apps/lightroom-sync/src/store.ts` - The public `PHOTOS` KV namespace: `photos.json` plus `photos/{id}/{version}/{640,1280,2048}.jpg`; never put anything private in it. The sync reads its own list from the Durable Object, because KV can return an old one
+- `apps/lightroom-sync/src/watermark.ts` - Draws "© Rashod Korala" on every file with the Images binding. Local dev calls the real service, because the local stand-in skips `.draw()` without an error. The mark is `src/watermark.png`, rendered by `pnpm images`; after changing it, raise `FILE_FORMAT` in `src/photo.ts` so every photo is copied again
 - `apps/lightroom-sync/src/public-files.ts` - Serves those files without a secret; every other route needs one
 - `apps/cms/lib/actions/lightroom-sync.ts` - Server action behind the dashboard's Sync photos button
 - `pnpm --filter @rashodkorala/lightroom-sync connect` - Signs in to Adobe and hands the sign-in to the Worker
@@ -225,6 +226,7 @@ POSTHOG_API_HOST                  # optional; defaults to the US or EU app host 
 - All tables use UUID primary keys (`gen_random_uuid()`)
 - Row Level Security (RLS) enabled on all tables
 - User isolation via `user_id` column + `auth.uid()` checks
+- Only accounts in `private.cms_owners` can write, through restrictive policies that call `private.is_cms_owner()`; give every new table the same ones
 - Snake_case in DB, camelCase in TypeScript (transform functions in actions)
 - JSONB used for arrays: tags, skills, stack, gallery_paths, results, metrics, links
 - `updated_at` auto-updated via trigger

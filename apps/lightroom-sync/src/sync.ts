@@ -1,13 +1,15 @@
 import { z } from "zod";
-import { readJpegSize } from "./jpeg.ts";
+import { readJpegSize, stripMetadata } from "./jpeg.ts";
 import { LightroomError, RENDITION_SIZES, type LightroomClient } from "./lightroom.ts";
 import { CATEGORIES, toPhoto, type Photo } from "./photo.ts";
+import type { Watermark } from "./watermark.ts";
 
 /**
- * Cloudflare's free plan allows 50 outside requests per run. A photo takes three, and the rest
- * are left for reading the album, renewing the sign-in and retries.
+ * Cloudflare's free plan allows 50 outside requests per run. A photo takes six, because drawing the
+ * name on each of its three files counts as one too, although local dev does not enforce that. The
+ * rest are left for reading the album, renewing the sign-in and retries.
  */
-export const MAX_PHOTOS_PER_PASS = 12;
+export const MAX_PHOTOS_PER_PASS = 6;
 
 const publishedPhotoSchema = z.object({
   id: z.string(),
@@ -27,9 +29,13 @@ export interface PhotoStore {
   readList(): Promise<PublishedPhoto[]>;
   writeList(photos: PublishedPhoto[]): Promise<void>;
   writeFile(path: string, bytes: Uint8Array): Promise<void>;
-  /** Remembers files to delete later, unless the published list uses them by then. */
+  /** Remembers files to delete, unless the published list uses them by then. */
   trackForCleanup(paths: string[]): Promise<void>;
-  deleteUnlistedFiles(listed: PublishedPhoto[]): Promise<void>;
+  /**
+   * Deletes a photo's files at once when it is no longer listed, and a listed photo's older files
+   * after a day. Returns how many were deleted.
+   */
+  deleteUnlistedFiles(listed: PublishedPhoto[]): Promise<number>;
 }
 
 export interface PassResult {
@@ -40,6 +46,8 @@ export interface PassResult {
   failed: string[];
   /** Photos still waiting because this pass reached its limit. */
   remaining: number;
+  /** Files deleted from storage, which caches may still hold. */
+  deletedFiles: number;
 }
 
 /** True when trying again cannot help until someone fixes the Adobe sign-in or its permissions. */
@@ -54,6 +62,7 @@ export function isAccessLost(error: unknown): boolean {
 export async function syncPass(
   lightroom: LightroomClient,
   store: PhotoStore,
+  watermark: Watermark,
   albumName: string,
   skip: ReadonlySet<string> = new Set(),
 ): Promise<PassResult> {
@@ -72,7 +81,7 @@ export async function syncPass(
   const failed: string[] = [];
   for (const photo of pending.slice(0, MAX_PHOTOS_PER_PASS)) {
     try {
-      copied.set(photo.id, await copyPhoto(lightroom, store, catalogId, photo));
+      copied.set(photo.id, await copyPhoto(lightroom, store, watermark, catalogId, photo));
     } catch (error) {
       if (isAccessLost(error)) throw error;
       console.error(`Could not copy photo ${photo.id}:`, error);
@@ -97,7 +106,7 @@ export async function syncPass(
     await store.trackForCleanup(filePaths(before).filter((path) => !kept.has(path)));
     await store.writeList(after);
   }
-  await store.deleteUnlistedFiles(after);
+  const deletedFiles = await store.deleteUnlistedFiles(after);
 
   return {
     added: after.filter((photo) => !publishedById.has(photo.id)).map((photo) => photo.id),
@@ -105,12 +114,14 @@ export async function syncPass(
     removed,
     failed,
     remaining: Math.max(0, pending.length - MAX_PHOTOS_PER_PASS),
+    deletedFiles,
   };
 }
 
 async function copyPhoto(
   lightroom: LightroomClient,
   store: PhotoStore,
+  watermark: Watermark,
   catalogId: string,
   photo: Photo,
 ): Promise<PublishedPhoto> {
@@ -121,7 +132,8 @@ async function copyPhoto(
   const files = await Promise.all(
     targets.map(async ({ size, path }) => {
       const response = await lightroom.getRendition(catalogId, photo.id, size);
-      const bytes = new Uint8Array(await response.arrayBuffer());
+      const original = new Uint8Array(await response.arrayBuffer());
+      const bytes = stripMetadata(await watermark(original, readJpegSize(original)));
       const dimensions = readJpegSize(bytes);
       await store.writeFile(path, bytes);
       return { path, ...dimensions };

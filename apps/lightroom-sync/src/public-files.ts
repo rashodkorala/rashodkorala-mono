@@ -4,7 +4,8 @@ const PHOTO_PATH = /^photos\/[^/]+\/[0-9A-Za-z]+\/\d+\.jpg$/;
 
 /**
  * Answers a request for the photo list or a photo, or returns null for any other path.
- * Cloudflare caches the answers, so most visits read nothing from storage.
+ * Cloudflare caches the answers, so most visits read nothing from storage. The sync clears that
+ * cache when it deletes a photo. The one-day limit covers a copy cached just after that.
  */
 export async function servePublicFile(
   pathname: string,
@@ -26,6 +27,7 @@ export async function servePublicFile(
       "Content-Type": isList ? "application/json" : "image/jpeg",
       // A re-edited photo gets a new address, so a photo's address never changes its contents.
       "Cache-Control": isList ? "public, max-age=60" : "public, max-age=31536000, immutable",
+      ...(!isList && { "Cloudflare-CDN-Cache-Control": "public, max-age=86400" }),
     },
   });
 }

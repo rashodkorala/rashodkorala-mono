@@ -3,6 +3,7 @@ import { test } from "node:test";
 import { LightroomError, type LightroomAsset, type LightroomClient } from "../src/lightroom.ts";
 import { LIST_PATH, createPhotoStore } from "../src/store.ts";
 import { MAX_PHOTOS_PER_PASS, syncPass, type PublishedPhoto } from "../src/sync.ts";
+import type { Watermark } from "../src/watermark.ts";
 import { jpeg } from "./fixtures.ts";
 
 const HOUR_MS = 60 * 60 * 1000;
@@ -21,6 +22,7 @@ function setUp(initial: LightroomAsset[]) {
     brokenRenditions: new Map<string, Error>(),
     albumError: null as Error | null,
     storageError: null as Error | null,
+    watermarked: [] as string[],
     notes: new Map<string, unknown>(),
   };
   const lightroom: LightroomClient = {
@@ -36,6 +38,10 @@ function setUp(initial: LightroomAsset[]) {
       world.downloads.push(`${id}/${size}`);
       return new Response(jpeg(size, size / 2));
     },
+  };
+  const watermark: Watermark = async (bytes, size) => {
+    world.watermarked.push(`${size.width}x${size.height}`);
+    return bytes;
   };
   const store = createPhotoStore(
     {
@@ -53,7 +59,7 @@ function setUp(initial: LightroomAsset[]) {
   );
   return {
     world,
-    sync: (skip: string[] = []) => syncPass(lightroom, store, "Website", new Set(skip)),
+    sync: (skip: string[] = []) => syncPass(lightroom, store, watermark, "Website", new Set(skip)),
     list: (): PublishedPhoto[] => JSON.parse(String(world.files.get(LIST_PATH) ?? '{"photos":[]}')).photos,
     images: () => [...world.files.keys()].filter((path) => path !== LIST_PATH),
   };
@@ -61,22 +67,31 @@ function setUp(initial: LightroomAsset[]) {
 
 test("publishes each album photo with its text and three files", async () => {
   const { sync, list, images } = setUp([asset("a", "2026-09-22T03:29:38.3Z", { title: "Temple", subject: ["travel"] })]);
-  assert.deepEqual(await sync(), { added: ["a"], updated: [], removed: [], failed: [], remaining: 0 });
+  assert.deepEqual(await sync(), { added: ["a"], updated: [], removed: [], failed: [], remaining: 0, deletedFiles: 0 });
   assert.deepEqual(list(), [
     {
       id: "a",
-      version: "2026-09-22T03:29:38.3Z",
+      version: "f2-2026-09-22T03:29:38.3Z",
       title: "Temple",
       caption: null,
       categories: ["travel"],
       files: [
-        { path: "photos/a/20260922T0329383Z/640.jpg", width: 640, height: 320 },
-        { path: "photos/a/20260922T0329383Z/1280.jpg", width: 1280, height: 640 },
-        { path: "photos/a/20260922T0329383Z/2048.jpg", width: 2048, height: 1024 },
+        { path: "photos/a/f220260922T0329383Z/640.jpg", width: 640, height: 320 },
+        { path: "photos/a/f220260922T0329383Z/1280.jpg", width: 1280, height: 640 },
+        { path: "photos/a/f220260922T0329383Z/2048.jpg", width: 2048, height: 1024 },
       ],
     },
   ]);
   assert.equal(images().length, 3);
+});
+
+test("every file is watermarked and published without its camera data", async () => {
+  const { world, sync, images } = setUp([asset("a")]);
+  await sync();
+  assert.deepEqual(world.watermarked, ["640x320", "1280x640", "2048x1024"]);
+  for (const path of images()) {
+    assert.equal(new TextDecoder("latin1").decode(world.files.get(path) as Uint8Array).includes("GPS"), false);
+  }
 });
 
 test("a second sync of the same album downloads and changes nothing", async () => {
@@ -84,7 +99,7 @@ test("a second sync of the same album downloads and changes nothing", async () =
   await sync();
   world.downloads = [];
   const listBefore = world.files.get(LIST_PATH);
-  assert.deepEqual(await sync(), { added: [], updated: [], removed: [], failed: [], remaining: 0 });
+  assert.deepEqual(await sync(), { added: [], updated: [], removed: [], failed: [], remaining: 0, deletedFiles: 0 });
   assert.deepEqual(world.downloads, []);
   assert.equal(world.files.get(LIST_PATH), listBefore);
 });
@@ -94,7 +109,7 @@ test("a re-edited photo gets new file names, and its old files stay for a day", 
   await sync();
   world.album = [asset("a", "v2")];
   assert.deepEqual((await sync()).updated, ["a"]);
-  assert.equal(list()[0]?.files[0]?.path, "photos/a/v2/640.jpg");
+  assert.equal(list()[0]?.files[0]?.path, "photos/a/f2v2/640.jpg");
   assert.equal(images().length, 6);
 
   world.now += 23 * HOUR_MS;
@@ -103,22 +118,26 @@ test("a re-edited photo gets new file names, and its old files stay for a day", 
 
   world.now += HOUR_MS;
   await sync();
-  assert.deepEqual(images().sort(), ["photos/a/v2/1280.jpg", "photos/a/v2/2048.jpg", "photos/a/v2/640.jpg"]);
+  assert.deepEqual(images().sort(), ["photos/a/f2v2/1280.jpg", "photos/a/f2v2/2048.jpg", "photos/a/f2v2/640.jpg"]);
 });
 
-test("a photo removed from the album leaves the list, then its files go", async () => {
-  const { world, sync, list, images } = setUp([asset("a"), asset("b")]);
+test("a photo removed from the album leaves the list, and all its files go at once", async () => {
+  const { world, sync, list, images } = setUp([asset("a", "v1"), asset("b")]);
   await sync();
+  world.album = [asset("a", "v2"), asset("b")];
+  await sync();
+  assert.equal(images().length, 9);
+
   world.album = [asset("b")];
-  assert.deepEqual((await sync()).removed, ["a"]);
+  const result = await sync();
+  assert.deepEqual(result.removed, ["a"]);
+  assert.equal(result.deletedFiles, 6);
   assert.deepEqual(list().map((photo) => photo.id), ["b"]);
-  world.now += 24 * HOUR_MS;
-  await sync();
   assert.equal(images().length, 3);
 });
 
-test("a photo put back within a day keeps its files", async () => {
-  const { world, sync, images } = setUp([asset("a"), asset("b")]);
+test("a photo put back is published again and keeps its files", async () => {
+  const { world, sync, list, images } = setUp([asset("a"), asset("b")]);
   await sync();
   world.album = [asset("b")];
   await sync();
@@ -126,6 +145,7 @@ test("a photo put back within a day keeps its files", async () => {
   await sync();
   world.now += 48 * HOUR_MS;
   await sync();
+  assert.equal(list().length, 2);
   assert.equal(images().length, 6);
 });
 
@@ -191,20 +211,17 @@ test("a failed re-edit keeps the previous version published", async () => {
   await sync();
   world.album = [asset("a", "v2")];
   world.brokenRenditions.set("a/640", new LightroomError(500, "/renditions/640"));
-  assert.deepEqual(await sync(), { added: [], updated: [], removed: [], failed: ["a"], remaining: 0 });
-  assert.equal(list()[0]?.version, "v1");
-  assert.equal(list()[0]?.files[0]?.path, "photos/a/v1/640.jpg");
+  assert.deepEqual(await sync(), { added: [], updated: [], removed: [], failed: ["a"], remaining: 0, deletedFiles: 0 });
+  assert.equal(list()[0]?.version, "f2-v1");
+  assert.equal(list()[0]?.files[0]?.path, "photos/a/f2v1/640.jpg");
 });
 
-test("files of a photo that never got listed are cleaned up after a day", async () => {
+test("files of a photo that never got listed are deleted in the same pass", async () => {
   const { world, sync, images } = setUp([asset("a"), asset("b")]);
   world.brokenRenditions.set("a/2048", new LightroomError(404, "/renditions/2048"));
   await sync();
-  assert.equal(images().length, 5);
-  world.album = [asset("b")];
-  world.now += 24 * HOUR_MS;
-  await sync();
   assert.equal(images().length, 3);
+  assert.equal(world.files.has("photos/b/f2v1/640.jpg"), true);
 });
 
 test("losing access to Adobe stops the sync instead of failing photo by photo", async () => {
@@ -221,6 +238,6 @@ test("a large album is copied over several passes, and failed photos do not repe
   assert.equal(first.remaining, 3);
   assert.equal(list().length, MAX_PHOTOS_PER_PASS - 1);
   const second = await sync(first.failed);
-  assert.deepEqual(second, { added: ["p12", "p13", "p14"], updated: [], removed: [], failed: [], remaining: 0 });
+  assert.deepEqual(second, { added: ["p6", "p7", "p8"], updated: [], removed: [], failed: [], remaining: 0, deletedFiles: 0 });
   assert.equal(list().length, total - 1);
 });

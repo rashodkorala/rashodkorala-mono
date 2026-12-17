@@ -32,6 +32,7 @@ Photos on the site must keep loading even when an image service or Adobe is down
 | Image loading | Straight from Lightroom, then cached: see below | Rashod's goal, my design |
 | Sync button | One press syncs the whole album, with no exporting and no preview | Rashod |
 | Hourly run | The same sync also runs by itself every hour | Rashod |
+| Watermark | A small "© Rashod Korala" at the bottom right of every photo file | Rashod |
 
 ## How it works
 
@@ -44,6 +45,8 @@ Lightroom album "Website" -> Adobe cloud -> sync job -> our photo storage -> pho
    The same Worker also runs every hour, so edits made away from the Mac go live too.
 2. For each new or edited photo it downloads three finished JPEGs, with edits applied, at 640, 1280 and 2048 px on the long edge.
    Lightroom does the resizing.
+   It then draws "© Rashod Korala" on each file with Cloudflare Images and removes any camera data.
+   A browser downloads the same file it shows, so the name has to be in every file.
 3. It stores them in Cloudflare KV, next to one list of the photos with their titles, captions and categories.
 4. The same Worker serves the list and the files at `https://photo-files.rashodkorala.com`, with Cloudflare's cache in front of it.
    The gallery loads them from there, and browsers keep a photo for a year.
@@ -69,8 +72,10 @@ When the sign-in stops working, the sync emails Rashod, and photos already on th
 
 ### Limits checked
 
-Cloudflare's free plan allows 50 outside requests per run, so one run handles about 14 photos.
-The album already has 15, so one button press makes as many runs as the album needs, each with its own allowance.
+Cloudflare's free plan allows 50 outside requests per run, so one run handles 6 photos.
+Each photo takes six: three downloads from Adobe, and one for each file the name is drawn on.
+The first live run with 12 photos failed on that limit, which local dev does not enforce.
+The album is larger than that, so one button press makes as many runs as the album needs, each with its own allowance.
 KV replaced R2 on 2026-12-16, because R2 needs a checkout that may ask for a card and Rashod does not want to pay.
 KV's free plan holds 1 GB, and the 15 photos take 8.1 MB, so it fits about 1,800 photos.
 It also allows 1,000 writes a day, which is about 330 new or re-edited photos.
@@ -78,7 +83,8 @@ Past a limit, Cloudflare refuses the request instead of charging.
 All the sites share 100,000 free requests a day, and a first gallery visit takes about 16, so about 6,000 such visits a day fit.
 KV can return a list up to a minute old, so the sync compares the album with its own exact copy of the list in the Durable Object.
 The free plan allows 10 ms of CPU for a normal request, and serving a photo takes 1 to 3 ms.
-Copying 12 photos takes up to 36 ms, but it runs in the Durable Object, which allows 30 seconds.
+Cloudflare Images is free for 5,000 new images a month, which is about 1,600 photos, and then refuses more instead of charging.
+Copying 12 photos took up to 36 ms, but the copying runs in the Durable Object, which allows 30 seconds.
 
 The stored JPEGs are larger than the AVIF files `/img` sends today, so phase 3 compares page weight.
 
@@ -92,10 +98,13 @@ The stored JPEGs are larger than the AVIF files `/img` sends today, so phase 3 c
 4. If reading the album fails or stops partway, nothing is removed.
 5. An album that comes back empty never removes photos.
 6. A photo is listed only after all three of its files are stored, and old files are deleted only after the list stops using them.
+   Files of a photo removed from the album are deleted in the same sync, and the cache is cleared.
 7. Re-editing a photo in Lightroom gives its files new names, so no cache can serve the old edit.
 8. Running the same sync twice changes nothing the second time.
 9. GPS coordinates and people's names from Lightroom are never stored or published.
 10. Adobe keys and tokens live only in the sync Worker's private storage and the Mac's gitignored `.dev.vars`, and never reach logs or the public site.
+11. A photo without the watermark is never stored or published.
+    If drawing it fails, that photo keeps its last good version and the sync reports the failure.
 
 ## Phases
 
@@ -161,7 +170,22 @@ Live on 2026-12-16: all 42 photos loaded on photos.rashodkorala.com at desktop a
 Check: lint and builds pass, no reference to the removed code is left, and the live gallery still loads.
 
 Result on 2026-12-16: lint, type checks, builds and the sync tests pass, the remaining CMS pages load, and the Photos page is gone.
-The bulk upload files leave the live photos site with its next deploy.
+The bulk upload files left the live photos site on 2026-12-17.
+
+### 5. Watermark and security
+
+A separate agent audited the code and found no way from the public sites into Lightroom.
+
+Result on 2026-12-17, live:
+
+- All 158 photos carry the watermark at all three sizes, and no file holds camera data.
+- Only accounts listed in `private.cms_owners` can change site content in Supabase.
+  Before, any signed-up account could.
+- `/img` no longer redirects to another site, and the contact form sends only its own four fields.
+  The portfolio shares the `/img` code and gets the fix with its next deploy.
+- Every rashodkorala.com address moves visitors from http to https.
+
+Rashod still has to turn off new sign-ups in Supabase.
 
 ## Left out
 

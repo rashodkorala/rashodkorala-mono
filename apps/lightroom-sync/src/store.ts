@@ -44,15 +44,24 @@ export function createPhotoStore(
 
     async deleteUnlistedFiles(listed) {
       const tracked = await readTracked();
-      // Visitors may still have the previous list open, so its files stay for a day.
+      const listedIds = new Set(listed.map((photo) => photo.id));
+      // A removed photo must stop loading right away. An older edit stays for a day, because
+      // visitors may still have the previous list open.
       const due = Object.keys(tracked)
-        .filter((path) => now() - (tracked[path] ?? 0) >= DAY_MS)
+        .filter((path) => !listedIds.has(photoIdOf(path)) || now() - (tracked[path] ?? 0) >= DAY_MS)
         .slice(0, MAX_DELETES_PER_PASS);
-      if (due.length === 0) return;
+      if (due.length === 0) return 0;
       const inUse = new Set(filePaths(listed));
-      await Promise.all(due.filter((path) => !inUse.has(path)).map((path) => files.delete(path)));
+      const unused = due.filter((path) => !inUse.has(path));
+      await Promise.all(unused.map((path) => files.delete(path)));
       for (const path of due) delete tracked[path];
       await storage.put(TRACKED_KEY, tracked);
+      return unused.length;
     },
   };
+}
+
+/** File paths look like photos/{id}/{version}/{size}.jpg. */
+function photoIdOf(path: string): string {
+  return path.split("/")[1] ?? "";
 }

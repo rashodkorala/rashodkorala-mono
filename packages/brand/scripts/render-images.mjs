@@ -188,6 +188,38 @@ async function portfolioCard() {
   );
 }
 
+/**
+ * The name the Lightroom sync draws on every photo, twice the size it needs on the largest one.
+ * The soft shadow keeps it readable on white, and the empty border is trimmed off.
+ */
+async function photoWatermark() {
+  const image = await png(
+    h(
+      "div",
+      {
+        style: {
+          width: "100%",
+          height: "100%",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          fontFamily: "Satoshi",
+          fontSize: 100,
+          letterSpacing: "0.03em",
+          color: "rgba(255, 255, 255, 0.9)",
+          textShadow: "0 0 4px rgba(0, 0, 0, 0.6), 0 0 14px rgba(0, 0, 0, 0.6)",
+        },
+      },
+      "© Rashod Korala"
+    ),
+    1100,
+    220,
+    [{ name: "Satoshi", data: readFileSync(app("portfolio", "assets/fonts/Satoshi-Light.ttf")), style: "normal", weight: 300 }]
+  );
+  // The threshold drops the shadow's faintest edge, which would otherwise count as part of the name.
+  return sharp(image).trim({ background: { r: 0, g: 0, b: 0, alpha: 0 }, threshold: 40 }).png().toBuffer();
+}
+
 const outputs = [];
 for (const name of ["portfolio", "photos", "cms"]) {
   outputs.push([app(name, "app/icon.png"), icon(64)]);
@@ -197,6 +229,8 @@ outputs.push([app("photos", "public/icon-192.png"), icon(192)]);
 outputs.push([app("photos", "public/icon-512.png"), icon(512)]);
 outputs.push([app("portfolio", "app/opengraph-image.png"), portfolioCard()]);
 outputs.push([app("photos", "app/opengraph-image.png"), shareCard({ label: "Photography", subtitle: "Architecture & artistic photography" })]);
+
+outputs.push([app("lightroom-sync", "src/watermark.png"), photoWatermark()]);
 
 for (const [path, image] of outputs) {
   writeFileSync(path, await image);

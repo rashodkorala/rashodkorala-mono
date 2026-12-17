@@ -13,9 +13,12 @@ export const CATEGORIES = [
 ] as const;
 export type Category = (typeof CATEGORIES)[number];
 
+/** Raise this when the sync changes how it prepares files, so every photo is prepared again. */
+const FILE_FORMAT = 2;
+
 export interface Photo {
   id: string;
-  /** Changes whenever the photo is edited in Lightroom. */
+  /** Changes whenever the photo is edited in Lightroom, or FILE_FORMAT is raised. */
   version: string;
   title: string | null;
   caption: string | null;
@@ -43,7 +46,7 @@ export function toPhoto(asset: LightroomAsset): Photo {
   const keywords = new Set((dc?.subject ?? []).map((keyword) => keyword.trim().toLowerCase().replace(/[\s-]+/g, "_")));
   return {
     id: asset.id,
-    version: asset.updated,
+    version: `f${FILE_FORMAT}-${asset.updated}`,
     title: dc?.title?.trim() || null,
     caption: dc?.description?.trim() || null,
     categories: CATEGORIES.filter((category) => keywords.has(category)),

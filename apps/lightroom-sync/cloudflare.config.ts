@@ -21,6 +21,9 @@ export default defineConfig({
       SYNC: bindings.durableObject({ worker: name, exportName: "LightroomSync" }),
       // Public: holds only what the site shows. The Adobe sign-in stays in the Durable Object.
       PHOTOS: bindings.kv(),
+      // Draws the name on each photo. Free up to 5,000 new images a month, which is about 1,600 photos.
+      // Local dev uses the real service too, because the local stand-in skips drawing without an error.
+      IMAGES: bindings.images({ dev: { remote: true } }),
       ALERT_EMAIL: bindings.sendEmail(),
       // A verified Email Routing destination.
       ALERT_RECIPIENT: bindings.secret(),

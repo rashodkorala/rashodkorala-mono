@@ -1,14 +1,16 @@
-import { DurableObject } from "cloudflare:workers";
+import { DurableObject, cache } from "cloudflare:workers";
 import { AdobeSignInError, renewSession, sessionSchema, type Session } from "./adobe-auth.ts";
 import { createLightroomClient } from "./lightroom.ts";
 import { servePublicFile } from "./public-files.ts";
 import { createPhotoStore } from "./store.ts";
 import { isAccessLost, syncPass, type PassResult } from "./sync.ts";
+import { watermarkPng } from "./watermark-image.ts";
+import { createWatermark } from "./watermark.ts";
 
 const ALBUM = "Website";
 const ALERT_SENDER = "lightroom-sync@rashodkorala.com";
 const RENEW_BEFORE_EXPIRY_MS = 5 * 60 * 1000;
-/** 600 photos. A larger album finishes on the next run. */
+/** 300 photos. A larger change finishes on the next run. */
 const MAX_PASSES = 50;
 
 type PassOutcome = { ok: true; result: PassResult } | { ok: false; accessLost: boolean; error: string };
@@ -69,7 +71,8 @@ export class LightroomSync extends DurableObject<Env> {
     try {
       const lightroom = createLightroomClient(this.env.LIGHTROOM_CLIENT_ID, await this.#accessToken());
       const store = createPhotoStore(this.env.PHOTOS, this.ctx.storage);
-      const result = await syncPass(lightroom, store, ALBUM, new Set(skip));
+      const watermark = createWatermark(this.env.IMAGES, watermarkPng());
+      const result = await syncPass(lightroom, store, watermark, ALBUM, new Set(skip));
       await this.ctx.storage.delete("alerted");
       return { ok: true, result };
     } catch (error) {
@@ -96,6 +99,20 @@ export class LightroomSync extends DurableObject<Env> {
 }
 
 async function runSync(sync: DurableObjectStub<LightroomSync>): Promise<SyncOutcome> {
+  let deletedFiles = 0;
+  const outcome = await runPasses(sync, (count) => (deletedFiles += count));
+  if (deletedFiles > 0) {
+    // Only this entrypoint can clear the cache it fills; the Durable Object has its own.
+    const purge = await cache.purge({ purgeEverything: true });
+    if (!purge.success) console.error("Could not clear the photo cache:", purge.errors);
+  }
+  return outcome;
+}
+
+async function runPasses(
+  sync: DurableObjectStub<LightroomSync>,
+  onDeleted: (files: number) => void,
+): Promise<SyncOutcome> {
   const added = new Set<string>();
   const updated = new Set<string>();
   const removed = new Set<string>();
@@ -104,6 +121,7 @@ async function runSync(sync: DurableObjectStub<LightroomSync>): Promise<SyncOutc
   for (let pass = 0; pass < MAX_PASSES; pass++) {
     const outcome = await sync.runPass([...failed]);
     if (!outcome.ok) return outcome;
+    onDeleted(outcome.result.deletedFiles);
     for (const id of outcome.result.added) added.add(id);
     for (const id of outcome.result.updated) updated.add(id);
     for (const id of outcome.result.removed) removed.add(id);

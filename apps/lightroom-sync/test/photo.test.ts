@@ -23,5 +23,5 @@ test("location and people's names are dropped", () => {
   const photo = toPhoto(
     asset({ location: { latitude: 47.5, longitude: -52.7 }, people: ["Someone"], xmp: { dc: { title: "Harbour" } } }),
   );
-  assert.deepEqual(photo, { id: "1", version: "v1", title: "Harbour", caption: null, categories: [] });
+  assert.deepEqual(photo, { id: "1", version: "f2-v1", title: "Harbour", caption: null, categories: [] });
 });
