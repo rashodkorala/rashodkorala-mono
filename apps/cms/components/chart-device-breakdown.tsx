@@ -32,7 +32,7 @@ const FALLBACK_COLORS = [
 ]
 
 const chartConfig = {
-  count: { label: "Visitors" },
+  count: { label: "Page views" },
 } satisfies ChartConfig
 
 interface ChartDeviceBreakdownProps {
@@ -53,7 +53,7 @@ export function ChartDeviceBreakdown({ analytics }: ChartDeviceBreakdownProps) {
     <Card>
       <CardHeader>
         <CardTitle>Devices</CardTitle>
-        <CardDescription>Visitor breakdown by device type</CardDescription>
+        <CardDescription>Page views by device in the last 30 days</CardDescription>
       </CardHeader>
       <CardContent>
         {chartData.length === 0 ? (

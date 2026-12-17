@@ -39,7 +39,7 @@ export function ChartTopPages({ analytics }: ChartTopPagesProps) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Top Pages</CardTitle>
+        <CardTitle>Top pages</CardTitle>
         <CardDescription>Most visited in the last 30 days</CardDescription>
       </CardHeader>
       <CardContent>

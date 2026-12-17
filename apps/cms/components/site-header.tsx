@@ -4,8 +4,12 @@ import { usePathname } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { Separator } from "@/components/ui/separator"
 import { SidebarTrigger } from "@/components/ui/sidebar"
-import { IconBrandGithub } from "@tabler/icons-react"
-import Link from "next/link"
+import { IconExternalLink } from "@tabler/icons-react"
+
+const SITES = [
+  { label: "Portfolio", url: "https://www.rashodkorala.com" },
+  { label: "Photos", url: "https://photos.rashodkorala.com" },
+]
 
 function getPageTitle(pathname: string): string {
   // Remove leading slash and split by '/'
@@ -23,12 +27,8 @@ function getPageTitle(pathname: string): string {
   const titleMap: Record<string, string> = {
     dashboard: "Dashboard",
     projects: "Projects",
-    content: "Content",
-    media: "Media",
-    pages: "Pages",
-    analytics: "Analytics",
-    tags: "Tags",
-    settings: "Settings",
+    satahan: "Satahan",
+    about: "About",
   }
 
   // Return mapped title or capitalize the page name
@@ -56,12 +56,14 @@ export function SiteHeader() {
         />
         <h1 className="min-w-0 truncate text-base font-medium">{pageTitle}</h1>
         <div className="ml-auto flex items-center gap-2">
-          <Button variant="ghost" asChild size="sm" className="hidden sm:flex">
-            <Link href="https://github.com/rashodkorala" target="_blank">
-              <IconBrandGithub className="size-4" />
-              GitHub
-            </Link>
-          </Button>
+          {SITES.map(({ label, url }) => (
+            <Button key={url} variant="ghost" asChild size="sm" className="hidden sm:flex">
+              <a href={url} target="_blank" rel="noreferrer">
+                {label}
+                <IconExternalLink />
+              </a>
+            </Button>
+          ))}
         </div>
       </div>
     </header>
