@@ -16,13 +16,16 @@ export default defineConfig({
     assets: {
       htmlHandling: "none",
       notFoundHandling: "none",
-      runWorkerFirst: ["/*", "!/_next/static/*", "!/*/_next/static/*"],
+      // Pages and /img always have no file, so they reach the Worker. /_next/static must not be
+      // excluded with "!": Cloudflare then answers for a missing file itself, with the one-year
+      // cache header of a real one, and a browser that asked just after a deploy stays broken.
+      // The Worker answers "never cache" instead. Listed here: files visitors must not read.
+      runWorkerFirst: ["/_vinext/*", "/vinext-client-entry-manifest.json"],
     },
     env: {
       ...cache.env,
       ASSETS: bindings.assets(),
       IMAGES: bindings.images(),
-      VINEXT_KV_CACHE: bindings.kv(),
       // Shared with the CMS, which POSTs it to /api/revalidate after a publish.
       PORTFOLIO_REVALIDATE_SECRET: bindings.secret(),
     },

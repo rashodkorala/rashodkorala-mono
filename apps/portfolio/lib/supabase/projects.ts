@@ -1,8 +1,14 @@
+import { cache } from 'react';
 import { supabase } from '../supabase';
 import type { Project } from '../types';
 
-/** In the order set in the CMS. Projects not placed yet come first, newest first. */
-export async function getAllProjects(): Promise<Project[]> {
+/**
+ * In the order set in the CMS. Projects not placed yet come first, newest first.
+ *
+ * Pages keep their finished HTML, so this runs only when one is rebuilt, and `cache` shares the
+ * answer within that render. Don't store it with `unstable_cache`: see `/api/revalidate`.
+ */
+export const getAllProjects = cache(async (): Promise<Project[]> => {
   const { data, error } = await supabase
     .from('projects')
     .select('*')
@@ -16,9 +22,10 @@ export async function getAllProjects(): Promise<Project[]> {
   }
 
   return (data || []) as Project[];
-}
+});
 
-export async function getProjectBySlug(slug: string): Promise<Project | null> {
+/** Null when there is no such published project. Throws when it cannot be read, so a page is never cached as missing. */
+export const getProjectBySlug = cache(async (slug: string): Promise<Project | null> => {
   const { data, error } = await supabase
     .from('projects')
     .select('*')
@@ -27,13 +34,14 @@ export async function getProjectBySlug(slug: string): Promise<Project | null> {
     .single();
 
   if (error) {
-    if (error.code !== 'PGRST116') console.error('Error fetching project:', error);
-    return null;
+    if (error.code === 'PGRST116') return null;
+    console.error('Error fetching project:', error);
+    throw error;
   }
 
   if (!data) return null;
 
-  const { data: caseStudies } = await supabase
+  const { data: caseStudies, error: caseStudiesError } = await supabase
     .from('case_studies')
     // Full rows: the primary case study is rendered as the project's story.
     .select('*')
@@ -42,9 +50,10 @@ export async function getProjectBySlug(slug: string): Promise<Project | null> {
     .order('featured', { ascending: false })
     .order('order', { ascending: true });
 
-  return { ...data, relatedCaseStudies: caseStudies || [] } as Project;
-}
+  if (caseStudiesError) {
+    console.error('Error fetching the case studies of a project:', caseStudiesError);
+    throw caseStudiesError;
+  }
 
-export async function getFeaturedProjects(): Promise<Project[]> {
-  return getAllProjects();
-}
+  return { ...data, relatedCaseStudies: caseStudies || [] } as Project;
+});
