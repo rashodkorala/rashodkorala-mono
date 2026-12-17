@@ -57,7 +57,6 @@ export function Settings() {
   const [notificationSettings, setNotificationSettings] = useState({
     emailNotifications: true,
     projectUpdates: true,
-    photoUploads: true,
     analyticsReports: false,
     weeklyDigest: true,
   })
@@ -508,26 +507,6 @@ export function Settings() {
 
                 <div className="flex items-center justify-between">
                   <div className="space-y-0.5">
-                    <Label htmlFor="photoUploads">Photo Uploads</Label>
-                    <p className="text-sm text-muted-foreground">
-                      Get notified when new photos are uploaded
-                    </p>
-                  </div>
-                  <Checkbox
-                    id="photoUploads"
-                    checked={notificationSettings.photoUploads}
-                    onCheckedChange={(checked) =>
-                      setNotificationSettings({
-                        ...notificationSettings,
-                        photoUploads: checked === true,
-                      })
-                    }
-                    disabled={!notificationSettings.emailNotifications}
-                  />
-                </div>
-
-                <div className="flex items-center justify-between">
-                  <div className="space-y-0.5">
                     <Label htmlFor="analyticsReports">Analytics Reports</Label>
                     <p className="text-sm text-muted-foreground">
                       Receive weekly analytics reports
@@ -860,12 +839,6 @@ export function Settings() {
                       onClick={() => toast.info("Export functionality coming soon")}
                     >
                       Export Projects
-                    </Button>
-                    <Button
-                      variant="outline"
-                      onClick={() => toast.info("Export functionality coming soon")}
-                    >
-                      Export Photos
                     </Button>
                   </div>
                 </div>

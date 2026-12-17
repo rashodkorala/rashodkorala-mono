@@ -2,7 +2,8 @@
 
 ## Project Overview
 
-pnpm monorepo with 3 Next.js apps sharing a Supabase (PostgreSQL) backend.
+pnpm monorepo with 3 Next.js apps and a small Worker that copies photos from Lightroom.
+The CMS and portfolio share a Supabase (PostgreSQL) backend; the photo gallery reads the files that Worker stores in Cloudflare KV.
 Each app is built with [vinext](https://github.com/cloudflare/vinext) (Next.js API on Vite).
 The portfolio and photos run as Cloudflare Workers on the free plan (10 ms CPU and 128 MB memory per request), so a page should be served from a cache or prebuilt files, not rendered per request.
 The CMS is never deployed: run it locally with `pnpm dev:cms`; it edits the production Supabase project and revalidates the production portfolio.
@@ -14,6 +15,7 @@ The CMS is never deployed: run it locally with `pnpm dev:cms`; it edits the prod
 | CMS | `apps/cms` | 3000 | Next.js 16.5 API on vinext + React 19.3 | Content management dashboard (local only) |
 | Photos | `apps/photos` | 3001 | Next.js 16.5 API on vinext + React 19.3 | Photo gallery |
 | Portfolio | `apps/portfolio` | 3002 | Next.js 16.5 API on vinext + React 19.3 | Portfolio website |
+| Lightroom sync | `apps/lightroom-sync` | 3003 | Plain Cloudflare Worker on Vite | Copies the Lightroom `Website` album to KV and serves it to the photo gallery at photo-files.rashodkorala.com |
 
 ## Commands
 
@@ -40,7 +42,6 @@ pnpm clean:all        # Remove build output + node_modules
 - **Styling:** Tailwind CSS, Radix UI / shadcn/ui (CMS)
 - **Database:** Supabase PostgreSQL with RLS
 - **Auth:** Supabase Auth (email/password)
-- **AI:** OpenAI API (GPT-4o for vision, GPT-4o-mini for text)
 - **Analytics:** PostHog (portfolio and photos page views)
 - **Other:** Framer Motion
 
@@ -51,20 +52,20 @@ rashodkorala-mono/
 ├── apps/
 │   ├── cms/                    # CMS Dashboard
 │   │   ├── app/
-│   │   │   ├── api/            # API routes (projects, AI endpoints)
+│   │   │   ├── api/            # API routes (projects, case study template)
 │   │   │   ├── auth/           # Auth pages (login, sign-up, forgot-password, confirm)
-│   │   │   └── protected/      # Auth-required routes (dashboard, work, case-studies, photos, media, about)
+│   │   │   └── protected/      # Auth-required routes (dashboard, work, case-studies, media, about)
 │   │   ├── components/         # UI component directories
 │   │   ├── lib/
-│   │   │   ├── actions/        # Server actions (projects, case-studies, photos, media, about, analytics)
+│   │   │   ├── actions/        # Server actions (projects, case-studies, lightroom-sync, media, about, analytics)
 │   │   │   ├── supabase/       # Server client + middleware
 │   │   │   └── types/          # TypeScript types for all entities
 │   │   └── middleware.ts       # Auth middleware protecting /protected/* routes
 │   │
 │   ├── photos/                 # Photo Gallery
 │   │   ├── app/
-│   │   │   └── actions/        # Server action: getPhotos()
-│   │   └── utils/supabase/     # Cookie-free public read client (no auth; photos has no signed-in pages)
+│   │   │   └── actions/        # Server action: submitContactForm()
+│   │   └── lib/photos.ts       # Reads photos.json from the lightroom-sync Worker; no Supabase
 │   │
 │   └── portfolio/              # Portfolio Site
 │       ├── app/                # Pages: /, /contact, /cv, /projects, /projects/[slug], /satahan, /satahan/[slug]
@@ -87,7 +88,7 @@ Active tables (7 total):
 - `case_studies` — Case studies with inline `content_md` (no storage bucket for content); shown on the portfolio as Satahan entries (`kind` case_study|article|note: case studies and articles open on their cover, only case studies need role/timeline, and the cover is optional for every kind; listed newest `published_at` first, the old `entry_number` column is unused; optional `in_short`; `> [!margin] …` in markdown renders a margin note)
 - `case_study_projects` — Junction table linking case_studies → projects
 - `preview_tokens` — Short-lived (10 min) tokens the CMS creates for one entry; the portfolio exchanges them via the `preview_case_study(token)` security-definer function with the public key, so draft previews need no service-role key (public RLS only exposes published case_studies)
-- `photos` — Photography metadata
+- `photos` — The 21 photos from before the Lightroom sync; nothing reads it, and it goes once Rashod confirms the deletion
 - `about_profiles` — About page content
 - `media_library` — Centralized media asset registry
 
@@ -96,7 +97,7 @@ Active tables (7 total):
 Single storage bucket: `media`
 
 Folder structure within `media` bucket:
-- `photography/` - Photo app images
+- `photography/` - Files of those 21 old photos; unused, deleted with the `photos` table
 - `projects/media/` - Project logo, cover and photos/videos (stored as full public URLs)
 - `case-studies/{slug}/cover/` - Case study cover image
 - `case-studies/{slug}/assets/` - Case study gallery/inline images
@@ -115,7 +116,8 @@ Don't bring back `next/og` routes for them: vinext draws those on every request,
 
 
 `next/image` is not used for Supabase media: vinext's optimizer only reads local files and ignores custom loaders.
-Portfolio and photos render images with `MediaImage` from `packages/image` (`@rashodkorala/image`), an `<img>` whose srcset points at the app's `/img` route (`app/img/route.ts`).
+The gallery's photos come from Lightroom already sized, so `PhotoGallery.tsx` builds its srcset from the stored files and never uses `/img`.
+Every other portfolio and photos image renders with `MediaImage` from `packages/image` (`@rashodkorala/image`), an `<img>` whose srcset points at the app's `/img` route (`app/img/route.ts`).
 The route accepts only Supabase `media` bucket URLs and raster files in `/public`, at the widths in `MEDIA_WIDTHS` (384, 640, 1080, 1600, 2048), resizes through the Cloudflare Images binding, caches each format, and redirects to the original when a transform fails (including Images' 5,000 free unique transforms a month running out).
 Keep the width list short: unique transforms are about stored images x widths.
 The CMS renders plain `<img>` on purpose.
@@ -126,12 +128,10 @@ The CMS renders plain `<img>` on purpose.
 - `apps/cms/middleware.ts` — Protects `/protected/*` routes
 - `apps/cms/lib/supabase/server.ts` — SSR Supabase client
 - `apps/cms/lib/supabase/middleware.ts` — Session management (uses `getClaims`)
-- `apps/photos/utils/supabase/server.ts` — `createPublicClient()`, a cookie-free anon client for public rows
 
 ### API Routes (CMS)
 - `apps/cms/app/api/projects/route.ts` — GET published projects (queries `projects` table)
 - `apps/cms/app/api/projects/[slug]/route.ts` — GET project by slug
-- `apps/cms/app/api/analyze-photo/route.ts` — POST image to OpenAI Vision
 - `apps/cms/app/auth/confirm/route.ts` — Email confirmation callback
 
 ### Server Actions (CMS)
@@ -139,10 +139,19 @@ The CMS renders plain `<img>` on purpose.
 - `apps/cms/lib/actions/projects.ts` — CRUD for projects table
 - `apps/cms/lib/actions/case-studies.ts` — CRUD for case_studies table (content_md inline, cover/gallery stored as paths in media bucket)
 - `apps/cms/lib/actions/notion.ts` — Import/pull Satahan entries from the Notion Writings database (`lib/notion/`): manual pulls, Notion owns the body and its mapped columns (Title, Slug, Kind, Summary, Role, Timeline, Tags, Stack); cover/project/status/slug stay CMS-owned (the CMS mirrors status onto the page's Status column on save, via `syncWritingStatus` in `lib/notion/client.ts`); images are re-hosted under `case-studies/{slug}/assets/notion-*` and the page cover under `case-studies/{slug}/cover/notion-cover-*` (it becomes `cover_path`; no Notion cover leaves the CMS cover alone), and each pull deletes `notion-*` copies the entry no longer uses; callouts become margin notes; `notion_body_hash` detects CMS body edits so a pull asks before overwriting
-- `apps/cms/lib/actions/photos.ts` — Photo metadata management
 - `apps/cms/lib/actions/media.ts` — Media library (queries `media_library` table)
 - `apps/cms/lib/actions/analytics.ts` — Dashboard analytics summary, read from PostHog with HogQL (`lib/posthog/`); there is no analytics table, and the dashboard shows the error when PostHog is not configured or a query fails
 - `apps/cms/lib/actions/about.ts` — About page management
+
+### Lightroom Sync
+- `docs/lightroom-sync-plan.md` - The rules the sync must keep and what is left to build
+- `apps/lightroom-sync/src/worker.ts` - `POST /sync` (Bearer `LIGHTROOM_SYNC_SECRET`) and the hourly run; the `LightroomSync` Durable Object owns the Adobe sign-in and runs one pass at a time
+- `apps/lightroom-sync/src/sync.ts` - Makes the published list match the album, 6 photos per pass because the free plan allows 50 outside requests per invocation and drawing the watermark on a file counts as one (local dev does not enforce that)
+- `apps/lightroom-sync/src/store.ts` - The public `PHOTOS` KV namespace: `photos.json` plus `photos/{id}/{version}/{640,1280,2048}.jpg`; never put anything private in it. The sync reads its own list from the Durable Object, because KV can return an old one
+- `apps/lightroom-sync/src/watermark.ts` - Draws "© Rashod Korala" on every file with the Images binding. Local dev calls the real service, because the local stand-in skips `.draw()` without an error. The mark is `src/watermark.png`, rendered by `pnpm images`; after changing it, raise `FILE_FORMAT` in `src/photo.ts` so every photo is copied again
+- `apps/lightroom-sync/src/public-files.ts` - Serves those files without a secret; every other route needs one
+- `apps/cms/lib/actions/lightroom-sync.ts` - Server action behind the dashboard's Sync photos button
+- `pnpm --filter @rashodkorala/lightroom-sync connect` - Signs in to Adobe and hands the sign-in to the Worker
 
 ### Portfolio Data Layer
 - `apps/portfolio/app/api/revalidate/route.ts` — POST (Bearer `PORTFOLIO_REVALIDATE_SECRET`); `revalidateTag` for `projects` / `case-studies` + paths `/`, `/projects`, `/satahan`
@@ -168,12 +177,9 @@ The deployed apps declare only secrets they cannot run without (today just the p
 Upload secrets with `npx cf deploy --prebuilt --secrets-file <file>` after `pnpm build` (this also creates a new Worker), or `npx cf workers secrets update` on an existing one; plain redeploys keep them.
 
 ```
-# Required (all apps)
+# Required (CMS and portfolio)
 NEXT_PUBLIC_SUPABASE_URL
 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
-
-# CMS AI Features
-OPENAI_API_KEY
 
 # CMS → Portfolio on-demand ISR (optional; omit locally if portfolio not reachable)
 PORTFOLIO_REVALIDATE_URL          # the final URL, e.g. https://www.rashodkorala.com/api/revalidate; one that redirects (http, apex) loses the Bearer header and gets 401
@@ -182,6 +188,15 @@ PORTFOLIO_REVALIDATE_SECRET       # shared long random string (same value on CMS
 # CMS ← Notion "Writings" database (optional; Import from Notion only shows when both are set)
 NOTION_API_KEY                    # internal integration token; share the database with the integration
 NOTION_WRITINGS_DATABASE_ID
+
+# CMS → Lightroom sync (the Sync photos button)
+LIGHTROOM_SYNC_URL                # the sync Worker's origin; http://localhost:3003 in local dev
+LIGHTROOM_SYNC_SECRET             # shared long random string (same value on CMS + lightroom-sync)
+
+# Lightroom sync (apps/lightroom-sync/.dev.vars; the connect command also reads the two values above)
+LIGHTROOM_CLIENT_ID               # Adobe Developer Console OAuth Web App credential
+LIGHTROOM_CLIENT_SECRET
+ALERT_RECIPIENT                   # verified Email Routing address that gets the "sign in again" email
 
 # CMS → Portfolio draft preview (optional)
 PORTFOLIO_URL                     # overrides the preview origin, e.g. http://localhost:3002
@@ -192,6 +207,9 @@ DITHERTOOL_URL                    # optional; dither tool deployment origin, pro
 
 # Photos App (server-only)
 CONTACT_FORM_KEY                  # Web3Forms access key
+
+# Photos gallery (optional, build-time; defaults to https://photo-files.rashodkorala.com)
+NEXT_PUBLIC_PHOTO_FILES_URL       # in .env.development.local, the local sync: http://localhost:3003
 
 # Analytics
 NEXT_PUBLIC_POSTHOG_KEY
@@ -208,6 +226,7 @@ POSTHOG_API_HOST                  # optional; defaults to the US or EU app host 
 - All tables use UUID primary keys (`gen_random_uuid()`)
 - Row Level Security (RLS) enabled on all tables
 - User isolation via `user_id` column + `auth.uid()` checks
+- Only accounts in `private.cms_owners` can write, through restrictive policies that call `private.is_cms_owner()`; give every new table the same ones
 - Snake_case in DB, camelCase in TypeScript (transform functions in actions)
 - JSONB used for arrays: tags, skills, stack, gallery_paths, results, metrics, links
 - `updated_at` auto-updated via trigger

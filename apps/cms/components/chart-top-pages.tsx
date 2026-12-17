@@ -20,7 +20,7 @@ import type { AnalyticsSummary } from "@/lib/types/analytics"
 const chartConfig = {
   views: {
     label: "Views",
-    color: "var(--primary)",
+    color: "hsl(var(--primary))",
   },
 } satisfies ChartConfig
 

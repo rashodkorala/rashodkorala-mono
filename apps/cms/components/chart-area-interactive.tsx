@@ -45,7 +45,7 @@ interface ChartAreaInteractiveProps {
 const chartConfig = {
   portfolio: {
     label: "Portfolio",
-    color: "var(--primary)",
+    color: "hsl(var(--primary))",
   },
   photos: {
     label: "Photos",

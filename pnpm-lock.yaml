@@ -157,7 +157,7 @@ importers:
         version: 1.4.7(@types/node@20.19.33)(@vitejs/plugin-react@6.3.1(vite@8.3.0(@types/node@20.19.33)(jiti@1.21.7)(terser@5.51.4)(yaml@2.8.2)))(@vitejs/plugin-rsc@0.5.41(react-dom@19.3.1(react@19.3.1))(react-server-dom-webpack@19.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(webpack@5.113.0(postcss@8.5.6)))(react@19.3.1)(vite@8.3.0(@types/node@20.19.33)(jiti@1.21.7)(terser@5.51.4)(yaml@2.8.2)))(next@16.5.0(@babel/core@7.29.0)(@opentelemetry/api@1.9.0)(@types/node@20.19.33)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react-server-dom-webpack@19.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(webpack@5.113.0(postcss@8.5.6)))(react@19.3.1)(vite@8.3.0(@types/node@20.19.33)(jiti@1.21.7)(terser@5.51.4)(yaml@2.8.2))
       zod:
         specifier: ^4.1.12
-        version: 4.3.6
+        version: 4.6.6
     devDependencies:
       '@cloudflare/vite-plugin':
         specifier: ^2.0.0-rc.0
@@ -205,6 +205,28 @@ importers:
         specifier: 8.3.0
         version: 8.3.0(@types/node@20.19.33)(jiti@1.21.7)(terser@5.51.4)(yaml@2.8.2)
 
+  apps/lightroom-sync:
+    dependencies:
+      zod:
+        specifier: ^4.1.12
+        version: 4.6.6
+    devDependencies:
+      '@cloudflare/vite-plugin':
+        specifier: ^2.0.0-rc.0
+        version: 2.0.0-rc.9(@types/node@24.19.5)(vite@8.3.0(@types/node@24.19.5)(jiti@2.6.1)(terser@5.51.4)(yaml@2.8.2))(workerd@1.20261201.1)
+      '@types/node':
+        specifier: ^24
+        version: 24.19.5
+      cf:
+        specifier: 1.0.0-rc.7
+        version: 1.0.0-rc.7(@types/node@24.19.5)
+      typescript:
+        specifier: ^5.9.0
+        version: 5.9.3
+      vite:
+        specifier: 8.3.0
+        version: 8.3.0(@types/node@24.19.5)(jiti@2.6.1)(terser@5.51.4)(yaml@2.8.2)
+
   apps/photos:
     dependencies:
       '@radix-ui/react-select':
@@ -225,9 +247,6 @@ importers:
       '@rashodkorala/theView':
         specifier: workspace:*
         version: link:../../packages/theView
-      '@supabase/supabase-js':
-        specifier: ^2.49.10
-        version: 2.95.3
       '@vinext/cloudflare':
         specifier: ^1.5.0
         version: 1.5.0(@cloudflare/vite-plugin@2.0.0-rc.9(@types/node@20.19.33)(vite@8.3.0(@types/node@20.19.33)(jiti@2.6.1)(terser@5.51.4)(yaml@2.8.2))(workerd@1.20261201.1))(cf@1.0.0-rc.7(@types/node@20.19.33))(vinext@1.4.7(@types/node@20.19.33)(@vitejs/plugin-react@6.3.1(vite@8.3.0(@types/node@20.19.33)(jiti@2.6.1)(terser@5.51.4)(yaml@2.8.2)))(@vitejs/plugin-rsc@0.5.41(react-dom@19.3.1(react@19.3.1))(react-server-dom-webpack@19.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(webpack@5.113.0))(react@19.3.1)(vite@8.3.0(@types/node@20.19.33)(jiti@2.6.1)(terser@5.51.4)(yaml@2.8.2)))(next@16.5.0(@babel/core@7.29.0)(@opentelemetry/api@1.9.0)(@types/node@20.19.33)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react-server-dom-webpack@19.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(webpack@5.113.0))(react@19.3.1)(vite@8.3.0(@types/node@20.19.33)(jiti@2.6.1)(terser@5.51.4)(yaml@2.8.2)))
@@ -2693,6 +2712,9 @@ packages:
 
   '@types/node@20.19.33':
     resolution: {integrity: sha512-Rs1bVAIdBs5gbTIKza/tgpMuG1k3U/UMJLWecIMxNdJFDMzcM5LOiLVRYh3PilWEYDIeUDv7bpiHPLPsbydGcw==}
+
+  '@types/node@24.19.5':
+    resolution: {integrity: sha512-ec/rFZqAUZi/EC7ULlCz+5PA1LhVyJRuKosNWxIwxqmTBl2s3HrNfHePxJboPKzzjPl4POoSp1b0bSyrjz2sRQ==}
 
   '@types/phoenix@1.6.7':
     resolution: {integrity: sha512-oN9ive//QSBkf19rfDv45M7eZPi0eEXylht2OLEXicu5b4KoQ1OzXIw+xDSGWxSxe1JmepRR/ZH283vsu518/Q==}
@@ -6051,6 +6073,9 @@ packages:
   undici-types@6.21.0:
     resolution: {integrity: sha512-iwDZqg0QAGrg9Rav5H4n0M64c3mkR59cJ6wQp+7C4nI0gsmExaedaYLNO44eT4AtBBwjbTiGPMlt2Md0T9H9JQ==}
 
+  undici-types@7.24.6:
+    resolution: {integrity: sha512-WRNW+sJgj5OBN4/0JpHFqtqzhpbnV0GuB+OozA9gCL7a993SmU+1JBZCzLNxYsbMfIeDL+lTsphD5jN5N+n0zg==}
+
   undici@7.30.2:
     resolution: {integrity: sha512-mLyPQnHwUxaM/rideoK/+KL8DaAJLRl4aBCfmX444aCSLnIaomqPLtNRe2jdCYcsk5wZzXrDIQC8ZeYNRAYyIA==}
     engines: {node: '>=20.18.1'}
@@ -6331,18 +6356,6 @@ packages:
   wrappy@1.0.2:
     resolution: {integrity: sha512-l4Sp/DRseor9wL6EvV2+TuQn63dMkPjZ/sp9XkghTEbV9KlPS1xUsZ3u7/IQO4wxtcFB4bgpQPRcR3QCvezPcQ==}
 
-  ws@8.19.0:
-    resolution: {integrity: sha512-blAT2mjOEIi0ZzruJfIhb3nps74PRWTCz1IjglWEEpQl5XS/UNama6u2/rjFkDDouqr4L67ry+1aGIALViWjDg==}
-    engines: {node: '>=10.0.0'}
-    peerDependencies:
-      bufferutil: ^4.0.1
-      utf-8-validate: '>=5.0.2'
-    peerDependenciesMeta:
-      bufferutil:
-        optional: true
-      utf-8-validate:
-        optional: true
-
   ws@8.23.1:
     resolution: {integrity: sha512-1rzWDSN0NOi3tpwgHsQExjWRoKUGtjCkJ2gZRaaRtzhYLboMytOI9pj9PU7yCgY37auqdd4OyLofZDbkeuZmPA==}
     engines: {node: '>=10.0.0'}
@@ -6413,9 +6426,6 @@ packages:
 
   zod@3.25.76:
     resolution: {integrity: sha512-gzUt/qt81nXsFGKIFcC3YnfEAx5NkunCfnDlvuBSSFS02bcXu4Lmea0AFIUwbLWxWPx3d9p8S5QoaujKcNQxcQ==}
-
-  zod@4.3.6:
-    resolution: {integrity: sha512-rftlrkhHZOcjDwkGlnUtZZkvaPHCsDATp4pGpuOOMDaTdDDXF91wuVDJoWoPsKX/3YPQ5fHuF3STjcYyKr+Qhg==}
 
   zod@4.6.6:
     resolution: {integrity: sha512-4UmzQUF5fxvfcYHlbjBmejU+w+hbDnWFx4aS8kBx7nPBHcO2SqPbpAG8snbdg+Xse4pRefR98hgjFgIMCI/UhA==}
@@ -6648,9 +6658,29 @@ snapshots:
       - kerberos
       - utf-8-validate
 
+  '@cloudflare/runtime-types@0.1.36(@types/node@24.19.5)':
+    dependencies:
+      miniflare: 5.20261201.0-beta(@types/node@24.19.5)
+      workerd: 1.20261201.1
+    transitivePeerDependencies:
+      - '@types/node'
+      - bufferutil
+      - kerberos
+      - utf-8-validate
+
   '@cloudflare/runtime-types@0.1.38(@types/node@20.19.33)':
     dependencies:
       miniflare: 5.20261201.0-beta(@types/node@20.19.33)
+      workerd: 1.20261201.1
+    transitivePeerDependencies:
+      - '@types/node'
+      - bufferutil
+      - kerberos
+      - utf-8-validate
+
+  '@cloudflare/runtime-types@0.1.38(@types/node@24.19.5)':
+    dependencies:
+      miniflare: 5.20261201.0-beta(@types/node@24.19.5)
       workerd: 1.20261201.1
     transitivePeerDependencies:
       - '@types/node'
@@ -6690,6 +6720,23 @@ snapshots:
       miniflare: 5.20261201.0-beta(@types/node@20.19.33)
       unenv: 2.0.0-rc.24
       vite: 8.3.0(@types/node@20.19.33)(jiti@2.6.1)(terser@5.51.4)(yaml@2.8.2)
+      ws: 8.23.1
+    transitivePeerDependencies:
+      - '@types/node'
+      - bufferutil
+      - kerberos
+      - utf-8-validate
+      - workerd
+
+  '@cloudflare/vite-plugin@2.0.0-rc.9(@types/node@24.19.5)(vite@8.3.0(@types/node@24.19.5)(jiti@2.6.1)(terser@5.51.4)(yaml@2.8.2))(workerd@1.20261201.1)':
+    dependencies:
+      '@cloudflare/build-output-utils': 1.0.0-rc.8
+      '@cloudflare/config': 1.0.0-rc.7
+      '@cloudflare/runtime-types': 0.1.38(@types/node@24.19.5)
+      '@cloudflare/unenv-preset': 2.16.2(unenv@2.0.0-rc.24)(workerd@1.20261201.1)
+      miniflare: 5.20261201.0-beta(@types/node@24.19.5)
+      unenv: 2.0.0-rc.24
+      vite: 8.3.0(@types/node@24.19.5)(jiti@2.6.1)(terser@5.51.4)(yaml@2.8.2)
       ws: 8.23.1
     transitivePeerDependencies:
       - '@types/node'
@@ -8125,7 +8172,7 @@ snapshots:
       '@types/phoenix': 1.6.7
       '@types/ws': 8.18.1
       tslib: 2.8.1
-      ws: 8.19.0
+      ws: 8.23.1
     transitivePeerDependencies:
       - bufferutil
       - utf-8-validate
@@ -8494,6 +8541,10 @@ snapshots:
   '@types/node@20.19.33':
     dependencies:
       undici-types: 6.21.0
+
+  '@types/node@24.19.5':
+    dependencies:
+      undici-types: 7.24.6
 
   '@types/phoenix@1.6.7': {}
 
@@ -9190,6 +9241,19 @@ snapshots:
       - kerberos
       - utf-8-validate
 
+  cf@1.0.0-rc.7(@types/node@24.19.5):
+    dependencies:
+      '@cloudflare/build-output-utils': 1.0.0-rc.6
+      '@cloudflare/config': 1.0.0-rc.5
+      '@cloudflare/runtime-types': 0.1.36(@types/node@24.19.5)
+      blake3-wasm: 2.1.5
+      miniflare: 5.20261201.0-beta(@types/node@24.19.5)
+    transitivePeerDependencies:
+      - '@types/node'
+      - bufferutil
+      - kerberos
+      - utf-8-validate
+
   chalk@4.1.2:
     dependencies:
       ansi-styles: 4.3.0
@@ -9823,8 +9887,8 @@ snapshots:
       '@babel/parser': 7.29.0
       eslint: 9.39.2(jiti@1.21.7)
       hermes-parser: 0.25.1
-      zod: 4.3.6
-      zod-validation-error: 4.0.2(zod@4.3.6)
+      zod: 4.6.6
+      zod-validation-error: 4.0.2(zod@4.6.6)
     transitivePeerDependencies:
       - supports-color
 
@@ -9834,8 +9898,8 @@ snapshots:
       '@babel/parser': 7.29.0
       eslint: 9.39.2(jiti@2.6.1)
       hermes-parser: 0.25.1
-      zod: 4.3.6
-      zod-validation-error: 4.0.2(zod@4.3.6)
+      zod: 4.6.6
+      zod-validation-error: 4.0.2(zod@4.6.6)
     transitivePeerDependencies:
       - supports-color
 
@@ -10609,7 +10673,7 @@ snapshots:
 
   jest-worker@27.5.1:
     dependencies:
-      '@types/node': 20.19.33
+      '@types/node': 24.19.5
       merge-stream: 2.0.0
       supports-color: 8.1.1
 
@@ -11222,6 +11286,19 @@ snapshots:
     dependencies:
       '@cspotcode/source-map-support': 0.8.1
       sharp: 0.35.5(@types/node@20.19.33)
+      undici: 7.30.2
+      workerd: 1.20261201.1
+      ws: 8.23.1
+      youch: 4.1.0-beta.10
+    transitivePeerDependencies:
+      - '@types/node'
+      - bufferutil
+      - utf-8-validate
+
+  miniflare@5.20261201.0-beta(@types/node@24.19.5):
+    dependencies:
+      '@cspotcode/source-map-support': 0.8.1
+      sharp: 0.35.5(@types/node@24.19.5)
       undici: 7.30.2
       workerd: 1.20261201.1
       ws: 8.23.1
@@ -12287,6 +12364,39 @@ snapshots:
       '@img/sharp-win32-x64': 0.35.5
       '@types/node': 20.19.33
 
+  sharp@0.35.5(@types/node@24.19.5):
+    dependencies:
+      '@img/colour': 1.1.0
+      detect-libc: 2.1.2
+      semver: 7.8.6
+    optionalDependencies:
+      '@img/sharp-darwin-arm64': 0.35.5
+      '@img/sharp-darwin-x64': 0.35.5
+      '@img/sharp-freebsd-wasm32': 0.35.5
+      '@img/sharp-libvips-darwin-arm64': 1.3.4
+      '@img/sharp-libvips-darwin-x64': 1.3.4
+      '@img/sharp-libvips-linux-arm': 1.3.4
+      '@img/sharp-libvips-linux-arm64': 1.3.4
+      '@img/sharp-libvips-linux-ppc64': 1.3.4
+      '@img/sharp-libvips-linux-riscv64': 1.3.4
+      '@img/sharp-libvips-linux-s390x': 1.3.4
+      '@img/sharp-libvips-linux-x64': 1.3.4
+      '@img/sharp-libvips-linuxmusl-arm64': 1.3.4
+      '@img/sharp-libvips-linuxmusl-x64': 1.3.4
+      '@img/sharp-linux-arm': 0.35.5
+      '@img/sharp-linux-arm64': 0.35.5
+      '@img/sharp-linux-ppc64': 0.35.5
+      '@img/sharp-linux-riscv64': 0.35.5
+      '@img/sharp-linux-s390x': 0.35.5
+      '@img/sharp-linux-x64': 0.35.5
+      '@img/sharp-linuxmusl-arm64': 0.35.5
+      '@img/sharp-linuxmusl-x64': 0.35.5
+      '@img/sharp-webcontainers-wasm32': 0.35.5
+      '@img/sharp-win32-arm64': 0.35.5
+      '@img/sharp-win32-ia32': 0.35.5
+      '@img/sharp-win32-x64': 0.35.5
+      '@types/node': 24.19.5
+
   sharp@0.35.6(@types/node@20.19.33):
     dependencies:
       '@img/colour': 1.1.0
@@ -12741,6 +12851,8 @@ snapshots:
 
   undici-types@6.21.0: {}
 
+  undici-types@7.24.6: {}
+
   undici@7.30.2: {}
 
   unenv@2.0.0-rc.24:
@@ -13015,6 +13127,20 @@ snapshots:
       terser: 5.51.4
       yaml: 2.8.2
 
+  vite@8.3.0(@types/node@24.19.5)(jiti@2.6.1)(terser@5.51.4)(yaml@2.8.2):
+    dependencies:
+      lightningcss: 1.33.0
+      picomatch: 4.0.7
+      postcss: 8.5.34
+      rolldown: 1.2.19
+      tinyglobby: 0.2.17
+    optionalDependencies:
+      '@types/node': 24.19.5
+      fsevents: 2.3.3
+      jiti: 2.6.1
+      terser: 5.51.4
+      yaml: 2.8.2
+
   vitefu@1.1.4(vite@8.3.0(@types/node@20.19.33)(jiti@1.21.7)(terser@5.51.4)(yaml@2.8.2)):
     optionalDependencies:
       vite: 8.3.0(@types/node@20.19.33)(jiti@1.21.7)(terser@5.51.4)(yaml@2.8.2)
@@ -13225,8 +13351,6 @@ snapshots:
 
   wrappy@1.0.2: {}
 
-  ws@8.19.0: {}
-
   ws@8.23.1: {}
 
   wsl-utils@0.3.1:
@@ -13278,13 +13402,11 @@ snapshots:
     dependencies:
       zod: 3.25.76
 
-  zod-validation-error@4.0.2(zod@4.3.6):
+  zod-validation-error@4.0.2(zod@4.6.6):
     dependencies:
-      zod: 4.3.6
+      zod: 4.6.6
 
   zod@3.25.76: {}
-
-  zod@4.3.6: {}
 
   zod@4.6.6: {}
 

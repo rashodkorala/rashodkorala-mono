@@ -12,6 +12,16 @@
       "port": 3002
     },
     {
+      "name": "lightroom-sync",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": [
+        "--filter",
+        "@rashodkorala/lightroom-sync",
+        "dev"
+      ],
+      "port": 3003
+    },
+    {
       "name": "cms",
       "runtimeExecutable": "pnpm",
       "runtimeArgs": [

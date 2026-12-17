@@ -1,6 +1,6 @@
 # Personal CMS
 
-A modern, full-featured personal content management system built with Next.js, Supabase, and shadcn/ui. Perfect for managing personal projects, photography portfolios, and content.
+A modern, full-featured personal content management system built with Next.js, Supabase, and shadcn/ui. Perfect for managing personal projects and content.
 
 ## 📸 Preview
 
@@ -17,7 +17,6 @@ A modern, full-featured personal content management system built with Next.js, S
 - **Authentication**: Secure password-based authentication with Supabase
 - **Dashboard**: Overview of all your content and statistics
 - **Projects Management**: Track and manage personal projects with:
-  - AI-powered project content generation (optional questionnaire flow)
   - Multiple images per project
   - Status tracking (draft, published, archived)
   - Technology tags
@@ -26,15 +25,7 @@ A modern, full-featured personal content management system built with Next.js, S
   - Problem/solution descriptions
   - Features and roles tracking
 
-- **Photography Management**: Organize your photo collection with:
-  - Bulk upload support
-  - AI-powered metadata generation (OpenAI integration)
-  - Category organization
-  - Camera settings tracking
-  - Location and date information
-  - Tags and featured photos
-  - Image preview and optimization
-
+- **Photos**: the dashboard's **Sync photos** button copies the Lightroom `Website` album to the photo gallery; photos are managed only in Lightroom
 - **Content Management**: Manage various content types
 - **Media Library**: Centralized media management
 - **Pages**: Create and manage custom pages
@@ -59,7 +50,6 @@ Before you begin, ensure you have:
 - **Node.js** 18+ installed
 - **pnpm** package manager (recommended) or npm/yarn
 - A **Supabase** account (free tier works)
-- (Optional) An **OpenAI API key** for AI features (photo analysis and project content generation)
 
 ## 🛠️ Installation
 
@@ -85,7 +75,6 @@ pnpm install
 ```env
 NEXT_PUBLIC_SUPABASE_URL=your_supabase_project_url
 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=your_supabase_anon_key
-OPENAI_API_KEY=your_openai_api_key_optional
 ```
 
 ### 4. Set Up Database
@@ -94,7 +83,6 @@ Create your required tables, RLS policies, and functions directly in Supabase (v
 
 See the detailed setup guides:
 - [Projects Setup Guide](./PROJECTS_SETUP.md)
-- [Photos Setup Guide](./PHOTOS_SETUP.md)
 
 ### 5. Set Up Storage Buckets
 
@@ -102,7 +90,7 @@ Create these **public** buckets in Supabase Dashboard → Storage (names must ma
 
 | Bucket | Used for |
 |--------|----------|
-| **media** | CMS media library, photo uploads, blog/case-study inline images |
+| **media** | CMS media library, blog/case-study inline images |
 | **blogs-mdx** | Blog markdown files (`mdx_path` in `blogs`) |
 | **blogs-media** | Blog post media uploads |
 | **case-studies-mdx** | Case study MDX files (`mdx_path` in `case_studies`) |
@@ -122,17 +110,12 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 
 ### Setup Guides
 - [Projects Setup](./PROJECTS_SETUP.md) - Setting up the projects feature
-- [Photos Setup](./PHOTOS_SETUP.md) - Setting up the photography feature
-- [Bulk Upload Setup](./BULK_UPLOAD_SETUP.md) - Bulk photo upload with metadata
-- [AI Photo Analysis Setup](./AI_PHOTO_ANALYSIS_SETUP.md) - AI-powered metadata generation
-- [AI Project Generation Setup](./AI_PROJECT_GENERATION_SETUP.md) - AI-powered project content generation
 
 ### Database Schema
 
 The CMS uses the following main tables:
 
 - **projects**: Personal projects with images, status, progress, etc.
-- **photos**: Photography collection with metadata, categories, tags
 
 All tables include:
 - Row Level Security (RLS) enabled
@@ -142,24 +125,6 @@ All tables include:
 ## 🎯 Usage
 
 ### Creating a Project
-
-#### Option 1: AI Questionnaire (Recommended)
-
-1. Navigate to **Projects** in the sidebar
-2. Click **New Project**
-3. Click **"Use AI Questionnaire (Optional)"** button
-4. Answer 5 steps of questions about your project:
-   - **Step 1**: Basic information (name, category, description)
-   - **Step 2**: Problem & solution
-   - **Step 3**: Features & functionality
-   - **Step 4**: Technical details
-   - **Step 5**: Links & resources
-5. Click **"Generate with AI"** - All fields will be automatically filled
-6. Review and adjust the generated content
-7. Upload images, add any missing details
-8. Click **Create Project**
-
-#### Option 2: Manual Entry
 
 1. Navigate to **Projects** in the sidebar
 2. Click **New Project**
@@ -171,84 +136,23 @@ All tables include:
    - Add links (live URL, GitHub, case study)
    - Add roles
    - Mark as featured
-4. (Optional) Use individual AI generation buttons for specific fields
-5. Click **Create Project**
-
-### Adding Photos
-
-#### Single Photo Upload
-
-1. Navigate to **Photos** in the sidebar
-2. Click **New Photo**
-3. Select an image file
-4. (Optional) Click **AI Analyze** to auto-fill metadata
-5. Review and edit the AI-generated fields
-6. Fill in additional details (camera settings, location, etc.)
-7. Click **Create Photo**
-
-#### Bulk Upload
-
-1. Navigate to **Photos** in the sidebar
-2. Click **Bulk Upload**
-3. Upload a metadata JSON file (see [Bulk Upload Setup](./BULK_UPLOAD_SETUP.md))
-4. Select matching photo files
-5. Review and edit metadata
-6. Click **Upload** to process all photos
-
-### AI Features
-
-#### AI Photo Analysis
-
-The CMS includes AI-powered photo analysis using OpenAI's GPT-4 Vision API:
-
-1. Upload a photo
-2. Click **AI Analyze**
-3. The AI will automatically generate:
-   - Title
-   - Description
-   - Category
-   - Location (if identifiable)
-   - Tags
-   - Alt text
-
-See [AI Photo Analysis Setup](./AI_PHOTO_ANALYSIS_SETUP.md) for configuration.
-
-#### AI Project Content Generation
-
-Generate complete project content using AI:
-
-1. Click **"Use AI Questionnaire"** when creating a new project
-2. Answer questions about your project
-3. AI generates all content fields:
-   - Title and subtitle
-   - Problem statement
-   - Solution description
-   - Features list
-   - Technology stack
-   - Roles
-4. Review and refine the generated content
-
-The AI uses GPT-4o-mini for cost-effective content generation. Individual fields can also be generated separately using the AI buttons next to each field.
+4. Click **Create Project**
 
 ## 🏗️ Project Structure
 
 ```
 ├── app/
 │   ├── api/              # API routes
-│   │   ├── analyze-photo/ # AI photo analysis endpoint
-│   │   ├── generate-project-content/ # AI project field generation
-│   │   └── generate-project-from-questions/ # AI questionnaire endpoint
+│   │   ├── case-studies/ # Case study template download
+│   │   └── projects/     # Published projects
 │   ├── auth/             # Authentication pages
 │   ├── protected/         # Protected routes (CMS)
 │   │   ├── dashboard/    # Dashboard page
 │   │   ├── projects/     # Projects management
-│   │   ├── photos/       # Photography management
 │   │   └── ...
 │   └── layout.tsx        # Root layout
 ├── components/
-│   ├── photos/           # Photo-related components
 │   ├── projects/         # Project-related components
-│   │   └── project-questionnaire.tsx # AI questionnaire component
 │   └── ui/               # shadcn/ui components
 ├── lib/
 │   ├── actions/          # Server actions
@@ -293,7 +197,6 @@ The project uses Tailwind CSS and shadcn/ui. To customize:
 3. Add environment variables:
    - `NEXT_PUBLIC_SUPABASE_URL`
    - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
-   - `OPENAI_API_KEY` (optional)
 4. Deploy!
 
 ### Environment Variables
@@ -301,9 +204,6 @@ The project uses Tailwind CSS and shadcn/ui. To customize:
 Required:
 - `NEXT_PUBLIC_SUPABASE_URL`
 - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
-
-Optional:
-- `OPENAI_API_KEY` (for AI photo analysis and project content generation)
 
 ## 📝 Scripts
 
@@ -346,15 +246,7 @@ This project is open source and available under the [MIT License](LICENSE).
 
 - Verify storage buckets exist
 - Check bucket policies allow uploads
-- Ensure bucket is set to public (for photos)
-
-### AI Features Not Working
-
-- Check OpenAI API key is set in `.env.local`
-- Verify you have OpenAI credits
-- Check browser console for errors
-- For project generation: Ensure GPT-4o-mini access is enabled
-- For photo analysis: Ensure GPT-4 Vision access is enabled
+- Ensure bucket is set to public
 
 ### Authentication Issues
 

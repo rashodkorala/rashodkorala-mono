@@ -1,4 +1,4 @@
-import { IconCamera, IconClick, IconPhoto, IconUsers, IconWorld } from "@tabler/icons-react"
+import { IconCamera, IconClick, IconUsers, IconWorld } from "@tabler/icons-react"
 
 import { Badge } from "@/components/ui/badge"
 import {
@@ -12,14 +12,10 @@ import {
 import type { AnalyticsSummary } from "@/lib/types/analytics"
 
 interface SectionCardsProps {
-  photosCount: number
   analytics: AnalyticsSummary | null
 }
 
-export function SectionCards({
-  photosCount,
-  analytics,
-}: SectionCardsProps) {
+export function SectionCards({ analytics }: SectionCardsProps) {
   const uniqueVisitors = analytics?.uniqueVisitors || 0
   const uniqueSessions = analytics?.uniqueSessions || 0
 
@@ -65,9 +61,7 @@ export function SectionCards({
           <div className="line-clamp-1 flex gap-2 font-medium">
             photos.rashodkorala.com <IconCamera className="size-4" />
           </div>
-          <div className="text-muted-foreground">
-            {photosCount} photo{photosCount !== 1 ? "s" : ""} in collection
-          </div>
+          <div className="text-muted-foreground">Photo gallery pageviews</div>
         </CardFooter>
       </Card>
       <Card className="@container/card">

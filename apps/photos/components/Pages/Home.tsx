@@ -55,7 +55,7 @@ const Index = () => {
                         <div className="hidden md:block"> <ThemeToggle /></div>
                     </div>
                 </motion.div>
-                <PhotoGallery showFilters filterStyle="dropdown" />
+                <PhotoGallery />
             </motion.section>
 
             <motion.section

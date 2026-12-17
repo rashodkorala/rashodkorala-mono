@@ -19,8 +19,8 @@ type OutputFormat = "image/avif" | "image/webp" | "image/jpeg";
 export interface ImageRouteOptions {
   images: ImagesBinding | undefined;
   assets: AssetsBinding | undefined;
-  /** The project URL, e.g. https://xyz.supabase.co. Only its media bucket is accepted. */
-  supabaseUrl: string;
+  /** The project URL, e.g. https://xyz.supabase.co. Only its media bucket is accepted; without it, only local files are. */
+  supabaseUrl?: string;
 }
 
 const QUALITY = 80;
@@ -47,11 +47,17 @@ export async function handleImageRequest(request: Request, options: ImageRouteOp
   const url = new URL(request.url);
   const src = url.searchParams.get("src") ?? "";
   const width = parseWidth(url.searchParams.get("w"));
-  const isRemote = src.startsWith(options.supabaseUrl.replace(/\/+$/, "") + SUPABASE_MEDIA_PATH);
+  const isRemote =
+    options.supabaseUrl !== undefined &&
+    src.startsWith(options.supabaseUrl.replace(/\/+$/, "") + SUPABASE_MEDIA_PATH);
   if (!width || !isResizable(src) || (src.startsWith("https://") && !isRemote)) {
     return new Response("Invalid image request", { status: 400 });
   }
   const original = new URL(src, url.origin);
+  // A failed resize redirects to the original, so it must never point at another site.
+  if (!isRemote && original.origin !== url.origin) {
+    return new Response("Invalid image request", { status: 400 });
+  }
 
   const format = negotiateFormat(request.headers.get("Accept"));
   // The Cache API ignores Vary, so the format is part of the key.

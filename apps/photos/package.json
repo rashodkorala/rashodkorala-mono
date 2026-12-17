@@ -15,7 +15,6 @@
     "@rashodkorala/brand": "workspace:*",
     "@rashodkorala/posthog-next": "workspace:*",
     "@rashodkorala/theView": "workspace:*",
-    "@supabase/supabase-js": "^2.49.10",
     "@vinext/cloudflare": "^1.5.0",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",

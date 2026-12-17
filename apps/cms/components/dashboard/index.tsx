@@ -2,20 +2,23 @@ import { ChartAreaInteractive } from "@/components/chart-area-interactive"
 import { ChartDeviceBreakdown } from "@/components/chart-device-breakdown"
 import { ChartTopPages } from "@/components/chart-top-pages"
 import { SectionCards } from "@/components/section-cards"
+import { SyncPhotosButton } from "@/components/dashboard/sync-photos-button"
 import type { AnalyticsSummary } from "@/lib/types/analytics"
 
 interface DashboardProps {
-    photosCount: number
     analytics: AnalyticsSummary | null
     analyticsError: string | null
 }
 
-const Dashboard = ({ photosCount, analytics, analyticsError }: DashboardProps) => {
+const Dashboard = ({ analytics, analyticsError }: DashboardProps) => {
     return (
         <>
             <div className="flex flex-grow flex-col">
                 <div className="@container/main flex flex-1 flex-col gap-2">
                     <div className="flex flex-col gap-4 py-4 md:gap-6 md:py-6">
+                        <div className="px-4 lg:px-6">
+                            <SyncPhotosButton />
+                        </div>
                         {analyticsError && (
                             <p
                                 role="alert"
@@ -25,10 +28,7 @@ const Dashboard = ({ photosCount, analytics, analyticsError }: DashboardProps) =
                                 {analyticsError}
                             </p>
                         )}
-                        <SectionCards
-                            photosCount={photosCount}
-                            analytics={analytics}
-                        />
+                        <SectionCards analytics={analytics} />
                         <div className="px-4 lg:px-6">
                             <ChartAreaInteractive analytics={analytics} />
                         </div>
