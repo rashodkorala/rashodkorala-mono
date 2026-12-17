@@ -18,9 +18,10 @@ export default defineConfig({
       // declared here, so every value the CMS reads at runtime is listed.
       // POSTHOG_API_HOST is left out: it is an optional override, and a declared
       // secret without a value prints a warning on every start.
-      OPENAI_API_KEY: bindings.secret(),
       NOTION_API_KEY: bindings.secret(),
       NOTION_WRITINGS_DATABASE_ID: bindings.secret(),
+      LIGHTROOM_SYNC_URL: bindings.secret(),
+      LIGHTROOM_SYNC_SECRET: bindings.secret(),
       POSTHOG_PERSONAL_API_KEY: bindings.secret(),
       POSTHOG_PROJECT_ID: bindings.secret(),
       PORTFOLIO_REVALIDATE_URL: bindings.secret(),

@@ -4,7 +4,6 @@ import * as React from "react"
 import {
   IconUser,
   IconDashboard,
-  IconPhoto,
   IconSettings,
   IconCode,
   IconNews,
@@ -42,11 +41,6 @@ const data = {
       title: "Satahan",
       url: "/protected/satahan",
       icon: IconNews,
-    },
-    {
-      title: "Photos",
-      url: "/protected/photos",
-      icon: IconPhoto,
     },
     {
       title: "About",

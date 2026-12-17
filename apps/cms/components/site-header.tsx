@@ -23,7 +23,6 @@ function getPageTitle(pathname: string): string {
   const titleMap: Record<string, string> = {
     dashboard: "Dashboard",
     projects: "Projects",
-    photos: "Photos",
     content: "Content",
     media: "Media",
     pages: "Pages",
