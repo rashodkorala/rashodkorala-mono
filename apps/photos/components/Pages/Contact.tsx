@@ -5,6 +5,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useState } from "react";
 import { toast } from "sonner";
 import { submitContactForm } from "@/app/actions/contact";
+import { CONTACT_FIELD_LIMITS } from "@/lib/contact-form";
 
 export default function Contact() {
     const [formData, setFormData] = useState({
@@ -62,6 +63,7 @@ export default function Contact() {
                                     <Input
                                         id="name"
                                         name="name"
+                                        maxLength={CONTACT_FIELD_LIMITS.name}
                                         type="text"
                                         required
                                         value={formData.name}
@@ -77,6 +79,7 @@ export default function Contact() {
                                     <Input
                                         id="email"
                                         name="email"
+                                        maxLength={CONTACT_FIELD_LIMITS.email}
                                         type="email"
                                         required
                                         value={formData.email}
@@ -92,6 +95,7 @@ export default function Contact() {
                                     <Input
                                         id="subject"
                                         name="subject"
+                                        maxLength={CONTACT_FIELD_LIMITS.subject}
                                         type="text"
                                         required
                                         value={formData.subject}
@@ -107,6 +111,7 @@ export default function Contact() {
                                     <Textarea
                                         id="message"
                                         name="message"
+                                        maxLength={CONTACT_FIELD_LIMITS.message}
                                         required
                                         rows={6}
                                         value={formData.message}

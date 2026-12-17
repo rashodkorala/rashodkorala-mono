@@ -13,7 +13,8 @@ export const IMAGE_ROUTE = "/img";
 export const SUPABASE_MEDIA_PATH = "/storage/v1/object/public/media/";
 
 const SUPABASE_MEDIA_URL = /^https:\/\/[a-z0-9]+\.supabase\.co\/storage\/v1\/object\/public\/media\/[^?#]+$/;
-const LOCAL_IMAGE = /^\/(?!\/)[^?#]+\.(?:jpe?g|png|webp|avif|gif)$/i;
+// URLs treat a backslash as a slash and drop tabs and line breaks, so "/\example.com" would lead to another site.
+const LOCAL_IMAGE = /^\/(?!\/)[^?#\\\t\r\n]+\.(?:jpe?g|png|webp|avif|gif)$/i;
 
 /** Whether `src` can go through the image route: a Supabase media object or a raster file in /public. */
 export function isResizable(src: string): boolean {

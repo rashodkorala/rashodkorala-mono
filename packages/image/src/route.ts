@@ -54,6 +54,10 @@ export async function handleImageRequest(request: Request, options: ImageRouteOp
     return new Response("Invalid image request", { status: 400 });
   }
   const original = new URL(src, url.origin);
+  // A failed resize redirects to the original, so it must never point at another site.
+  if (!isRemote && original.origin !== url.origin) {
+    return new Response("Invalid image request", { status: 400 });
+  }
 
   const format = negotiateFormat(request.headers.get("Accept"));
   // The Cache API ignores Vary, so the format is part of the key.
