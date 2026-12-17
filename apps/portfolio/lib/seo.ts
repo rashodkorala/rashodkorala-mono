@@ -1,17 +1,15 @@
 import type { Metadata } from "next";
+import type { SiteLink } from "@rashodkorala/site-content/links";
 
 export const SITE_URL = "https://www.rashodkorala.com";
 export const SITE_NAME = "Rashod Korala";
 export const SITE_DESCRIPTION =
   "Rashod Korala is a software engineer, entrepreneur, and photographer in St. John's, Newfoundland.";
 
-/** The profiles that are also Rashod; schema.org `sameAs` ties them to this site. */
-export const PROFILE_URLS = [
-  "https://linkedin.com/in/rashodk",
-  "https://github.com/rashodkorala",
-  "https://instagram.com/rashodk_",
-  "https://photos.rashodkorala.com",
-];
+const PHOTOS_URL = "https://photos.rashodkorala.com";
+const PERSON_ID = `${SITE_URL}/#person`;
+/** Points at the person described in full by `personJsonLd` on the same page. */
+export const personRef = { "@id": PERSON_ID };
 
 type ShareImage = { url: string; alt?: string };
 
@@ -65,9 +63,10 @@ export function jsonLdHtml(data: object): { __html: string } {
   return { __html: JSON.stringify(data).replace(/</g, "\\u003c") };
 }
 
-export const personJsonLd = {
+/** schema.org `sameAs` ties the profiles that are also Rashod to this site. */
+export const personJsonLd = (links: SiteLink[]) => ({
   "@type": "Person",
-  "@id": `${SITE_URL}/#person`,
+  "@id": PERSON_ID,
   name: SITE_NAME,
   givenName: "Rashod",
   familyName: "Korala",
@@ -81,5 +80,5 @@ export const personJsonLd = {
     addressRegion: "NL",
     addressCountry: "CA",
   },
-  sameAs: PROFILE_URLS,
-};
+  sameAs: [...links.filter((link) => link.group === "social").map((link) => link.url), PHOTOS_URL],
+});

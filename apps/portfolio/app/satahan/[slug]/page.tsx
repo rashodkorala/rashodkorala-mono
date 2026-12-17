@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { cookies, draftMode } from "next/headers";
 import { notFound } from "next/navigation";
 import { getCachedCaseStudies, getCachedCaseStudyBySlug } from "@/lib/supabase/cached-case-studies";
+import { getAboutContent } from "@/lib/supabase/about";
 import { getCachedAllProjects } from "@/lib/supabase/cached-projects";
 import { buildPreviewItem, buildSatahanItems, caseStudyCover, mediaUrl } from "@/lib/entries";
 import { getPreviewCaseStudy, PREVIEW_TOKEN_COOKIE } from "@/lib/supabase/preview";
@@ -100,6 +101,7 @@ export default async function SatahanEntryPage({ params }: Props) {
     .map(mediaUrl)
     .slice(0, 4);
 
+  const { links } = await getAboutContent();
   const cover = caseStudyCover(entry);
   const articleJsonLd = {
     "@context": "https://schema.org",
@@ -111,7 +113,7 @@ export default async function SatahanEntryPage({ params }: Props) {
     ...(cover ? { image: cover.src } : {}),
     ...(entry.published_at ? { datePublished: entry.published_at } : {}),
     dateModified: entry.updated_at,
-    author: personJsonLd,
+    author: personJsonLd(links),
   };
 
   return (

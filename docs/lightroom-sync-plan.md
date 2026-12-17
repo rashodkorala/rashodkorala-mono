@@ -182,7 +182,7 @@ Result on 2026-12-17, live:
 - Only accounts listed in `private.cms_owners` can change site content in Supabase.
   Before, any signed-up account could.
 - `/img` no longer redirects to another site, and the contact form sends only its own four fields.
-  The portfolio shares the `/img` code and gets the fix with its next deploy.
+  The portfolio shares the `/img` code and got the same fix.
 - Every rashodkorala.com address moves visitors from http to https.
 
 Rashod still has to turn off new sign-ups in Supabase.

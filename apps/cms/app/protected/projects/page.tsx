@@ -3,17 +3,8 @@ import Link from "next/link"
 import { createClient } from "@/lib/supabase/server"
 import { getProjects } from "@/lib/actions/projects"
 import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table"
-import { ProjectActions } from "@/components/projects/project-actions"
+import { ProjectsTable } from "@/components/projects/projects-table"
 import { IconPlus, IconCode } from "@tabler/icons-react"
 
 interface ProjectsPageProps {
@@ -31,18 +22,7 @@ export default async function ProjectsPage({ searchParams }: ProjectsPageProps) 
 
   const projects = await getProjects()
 
-  const items = projects
-    .map((p) => ({
-      id: p.id,
-      title: p.title,
-      subtitle: p.subtitle || p.shortDescription || null,
-      status: p.status,
-      updatedAt: p.updatedAt,
-      data: p,
-    }))
-    .sort((a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime())
-
-  const publishedCount = items.filter((i) => i.status === "published").length
+  const publishedCount = projects.filter((project) => project.status === "published").length
 
   return (
     <div className="p-6 space-y-6">
@@ -62,9 +42,9 @@ export default async function ProjectsPage({ searchParams }: ProjectsPageProps) 
       {/* Stats */}
       <div className="grid grid-cols-3 gap-4">
         {[
-          { label: "Total", value: items.length },
+          { label: "Total", value: projects.length },
           { label: "Published", value: publishedCount },
-          { label: "Drafts", value: items.length - publishedCount },
+          { label: "Drafts", value: projects.length - publishedCount },
         ].map((stat) => (
           <Card key={stat.label}>
             <CardHeader className="pb-2">
@@ -78,7 +58,7 @@ export default async function ProjectsPage({ searchParams }: ProjectsPageProps) 
       </div>
 
       {/* Table */}
-      {items.length === 0 ? (
+      {projects.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-20 text-center">
           <IconCode className="h-12 w-12 text-muted-foreground mb-4" />
           <p className="text-lg font-medium">No projects yet</p>
@@ -91,52 +71,7 @@ export default async function ProjectsPage({ searchParams }: ProjectsPageProps) 
           </Button>
         </div>
       ) : (
-        <div className="rounded-md border">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Title</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead>Updated</TableHead>
-                <TableHead className="w-[60px]" />
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {items.map((item) => (
-                <TableRow key={item.id}>
-                  <TableCell className="font-medium">
-                    <div>
-                      <p>{item.title}</p>
-                      {item.subtitle && (
-                        <p className="text-xs text-muted-foreground truncate max-w-[300px]">
-                          {item.subtitle}
-                        </p>
-                      )}
-                    </div>
-                  </TableCell>
-                  <TableCell>
-                    <Badge
-                      variant={item.status === "published" ? "default" : "secondary"}
-                      className="text-xs capitalize"
-                    >
-                      {item.status === "published" ? "Published" : "Draft"}
-                    </Badge>
-                  </TableCell>
-                  <TableCell className="text-sm text-muted-foreground">
-                    {new Date(item.updatedAt).toLocaleDateString("en-US", {
-                      year: "numeric",
-                      month: "short",
-                      day: "numeric",
-                    })}
-                  </TableCell>
-                  <TableCell>
-                    <ProjectActions project={item.data} />
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </div>
+        <ProjectsTable projects={projects} />
       )}
     </div>
   )

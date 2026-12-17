@@ -1,3 +1,5 @@
+import type { SiteLink } from "@rashodkorala/site-content/links"
+
 export interface AboutProfileDB {
   id: string
   user_id: string
@@ -7,14 +9,9 @@ export interface AboutProfileDB {
   location: string | null
   email_public: string | null
   avatar_url: string | null
-  social_links: Array<{ label: string; url: string }> | null
+  social_links: unknown
   created_at: string
   updated_at: string
-}
-
-export interface AboutSocialLink {
-  label: string
-  url: string
 }
 
 export interface AboutProfile {
@@ -26,7 +23,7 @@ export interface AboutProfile {
   location: string | null
   emailPublic: string | null
   avatarUrl: string | null
-  socialLinks: AboutSocialLink[]
+  socialLinks: SiteLink[]
   createdAt: string
   updatedAt: string
 }
@@ -38,6 +35,6 @@ export interface AboutFormData {
   /** A portrait just uploaded to `about/avatar/`; replaces the current one. */
   uploadedAvatarPath?: string | null
   clearAvatar?: boolean
-  socialLinks: AboutSocialLink[]
+  socialLinks: SiteLink[]
 }
 

@@ -1,3 +1,4 @@
+import { fetchAboutText } from "@/lib/about-text";
 import About from "@/components/Pages/About";
 import type { Metadata } from "next";
 
@@ -33,6 +34,9 @@ export const metadata: Metadata = {
     }
 };
 
-export default function AboutPage() {
-    return <About />;
+// Built once at deploy time; the page itself then picks up text saved since.
+export const dynamic = "force-static";
+
+export default async function AboutPage() {
+    return <About builtText={await fetchAboutText()} />;
 }

@@ -1,285 +1,12 @@
 "use client";
 
 import React, { useState } from "react";
+import { allEntries, skillHits, type Cv, type CvEntry, type CvSkill } from "@rashodkorala/site-content/cv";
+import { shortUrl, type SiteLink } from "@rashodkorala/site-content/links";
 
 // Design: editorial sidebar layout
 // Sidebar: narrow fluid column with skills/certs/education
 // Main: chronological entries with date column + content column
-
-// ─── Types ────────────────────────────────────────────────────────────────────
-
-/**
- * How a skill links to the entries that show it:
- *   - `match` highlights the specific bullets that mention it (tested against context + bullets);
- *   - `entries` links whole entries by id, for skills used there but not named in a bullet;
- *   - an entry's `languages` link it to the skill of the same name, so languages need neither.
- * Skills that link to nothing render as plain labels.
- */
-interface Skill      { name: string; match?: RegExp; entries?: string[]; }
-interface SkillGroup { label: string; items: Skill[]; }
-interface Cert       { name: string; issuer: string; }
-/** A plain line, or a [label, text] pair whose label leads in bold, as on the printed resume. */
-type Bullet = string | readonly [label: string, text: string];
-interface Entry {
-  id: string;
-  date: string;
-  title: string;
-  /** Company / client, plus any qualifier ("Paid client project", location…). */
-  org: string;
-  /** One-line context in italics under the org (what the product is). */
-  context?: string;
-  /** Where to read more: a project page, live site or repository. */
-  link?: { href: string; label: string };
-  /** Languages written there, each the name of a skill; shown under the entry and clickable. */
-  languages?: string[];
-  bullets: Bullet[];
-}
-
-// ─── Data ─────────────────────────────────────────────────────────────────────
-
-const plain = (...names: string[]): Skill[] => names.map((name) => ({ name }));
-const bulletText = (b: Bullet) => (typeof b === "string" ? b : `${b[0]}: ${b[1]}`);
-
-const intro =
-  "Software developer with a background in computer science, business administration and product design. Experience building commercial software across web applications, native mobile platforms, cloud infrastructure and connected devices, with a particular interest in applied AI, software architecture and agentic engineering.";
-
-const skills: SkillGroup[] = [
-  {
-    label: "Languages",
-    items: [
-      ...plain("TypeScript", "JavaScript", "Python", "Swift", "Kotlin", "Java", "SQL", "C", "Liquid"),
-    ],
-  },
-  {
-    label: "Frontend",
-    items: [
-      { name: "React", entries: ["transcriber", "iceberg", "stockwise"] },
-      { name: "Next.js", match: /Next\.js/, entries: ["transcriber", "stockwise"] },
-      ...plain("HTML", "CSS", "Tailwind CSS"),
-      { name: "SwiftUI", match: /SwiftUI/, entries: ["moov"] },
-      { name: "Jetpack Compose", match: /Jetpack Compose/ },
-    ],
-  },
-  {
-    label: "Backend",
-    items: [
-      { name: "Node.js", entries: ["moov", "aetherlabs", "transcript"] },
-      { name: "NestJS", match: /NestJS/ },
-      { name: "FastAPI", match: /FastAPI/, entries: ["transcriber"] },
-      ...plain("REST APIs", "OpenAPI"),
-      { name: "Serverless architecture", match: /serverless/i },
-    ],
-  },
-  {
-    label: "AI",
-    items: [
-      { name: "Amazon Bedrock", match: /Bedrock/ },
-      { name: "Claude API", match: /Claude API/, entries: ["transcript"] },
-      { name: "LangGraph", match: /LangGraph/ },
-      { name: "RAG", match: /retrieval/i },
-      { name: "ChromaDB", match: /ChromaDB/ },
-      { name: "Multilingual embeddings", entries: ["transcriber"] },
-      { name: "Structured outputs", match: /structured outputs|schema-validated/i },
-      { name: "Model evaluation", match: /automated evaluation|cross-validation/i },
-      { name: "Azure Speech", entries: ["transcriber"] },
-      { name: "ElevenLabs", entries: ["transcriber"] },
-    ],
-  },
-  {
-    label: "Agentic Engineering",
-    items: [
-      { name: "Agent orchestration", match: /AI coding agents/ },
-      { name: "Context engineering" },
-      { name: "Specification driven development", match: /specification driven/i },
-      ...plain("Claude Code", "Codex"),
-    ],
-  },
-  {
-    label: "Databases",
-    items: [
-      { name: "PostgreSQL", match: /PostgreSQL/ },
-      { name: "MySQL", match: /MySQL/ },
-      { name: "MongoDB", match: /MongoDB/ },
-      { name: "Prisma", entries: ["moov"] },
-      { name: "Relational data modelling" },
-    ],
-  },
-  {
-    label: "Cloud & DevOps",
-    items: [
-      { name: "AWS Lambda", match: /Lambda/ },
-      { name: "AWS Fargate, RDS, Cognito", entries: ["moov"] },
-      { name: "AWS CDK", match: /CDK/ },
-      { name: "Docker" },
-      { name: "GitHub Actions", match: /GitHub Actions/ },
-      { name: "CI/CD", match: /continuous integration|\bCI\b/ },
-    ],
-  },
-  {
-    label: "Embedded",
-    items: [
-      { name: "nRF52840", entries: ["moov"] },
-      { name: "ESP32" },
-      { name: "Zephyr RTOS", entries: ["moov"] },
-      { name: "Bluetooth Low Energy", match: /Bluetooth Low Energy/ },
-      { name: "MCUboot", match: /firmware update/i },
-      { name: "NFC", match: /\bNFC\b/ },
-      { name: "NTAG 424 DNA", match: /NTAG/ },
-    ],
-  },
-  {
-    label: "Software Quality",
-    items: [
-      { name: "Unit testing", match: /unit and contract tests|server tests/ },
-      { name: "Integration testing" },
-      { name: "Contract testing", match: /contract tests/ },
-      { name: "Automated validation", match: /automated validation|automated testing/i },
-      { name: "Security auditing", match: /security audit/i },
-      ...plain("Git", "Linux"),
-    ],
-  },
-  {
-    label: "Product Design",
-    items: [
-      { name: "Figma", match: /Figma/ },
-      ...plain("Wireframing", "Prototyping", "Design systems"),
-      { name: "Information architecture", match: /Information architecture/ },
-      { name: "Data visualisation", match: /visualisation|charting/i },
-      { name: "Accessibility" },
-    ],
-  },
-];
-
-const skillByName = new Map(skills.flatMap((g) => g.items).map((skill) => [skill.name, skill]));
-
-const certs: Cert[] = [
-  { name: "Mitacs Innovation Leader",                   issuer: "Mitacs" },
-  { name: "Google IT Support Professional Certificate", issuer: "Google" },
-  { name: "Meta Front-End Developer Certificate",       issuer: "Meta" },
-  { name: "Comprehensive Master Java Developer",        issuer: "IJSE" },
-];
-
-const experience: Entry[] = [
-  {
-    id: "moov",
-    date: "Aug 2026 — Nov 2026",
-    title: "Software Engineering Intern (Mitacs)",
-    org: "MOOV Technologies Inc. · St. John's, NL",
-    context: "Connected smart alarm spanning native mobile applications, cloud infrastructure and embedded firmware",
-    languages: ["TypeScript", "Swift", "Kotlin", "C", "SQL"],
-    bullets: [
-      ["Backend architecture", "Redesigned and rebuilt a legacy Express/MySQL backend using NestJS, PostgreSQL and AWS CDK, resolving security audit findings, with 194 unit and contract tests in CI."],
-      ["Native application development", "Developed and shipped native iOS and Android applications using SwiftUI and Jetpack Compose, delivering three App Store releases and a Google Play launch."],
-      ["Applied AI", "Led the development of MOOV's first commercial AI feature, from feasibility assessment and model selection to production deployment on Amazon Bedrock, incorporating structured outputs, guardrails and automated evaluation."],
-      ["Product monetization", "Implemented the MOOV+ subscription platform across iOS, Android and backend services, integrating RevenueCat, entitlement management and subscription lifecycle policies."],
-      ["Agentic engineering", "Established a specification driven development framework across five repositories, coordinating AI coding agents through shared system contracts, architectural decisions and automated validation."],
-      ["Firmware reliability", "Delivered the company's first wireless firmware update system with automatic rollback, downgrade protection and battery safety checks."],
-      ["Alarm architecture", "Designed a layered alarm system using AlarmKit and Bluetooth Low Energy to enforce physical device interaction during the normal alarm dismissal flow."],
-      ["Platform capabilities", "Secured Apple's approval for restricted Screen Time entitlements, enabling application blocking during morning and sleep focus sessions."],
-      ["Engineering infrastructure", "Established automated testing, continuous integration, deployment approval gates and production monitoring across the backend and mobile applications."],
-    ],
-  },
-  {
-    id: "aetherlabs",
-    date: "Aug 2024 — Present",
-    title: "Founder",
-    org: "AetherLabs · aetherlabs.art",
-    context: "Digital certificates of authenticity and provenance for physical artworks",
-    languages: ["Swift", "Kotlin", "TypeScript", "SQL"],
-    bullets: [
-      ["Product development", "Designed and developed native iOS and Android applications that connect physical artworks to their digital certificates through NFC technology."],
-      ["Cryptographic authentication", "Implemented NTAG 424 DNA authentication using AES-CMAC, so each NFC tap produces a unique signature and copied or replayed links fail verification."],
-      ["Backend architecture", "Developed a serverless TypeScript backend on AWS Lambda with PostgreSQL for artwork records and certificate management."],
-      ["Business development", "Developed the product through the Propel ICT and Genesis Evolve accelerator programs, and launched a private beta with invited artists."],
-    ],
-  },
-  {
-    id: "fyyndfit",
-    date: "Mar 2026",
-    title: "Product Design Consultant",
-    org: "Fyynd Fit · St. John's, NL",
-    context: "Fitness application that guides beginners through exercise and structured progression",
-    bullets: [
-      ["UX research", "Audited the existing application, reviewed competing fitness apps and explored Flutter's charting capabilities, so every proposed data visualisation could be built in time."],
-      ["Information architecture", "Redesigned the profile and progress experience, establishing a clearer hierarchy for activity summaries, historical trends and training details."],
-      ["Product design", "Took the redesign from early sketches to high fidelity interfaces in Figma, prioritising readability and implementation feasibility."],
-      ["Developer collaboration", "Guided the founder and development team through implementation, with the redesigned experience shipping in the app's initial App Store release on March 14, 2026."],
-    ],
-  },
-];
-
-const projects: Entry[] = [
-  {
-    id: "transcriber",
-    date: "Oct — Nov 2026",
-    title: "Patient-Physician Transcriber",
-    org: "AI medical interpreter prototype · Open source",
-    link: { href: "/projects/patient-physician-transcriber", label: "Project page" },
-    languages: ["Python", "TypeScript"],
-    bullets: [
-      "Built a live medical interpreter for patients and physicians who don't share a language: each turn is shown beside its translation and read aloud, and medication doses are checked in both languages before anything is spoken.",
-      "Orchestrated the Claude API with LangGraph and retrieval over ChromaDB, kept the physician in control of every flagged mismatch, and backed it with 458 server tests.",
-    ],
-  },
-  {
-    id: "transcript",
-    date: "Feb 2026",
-    title: "Transcript Processing Pipeline",
-    org: "AI tool for financial advisers",
-    languages: ["TypeScript"],
-    bullets: [
-      "Built a pipeline with the Claude API that turns meeting transcripts into schema-validated CRM updates, action items and follow-up emails, and sends anything uncertain to a person to check instead of guessing.",
-    ],
-  },
-  {
-    id: "iceberg",
-    date: "Apr — Dec 2026",
-    title: "Iceberg Observatory",
-    org: "North Atlantic iceberg map",
-    link: { href: "https://iceberg-tracker-web.onrender.com", label: "Live site" },
-    languages: ["Python", "TypeScript"],
-    bullets: [
-      "Built and deployed a full-stack tracker (FastAPI, MongoDB, Next.js, React-Leaflet, Three.js) that maps satellite radar iceberg detections from a scheduled GitHub Actions ingest, with a 3D size viewer and a dashboard.",
-      "Moved the data source to Copernicus Marine, seeding 221,024 detections into a 512 MB free tier, and added a CNN that tells icebergs from ships with 0.905 accuracy in cross-validation.",
-    ],
-  },
-  {
-    id: "stockwise",
-    date: "Oct 2026",
-    title: "Stockwise",
-    org: "ETF look-through tool · Open source",
-    link: { href: "https://github.com/rashodkorala/stockwise", label: "GitHub" },
-    languages: ["TypeScript"],
-    bullets: [
-      "Built a local tool that looks through ETFs, including funds of funds, to the companies they hold, with fund overlap and total portfolio exposure.",
-      "Matches securities across iShares holdings files and SEC N-PORT filings by ISIN, CUSIP, ticker and normalised name, reconciling 97.5% of ITOT's weight with VTI's filing.",
-    ],
-  },
-  {
-    id: "moov-shopify",
-    date: "Mar — Apr 2026",
-    title: "MOOV Shopify Storefront",
-    org: "Paid client project",
-    languages: ["Liquid", "JavaScript", "HTML", "CSS"],
-    bullets: [
-      "Built a custom Shopify 2.0 theme that merged two legacy websites into one storefront, with a custom product page, live pricing and copy the client edits from Shopify admin.",
-    ],
-  },
-];
-
-const additionalExperience: Entry[] = [
-  {
-    id: "ls-travel-retail",
-    date: "Jun 2022 — Jun 2026",
-    title: "Sales Associate & Technical Support",
-    org: "LS Travel Retail · St. John's, NL",
-    bullets: [
-      ["Team collaboration", "Coordinated with colleagues and management across three stores to maintain efficient operations and meet customer needs during peak hours."],
-      ["Communication and training", "Trained 10 employees on retail systems, explaining technical processes clearly and adapting to different learning needs."],
-      ["Technical troubleshooting", "Collaborated with corporate IT and store teams to diagnose system issues, implement solutions and learn new operational procedures."],
-    ],
-  },
-];
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 
@@ -315,25 +42,22 @@ function SidebarLabel({ children }: { children: React.ReactNode }) {
   );
 }
 
-/**
- * How `e` relates to the selected skill: `linked` if it shows the skill at all, and which
- * bullets to emphasise (only those that name it — a whole-entry link emphasises none).
- */
-function skillHits(e: Entry, skill: Skill): { linked: boolean; bullets: Set<Bullet> } {
-  const bullets = new Set(skill.match ? e.bullets.filter((b) => skill.match!.test(bulletText(b))) : []);
-  const inContext = !!skill.match && skill.match.test(`${e.context ?? ""} ${e.org}`);
-  // A match only in the context line (e.g. "device firmware") counts for the whole entry.
-  if (!bullets.size && inContext) e.bullets.forEach((b) => bullets.add(b));
-  const linked = bullets.size > 0 || !!skill.entries?.includes(e.id) || !!e.languages?.includes(skill.name);
-  return { linked, bullets };
-}
-
 /** The languages written in an entry; each one selects its skill, as picking it in the sidebar does. */
-function EntryLanguages({ names, selected, onPick }: { names: string[]; selected: Skill | null; onPick: (skill: Skill) => void }) {
+function EntryLanguages({
+  names,
+  skills,
+  selected,
+  onPick,
+}: {
+  names: string[];
+  skills: CvSkill[];
+  selected: CvSkill | null;
+  onPick: (skill: CvSkill) => void;
+}) {
   return (
     <p className="cv-entry-langs mt-fib-8 flex flex-wrap items-baseline gap-x-fib-8 gap-y-1 font-sans text-[length:clamp(var(--text-label),0.85vw,0.8125rem)] text-[color:var(--color-label)]">
       {names.map((name, i) => {
-        const skill = skillByName.get(name);
+        const skill = skills.find((candidate) => candidate.name === name);
         const separator = i > 0 && <span aria-hidden="true">·</span>;
         if (!skill) {
           return (
@@ -365,7 +89,17 @@ function EntryLanguages({ names, selected, onPick }: { names: string[]; selected
   );
 }
 
-function EntryGrid({ entries, skill, onPick }: { entries: Entry[]; skill: Skill | null; onPick: (skill: Skill) => void }) {
+function EntryGrid({
+  entries,
+  skills,
+  skill,
+  onPick,
+}: {
+  entries: CvEntry[];
+  skills: CvSkill[];
+  skill: CvSkill | null;
+  onPick: (skill: CvSkill) => void;
+}) {
   return (
     <>
       {entries.map((e) => {
@@ -382,13 +116,13 @@ function EntryGrid({ entries, skill, onPick }: { entries: Entry[]; skill: Skill 
           className="cv-entry-grid mb-[clamp(var(--fib-21),2.5vw,var(--fib-34))] grid [grid-template-columns:clamp(4.5rem,9vw,6.75rem)_1fr] gap-[clamp(var(--fib-13),2vw,var(--fib-21))] border-b border-line-subtle pb-[clamp(var(--fib-21),2.5vw,var(--fib-34))] last:mb-0 last:border-b-0 last:pb-0"
         >
           <p className="cv-entry-date-col pt-1 font-sans text-[length:var(--text-label)] font-normal leading-relaxed text-[color:var(--color-label)]">
-            {e.date.includes("—") ? (
+            {e.end ? (
               <>
-                {e.date.split("—")[0].trim()} —<br />
-                {e.date.split("—")[1].trim()}
+                {e.start} —<br />
+                {e.end}
               </>
             ) : (
-              e.date
+              e.start
             )}
           </p>
 
@@ -414,26 +148,20 @@ function EntryGrid({ entries, skill, onPick }: { entries: Entry[]; skill: Skill 
                 {e.link.label} <ArrowIcon />
               </a>
             )}
-            {e.languages && <EntryLanguages names={e.languages} selected={skill} onPick={onPick} />}
+            {e.languages.length > 0 && <EntryLanguages names={e.languages} skills={skills} selected={skill} onPick={onPick} />}
             <ul className="mt-[clamp(var(--fib-8),1vw,var(--fib-13))] max-w-reading list-none space-y-fib-8 p-0">
-              {e.bullets.map((b) => {
+              {e.bullets.map((b, i) => {
                 const hit = !!hits && hits.has(b);
                 return (
                   <li
-                    key={bulletText(b)}
+                    key={i}
                     className={`relative pl-fib-21 font-sans text-[length:clamp(var(--text-caption),0.92vw,1.0625rem)] font-normal leading-body transition-colors before:absolute before:left-0 before:content-['–'] ${
                       hit
                         ? "text-heading before:text-heading"
                         : `text-body-secondary before:text-[color:var(--color-label)] ${emphasise ? "opacity-50" : ""}`
                     }`}
                   >
-                    {typeof b === "string" ? (
-                      b
-                    ) : (
-                      <>
-                        <span className="font-medium text-heading">{b[0]}:</span> {b[1]}
-                      </>
-                    )}
+                    {b.label && <span className="font-medium text-heading">{b.label}:</span>} {b.text}
                   </li>
                 );
               })}
@@ -446,19 +174,20 @@ function EntryGrid({ entries, skill, onPick }: { entries: Entry[]; skill: Skill 
   );
 }
 
-const allEntries = () => [...experience, ...projects, ...additionalExperience];
-
-function hitCount(skill: Skill): number {
-  return allEntries().filter((e) => skillHits(e, skill).linked).length;
-}
-
 // ─── Main ─────────────────────────────────────────────────────────────────────
 
-export default function CVContent() {
-  const [selected, setSelected] = useState<Skill | null>(null);
+export default function CVContent({ cv, links }: { cv: Cv; links: SiteLink[] }) {
+  const [selected, setSelected] = useState<CvSkill | null>(null);
+  const skills = cv.skillGroups.flatMap((group) => group.skills);
+  const entries = allEntries(cv);
+  const sections = [
+    { title: "Professional Experience", entries: cv.experience },
+    { title: "Selected Projects", entries: cv.projects },
+    { title: "Additional Experience", entries: cv.additionalExperience },
+  ].filter((section) => section.entries.length > 0);
 
   /** `fromSidebar`: on narrow screens the skills sit below the entries, so bring the first match into view. */
-  const toggleSkill = (skill: Skill, fromSidebar: boolean) => {
+  const toggleSkill = (skill: CvSkill, fromSidebar: boolean) => {
     const next = selected?.name === skill.name ? null : skill;
     setSelected(next);
     if (next && fromSidebar && window.matchMedia("(max-width: 1200px)").matches) {
@@ -560,8 +289,7 @@ export default function CVContent() {
               { text: "St. John's, NL", href: null },
               { text: "hello@rashodkorala.com", href: "mailto:hello@rashodkorala.com" },
               { text: "rashodkorala.com", href: "https://rashodkorala.com" },
-              { text: "github.com/rashodkorala", href: "https://github.com/rashodkorala" },
-              { text: "linkedin.com/in/rashodk", href: "https://linkedin.com/in/rashodk" },
+              ...links.map((link) => ({ text: shortUrl(link.url), href: link.url })),
             ].map(({ text, href }) =>
               href ? (
                 <a
@@ -601,18 +329,18 @@ export default function CVContent() {
             <p className="cv-skill-hint cv-no-print -mb-fib-13 font-sans text-[length:var(--text-label)] leading-body text-[color:var(--color-label)]">
               Pick a highlighted skill, or a language under any entry, to see where I&apos;ve used it.
             </p>
-            {skills.map((group) => (
+            {cv.skillGroups.map((group) => (
               <div key={group.label}>
                 <SidebarLabel>{group.label}</SidebarLabel>
                 <div className="cv-skill-list">
-                {group.items.map((skill) => {
-                  const count = hitCount(skill);
+                {group.skills.map((skill) => {
+                  const used = entries.some((entry) => skillHits(entry, skill).linked);
                   const active = selected?.name === skill.name;
                   const label = (
                     <>
                       <span
                         className={`cv-skill-dot mt-[0.6em] size-1 shrink-0 rounded-full ${
-                          active ? "bg-heading" : count ? "bg-body-secondary" : "bg-line-strong"
+                          active ? "bg-heading" : used ? "bg-body-secondary" : "bg-line-strong"
                         }`}
                       />
                       <span className="min-w-0">{skill.name}</span>
@@ -620,7 +348,7 @@ export default function CVContent() {
                   );
                   const text =
                     "font-sans text-[length:clamp(var(--text-label),0.85vw,0.8125rem)] font-normal leading-body";
-                  return count ? (
+                  return used ? (
                     <button
                       key={skill.name}
                       type="button"
@@ -643,31 +371,41 @@ export default function CVContent() {
               </div>
             ))}
 
-            <div>
-              <SidebarLabel>Education</SidebarLabel>
-              <p className="font-sans text-[length:clamp(var(--text-caption),0.9vw,0.875rem)] font-normal leading-sub text-heading">
-                Bachelor of Science in Computer Science
-              </p>
-              <p className="font-sans text-[length:clamp(var(--text-label),0.85vw,0.8125rem)] font-normal leading-sub text-body-secondary">
-                Minor in Business Administration
-              </p>
-              <p className="mt-0.5 font-sans text-[length:var(--text-label)] font-normal text-[color:var(--color-label)]">
-                Memorial University of Newfoundland · Graduated Winter 2025
-              </p>
-            </div>
-            <div>
-              <SidebarLabel>Certifications</SidebarLabel>
-              {certs.map((c) => (
-                <div key={c.name} className="mb-fib-13">
-                  <p className="font-sans text-[length:clamp(var(--text-label),0.85vw,0.8125rem)] font-normal leading-relaxed text-body-secondary">
-                    {c.name}
-                  </p>
-                  <p className="font-sans text-[length:var(--text-label)] font-normal text-[color:var(--color-label)]">
-                    {c.issuer}
-                  </p>
-                </div>
-              ))}
-            </div>
+            {cv.education.length > 0 && (
+              <div>
+                <SidebarLabel>Education</SidebarLabel>
+                {cv.education.map((item) => (
+                  <div key={`${item.degree} ${item.school}`} className="mb-fib-13 last:mb-0">
+                    <p className="font-sans text-[length:clamp(var(--text-caption),0.9vw,0.875rem)] font-normal leading-sub text-heading">
+                      {item.degree}
+                    </p>
+                    {item.detail && (
+                      <p className="font-sans text-[length:clamp(var(--text-label),0.85vw,0.8125rem)] font-normal leading-sub text-body-secondary">
+                        {item.detail}
+                      </p>
+                    )}
+                    <p className="mt-0.5 font-sans text-[length:var(--text-label)] font-normal text-[color:var(--color-label)]">
+                      {item.school}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            )}
+            {cv.certifications.length > 0 && (
+              <div>
+                <SidebarLabel>Certifications</SidebarLabel>
+                {cv.certifications.map((c) => (
+                  <div key={c.name} className="mb-fib-13">
+                    <p className="font-sans text-[length:clamp(var(--text-label),0.85vw,0.8125rem)] font-normal leading-relaxed text-body-secondary">
+                      {c.name}
+                    </p>
+                    <p className="font-sans text-[length:var(--text-label)] font-normal text-[color:var(--color-label)]">
+                      {c.issuer}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            )}
 
           </aside>
 
@@ -701,23 +439,20 @@ export default function CVContent() {
             )}
 
             <p className="max-w-reading font-sans text-[length:clamp(1rem,1.15vw,1.1875rem)] font-normal leading-body text-body">
-              {intro}
+              {cv.intro}
             </p>
 
-            <section>
-              <SectionHeader title="Professional Experience" />
-              <EntryGrid entries={experience} skill={selected} onPick={(skill) => toggleSkill(skill, false)} />
-            </section>
-
-            <section>
-              <SectionHeader title="Selected Projects" />
-              <EntryGrid entries={projects} skill={selected} onPick={(skill) => toggleSkill(skill, false)} />
-            </section>
-
-            <section>
-              <SectionHeader title="Additional Experience" />
-              <EntryGrid entries={additionalExperience} skill={selected} onPick={(skill) => toggleSkill(skill, false)} />
-            </section>
+            {sections.map((section) => (
+              <section key={section.title}>
+                <SectionHeader title={section.title} />
+                <EntryGrid
+                  entries={section.entries}
+                  skills={skills}
+                  skill={selected}
+                  onPick={(skill) => toggleSkill(skill, false)}
+                />
+              </section>
+            ))}
 
           </main>
         </div>

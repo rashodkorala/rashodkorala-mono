@@ -3,7 +3,7 @@
 ## Project Overview
 
 pnpm monorepo with 3 Next.js apps and a small Worker that copies photos from Lightroom.
-The CMS and portfolio share a Supabase (PostgreSQL) backend; the photo gallery reads the files that Worker stores in Cloudflare KV.
+The CMS and portfolio share a Supabase (PostgreSQL) backend; the photo gallery reads the files that Worker stores in Cloudflare KV, and only its About text comes from Supabase.
 Each app is built with [vinext](https://github.com/cloudflare/vinext) (Next.js API on Vite).
 The portfolio and photos run as Cloudflare Workers on the free plan (10 ms CPU and 128 MB memory per request), so a page should be served from a cache or prebuilt files, not rendered per request.
 The CMS is never deployed: run it locally with `pnpm dev:cms`; it edits the production Supabase project and revalidates the production portfolio.
@@ -54,10 +54,10 @@ rashodkorala-mono/
 │   │   ├── app/
 │   │   │   ├── api/            # API routes (projects, case study template)
 │   │   │   ├── auth/           # Auth pages (login, forgot-password, confirm)
-│   │   │   └── protected/      # Auth-required routes (dashboard, projects, satahan, about)
+│   │   │   └── protected/      # Auth-required routes (dashboard, projects, satahan, about, cv, photos-about)
 │   │   ├── components/         # UI component directories
 │   │   ├── lib/
-│   │   │   ├── actions/        # Server actions (projects, case-studies, lightroom-sync, notion, about, analytics)
+│   │   │   ├── actions/        # Server actions (projects, case-studies, page-content, lightroom-sync, notion, about, analytics)
 │   │   │   ├── supabase/       # Server client + middleware
 │   │   │   └── types/          # TypeScript types for all entities
 │   │   └── middleware.ts       # Auth middleware protecting /protected/* routes
@@ -65,13 +65,14 @@ rashodkorala-mono/
 │   ├── photos/                 # Photo Gallery
 │   │   ├── app/
 │   │   │   └── actions/        # Server action: submitContactForm()
-│   │   └── lib/photos.ts       # Reads photos.json from the lightroom-sync Worker; no Supabase
+│   │   └── lib/photos.ts       # Reads photos.json from the lightroom-sync Worker
 │   │
 │   └── portfolio/              # Portfolio Site
 │       ├── app/                # Pages: /, /contact, /cv, /projects, /projects/[slug], /satahan, /satahan/[slug]
 │       └── lib/supabase/       # Data layer: projects.ts, case-studies.ts + cached wrappers
 │
 ├── packages/
+│   ├── site-content/               # Shape and checks of CMS-edited content: CV, links, photos About
 │   └── theView/                    # Shared markdown rendering package
 │       ├── src/
 │       │   ├── utils/             # renderMarkdown() utility
@@ -83,13 +84,14 @@ rashodkorala-mono/
 
 ## Database Tables
 
-Active tables (7 total):
-- `projects` — Portfolio projects (renamed from projects_archived)
+Active tables (8 total):
+- `projects` — Portfolio projects (renamed from projects_archived); `position` is the order on the site, set by `set_project_order()`, and projects without one come first
+- `page_content` — One JSON row per page the CMS edits as a whole (`cv`, `photos-about`); publicly readable, so a save is live
 - `case_studies` — Case studies with inline `content_md` (no storage bucket for content); shown on the portfolio as Satahan entries (`kind` case_study|article|note: case studies and articles open on their cover, only case studies need role/timeline, and the cover is optional for every kind; listed newest `published_at` first, the old `entry_number` column is unused; optional `in_short`; `> [!margin] …` in markdown renders a margin note)
 - `case_study_projects` — Junction table linking case_studies → projects
 - `preview_tokens` — Short-lived (10 min) tokens the CMS creates for one entry; the portfolio exchanges them via the `preview_case_study(token)` security-definer function with the public key, so draft previews need no service-role key (public RLS only exposes published case_studies)
 - `photos` — The 21 photos from before the Lightroom sync; nothing reads it, and it goes once Rashod confirms the deletion
-- `about_profiles` — About page content
+- `about_profiles` — About page content; `social_links` are the links on the contact page, the CV and in the home page's JSON-LD
 - `media_library` — Empty; nothing reads or writes it
 
 ## Storage
@@ -140,7 +142,8 @@ The CMS renders plain `<img>` on purpose.
 - `apps/cms/lib/actions/case-studies.ts` — CRUD for case_studies table (content_md inline, cover/gallery stored as paths in media bucket)
 - `apps/cms/lib/actions/notion.ts` — Import/pull Satahan entries from the Notion Writings database (`lib/notion/`): manual pulls, Notion owns the body and its mapped columns (Title, Slug, Kind, Summary, Role, Timeline, Tags, Stack); cover/project/status/slug stay CMS-owned (the CMS mirrors status onto the page's Status column on save, via `syncWritingStatus` in `lib/notion/client.ts`); images are re-hosted under `case-studies/{slug}/assets/notion-*` and the page cover under `case-studies/{slug}/cover/notion-cover-*` (it becomes `cover_path`; no Notion cover leaves the CMS cover alone), and each pull deletes `notion-*` copies the entry no longer uses; callouts become margin notes; `notion_body_hash` detects CMS body edits so a pull asks before overwriting
 - `apps/cms/lib/actions/analytics.ts` — Dashboard analytics summary, read from PostHog with HogQL (`lib/posthog/`); there is no analytics table, and the dashboard shows the error when PostHog is not configured or a query fails
-- `apps/cms/lib/actions/about.ts` — About page management
+- `apps/cms/lib/actions/about.ts` — About page management, including the site's links
+- `apps/cms/lib/actions/page-content.ts` — Reads and saves the CV and the photo site's About text, checked with the schemas in `packages/site-content` (the portfolio and photos check with the same ones when reading)
 
 ### Lightroom Sync
 - `docs/lightroom-sync-plan.md` - The rules the sync must keep and what is left to build
@@ -154,10 +157,14 @@ The CMS renders plain `<img>` on purpose.
 
 ### Portfolio Data Layer
 - `apps/portfolio/app/api/revalidate/route.ts` — POST (Bearer `PORTFOLIO_REVALIDATE_SECRET`); `revalidateTag` for `projects` / `case-studies` + paths `/`, `/projects`, `/satahan`
-- `apps/portfolio/lib/supabase/projects.ts` — Queries `projects` table
+- `apps/portfolio/lib/supabase/projects.ts` — Queries `projects` table, in CMS order
+- `apps/portfolio/lib/supabase/about.ts`, `cv.ts` — The About profile with the site's links, and the CV; both throw when they cannot be read, so ISR never caches a page without them
 - `apps/portfolio/lib/supabase/cached-projects.ts` — unstable_cache wrappers, tags: ['projects']
 - `apps/portfolio/lib/supabase/case-studies.ts` — Queries `case_studies`, resolves cover_path → public URL
 - `apps/portfolio/lib/supabase/cached-case-studies.ts` — unstable_cache wrappers, tags: ['case-studies']
+
+### Photos About Page
+- `apps/photos/lib/about-text.ts` — The page is built with the text saved at deploy time, then the browser fetches the current text from Supabase, so a save shows without a deploy
 
 ### Configuration
 - `apps/*/next.config.*` — Next config that vinext reads (redirects, rewrites, transpilePackages); no image settings, see Images
@@ -176,7 +183,7 @@ The deployed apps declare only secrets they cannot run without (today just the p
 Upload secrets with `npx cf deploy --prebuilt --secrets-file <file>` after `pnpm build` (this also creates a new Worker), or `npx cf workers secrets update` on an existing one; plain redeploys keep them.
 
 ```
-# Required (CMS and portfolio)
+# Required (CMS, portfolio and photos)
 NEXT_PUBLIC_SUPABASE_URL
 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
 

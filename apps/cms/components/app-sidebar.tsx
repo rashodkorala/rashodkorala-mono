@@ -5,6 +5,8 @@ import {
   IconUser,
   IconDashboard,
   IconCode,
+  IconFileCv,
+  IconCamera,
   IconNews,
 } from "@tabler/icons-react"
 
@@ -42,6 +44,16 @@ const data = {
       title: "About",
       url: "/protected/about",
       icon: IconUser,
+    },
+    {
+      title: "CV",
+      url: "/protected/cv",
+      icon: IconFileCv,
+    },
+    {
+      title: "Photos About",
+      url: "/protected/photos-about",
+      icon: IconCamera,
     },
   ],
 }

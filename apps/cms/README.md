@@ -14,9 +14,11 @@ Open http://localhost:3000 and sign in.
 ## What is in it
 
 - **Dashboard**: drafts and what each Satahan draft still needs, recent edits, the photo sync, and visitor numbers from PostHog.
-- **Projects**: the work shown at `/projects`.
+- **Projects**: the work shown at `/projects`, in the order set here.
 - **Satahan**: case studies, articles and notes shown at `/satahan`, written here or pulled from Notion.
-- **About**: the name, intro and portrait on the home page.
+- **About**: the name, intro and portrait on the home page, and the links on the contact page and CV.
+- **CV**: everything at `/cv` except the name, place and email.
+- **Photos About**: the words at photos.rashodkorala.com/about.
 
 Photos are managed only in Lightroom.
 The photos in the Lightroom album `Website` are copied to the photo site every hour, or at once with **Sync photos** on the dashboard.

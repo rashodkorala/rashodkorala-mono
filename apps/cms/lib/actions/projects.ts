@@ -59,6 +59,7 @@ function uploadedProjectMedia(
   })
 }
 
+/** In the order the portfolio shows them: not placed yet first, newest first, then by position. */
 export async function getProjects(): Promise<Project[]> {
   const supabase = await createClient()
 
@@ -71,6 +72,7 @@ export async function getProjects(): Promise<Project[]> {
     .from("projects")
     .select("*")
     .eq("user_id", user.id)
+    .order("position", { ascending: true, nullsFirst: true })
     .order("created_at", { ascending: false })
 
   const { data, error } = await query
@@ -265,6 +267,22 @@ export async function setProjectPublished(id: string, published: boolean): Promi
   revalidatePath("/protected/projects")
   await requestPortfolioRevalidation()
   return transformProject(result)
+}
+
+/** Saves the order of every project, first to last. */
+export async function setProjectOrder(ids: string[]): Promise<void> {
+  const supabase = await createClient()
+
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+  if (!user) throw new Error("Unauthorized")
+
+  const { error } = await supabase.rpc("set_project_order", { project_ids: ids })
+  if (error) throw new Error(`Failed to save the order: ${error.message}`)
+
+  revalidatePath("/protected/projects")
+  await requestPortfolioRevalidation()
 }
 
 export async function deleteProject(id: string): Promise<void> {

@@ -15,6 +15,7 @@
     "@radix-ui/react-slot": "^1.2.4",
     "@radix-ui/react-tabs": "^1.1.13",
     "@rashodkorala/brand": "workspace:*",
+    "@rashodkorala/site-content": "workspace:*",
     "@rashodkorala/posthog-next": "workspace:*",
     "@rashodkorala/theView": "workspace:*",
     "@supabase/supabase-js": "^2.87.1",

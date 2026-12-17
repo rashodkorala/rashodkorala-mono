@@ -29,6 +29,8 @@ function getPageTitle(pathname: string): string {
     projects: "Projects",
     satahan: "Satahan",
     about: "About",
+    cv: "CV",
+    "photos-about": "Photos About",
   }
 
   // Return mapped title or capitalize the page name

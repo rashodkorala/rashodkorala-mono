@@ -1,0 +1,22 @@
+{
+  "name": "@rashodkorala/site-content",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./cv": "./src/cv.ts",
+    "./links": "./src/links.ts",
+    "./photos-about": "./src/photos-about.ts"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "zod": "^4.1.12"
+  },
+  "devDependencies": {
+    "@types/node": "^20",
+    "typescript": "^5"
+  }
+}
