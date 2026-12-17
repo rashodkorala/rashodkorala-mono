@@ -18,14 +18,14 @@ import {
 import type { AnalyticsSummary } from "@/lib/types/analytics"
 
 const DEVICE_COLORS: Record<string, string> = {
-  desktop: "var(--primary)",
+  desktop: "hsl(var(--primary))",
   mobile: "hsl(var(--chart-2, 220 70% 50%))",
   tablet: "hsl(var(--chart-3, 160 60% 45%))",
   unknown: "hsl(var(--muted-foreground))",
 }
 
 const FALLBACK_COLORS = [
-  "var(--primary)",
+  "hsl(var(--primary))",
   "hsl(220 70% 50%)",
   "hsl(160 60% 45%)",
   "hsl(40 80% 55%)",
