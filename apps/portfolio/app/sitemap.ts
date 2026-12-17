@@ -1,10 +1,12 @@
 import { MetadataRoute } from "next"
-import { getCachedAllProjects } from "@/lib/supabase/cached-projects"
-import { getCachedCaseStudies } from "@/lib/supabase/cached-case-studies"
+import { getAllProjects } from "@/lib/supabase/projects"
+import { getAllCaseStudies } from "@/lib/supabase/case-studies"
 import { buildSatahanItems, buildProjectItems } from "@/lib/entries"
 import { SITE_URL } from "@/lib/seo"
 
 const BASE_URL = SITE_URL
+
+export const revalidate = 3600
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticRoutes: MetadataRoute.Sitemap = [
@@ -16,16 +18,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${BASE_URL}/privacy`, lastModified: new Date(), changeFrequency: "yearly", priority: 0.3 },
   ]
 
-  let projects: Awaited<ReturnType<typeof getCachedAllProjects>> = []
-  let caseStudies: Awaited<ReturnType<typeof getCachedCaseStudies>> = []
-
-  try {
-    [projects, caseStudies] = await Promise.all([getCachedAllProjects(), getCachedCaseStudies()])
-  } catch (error) {
-    // Keep sitemap generation resilient in environments without DB/network access.
-    console.error("Sitemap data fetch failed:", error)
-    return staticRoutes
-  }
+  // Throws when Supabase cannot be read: a sitemap without the projects would be cached as a good one.
+  const [projects, caseStudies] = await Promise.all([getAllProjects(), getAllCaseStudies()])
 
   const projectRoutes: MetadataRoute.Sitemap = buildProjectItems(projects, caseStudies).map((item) => ({
     url: `${BASE_URL}/projects/${item.slug}`,

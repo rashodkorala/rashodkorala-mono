@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { cookies, draftMode } from "next/headers";
 import { notFound } from "next/navigation";
-import { getCachedCaseStudies, getCachedCaseStudyBySlug } from "@/lib/supabase/cached-case-studies";
+import { getAllCaseStudies, getCaseStudyBySlug } from "@/lib/supabase/case-studies";
 import { getAboutContent } from "@/lib/supabase/about";
-import { getCachedAllProjects } from "@/lib/supabase/cached-projects";
+import { getAllProjects } from "@/lib/supabase/projects";
 import { buildPreviewItem, buildSatahanItems, caseStudyCover, mediaUrl } from "@/lib/entries";
 import { getPreviewCaseStudy, PREVIEW_TOKEN_COOKIE } from "@/lib/supabase/preview";
 import { renderSatahan } from "@/lib/satahan-markdown";
@@ -15,10 +15,15 @@ import { jsonLdHtml, pageSeo, personJsonLd, SITE_URL } from "@/lib/seo";
 
 export const revalidate = 3600;
 
+/** Without this, a page with a slug is rebuilt on every visit. Each one is built on its first visit and kept. */
+export function generateStaticParams() {
+  return [];
+}
+
 type Props = { params: Promise<{ slug: string }> };
 
 async function getEntry(slug: string): Promise<CaseStudy | null> {
-  const entry = await getCachedCaseStudyBySlug(slug);
+  const entry = await getCaseStudyBySlug(slug);
   if (!entry || (entry.status && entry.status !== "published")) return null;
   return entry;
 }
@@ -41,7 +46,7 @@ async function getEntryInContext(slug: string) {
   const preview = !!previewEntry;
   const entry = previewEntry ?? (await getEntry(slug));
   if (!entry) return null;
-  const [caseStudies, projects] = await Promise.all([getCachedCaseStudies(), getCachedAllProjects()]);
+  const [caseStudies, projects] = await Promise.all([getAllCaseStudies(), getAllProjects()]);
   const items = buildSatahanItems(caseStudies, projects); // newest first
   const index = items.findIndex((i) => i.slug === entry.slug);
 

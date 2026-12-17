@@ -1,27 +1,14 @@
-import { revalidatePath, revalidateTag } from "next/cache"
+import { revalidatePath } from "next/cache"
 import { NextResponse } from "next/server"
-import { getAllCaseStudies } from "@/lib/supabase/case-studies"
-import { getAllProjects } from "@/lib/supabase/projects"
 
-const PROJECTS_TAG = "projects"
-const CASE_STUDIES_TAG = "case-studies"
-const BLOGS_TAG = "blogs-portfolio"
-
-const STATIC_PATHS = [
-  "/",
-  "/projects",
-  "/satahan",
-  "/contact",
-  "/cv",
-  "/privacy",
-] as const
-
-function unauthorized() {
-  return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
-}
-
-const EXPIRE_NOW = { expire: 0 }
-
+/**
+ * Clears every cached page after a CMS save, so the next visit shows it.
+ *
+ * Pages are cached only as finished HTML in Workers Cache, which has no daily write limit. Keep
+ * data out of `unstable_cache`: it needs a KV store, where each clear writes a marker per tag, and
+ * the free plan allows 1,000 KV writes a day, shared with the photo sync. About 40 saves used them
+ * all up, and after that saves no longer reached the site.
+ */
 export async function POST(request: Request) {
   const secret = process.env.PORTFOLIO_REVALIDATE_SECRET
   if (!secret) {
@@ -31,50 +18,11 @@ export async function POST(request: Request) {
     )
   }
 
-  const auth = request.headers.get("authorization")
-  const token = auth?.startsWith("Bearer ") ? auth.slice(7) : null
-  if (!token || token !== secret) {
-    return unauthorized()
-  }
-
-  // A CMS save must show on the next request, so expire now instead of
-  // serving stale while revalidating.
-  revalidateTag(PROJECTS_TAG, EXPIRE_NOW)
-  revalidateTag(CASE_STUDIES_TAG, EXPIRE_NOW)
-  revalidateTag(BLOGS_TAG, EXPIRE_NOW)
-
-  const slugPaths: string[] = []
-  try {
-    const [projects, caseStudies] = await Promise.all([
-      getAllProjects(),
-      getAllCaseStudies(),
-    ])
-    for (const project of projects) {
-      if (!project.slug) continue
-      revalidatePath(`/projects/${project.slug}`)
-      slugPaths.push(`/projects/${project.slug}`)
-    }
-    for (const study of caseStudies) {
-      if (!study.slug) continue
-      revalidateTag(`case-study-${study.slug}`, EXPIRE_NOW)
-      revalidatePath(`/satahan/${study.slug}`)
-      slugPaths.push(`/satahan/${study.slug}`)
-    }
-  } catch (error) {
-    console.error("[revalidate] failed to load slugs for path revalidation:", error)
+  if (request.headers.get("authorization") !== `Bearer ${secret}`) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
   }
 
   revalidatePath("/", "layout")
 
-  for (const path of STATIC_PATHS) {
-    revalidatePath(path)
-  }
-
-  return NextResponse.json({
-    revalidated: true,
-    full: true,
-    tags: [PROJECTS_TAG, CASE_STUDIES_TAG, BLOGS_TAG],
-    staticPaths: STATIC_PATHS.length,
-    dynamicSlugs: slugPaths.length,
-  })
+  return NextResponse.json({ revalidated: true })
 }

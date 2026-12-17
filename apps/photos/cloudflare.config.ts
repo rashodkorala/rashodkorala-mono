@@ -11,8 +11,11 @@ export default defineConfig({
     assets: {
       htmlHandling: "none",
       notFoundHandling: "none",
-      // "/*" keeps the prerendered cache files under /_vinext/static-cache private.
-      runWorkerFirst: ["/*", "!/_next/static/*", "!/*/_next/static/*"],
+      // Pages and /img always have no file, so they reach the Worker. /_next/static must not be
+      // excluded with "!": Cloudflare then answers for a missing file itself, with the one-year
+      // cache header of a real one, and a browser that asked just after a deploy stays broken.
+      // The Worker answers "never cache" instead. Listed here: files visitors must not read.
+      runWorkerFirst: ["/_vinext/*", "/vinext-client-entry-manifest.json"],
     },
     env: {
       ASSETS: bindings.assets(),

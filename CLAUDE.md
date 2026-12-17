@@ -69,7 +69,7 @@ rashodkorala-mono/
 │   │
 │   └── portfolio/              # Portfolio Site
 │       ├── app/                # Pages: /, /contact, /cv, /projects, /projects/[slug], /satahan, /satahan/[slug]
-│       └── lib/supabase/       # Data layer: projects.ts, case-studies.ts + cached wrappers
+│       └── lib/supabase/       # Data layer: projects.ts, case-studies.ts, about.ts, cv.ts
 │
 ├── packages/
 │   ├── site-content/               # Shape and checks of CMS-edited content: CV, links, photos About
@@ -156,20 +156,19 @@ The CMS renders plain `<img>` on purpose.
 - `pnpm --filter @rashodkorala/lightroom-sync connect` - Signs in to Adobe and hands the sign-in to the Worker
 
 ### Portfolio Data Layer
-- `apps/portfolio/app/api/revalidate/route.ts` — POST (Bearer `PORTFOLIO_REVALIDATE_SECRET`); `revalidateTag` for `projects` / `case-studies` + paths `/`, `/projects`, `/satahan`
+- `apps/portfolio/app/api/revalidate/route.ts` — POST (Bearer `PORTFOLIO_REVALIDATE_SECRET`); one `revalidatePath("/", "layout")` clears every cached page
 - `apps/portfolio/lib/supabase/projects.ts` — Queries `projects` table, in CMS order
 - `apps/portfolio/lib/supabase/about.ts`, `cv.ts` — The About profile with the site's links, and the CV; both throw when they cannot be read, so ISR never caches a page without them
-- `apps/portfolio/lib/supabase/cached-projects.ts` — unstable_cache wrappers, tags: ['projects']
 - `apps/portfolio/lib/supabase/case-studies.ts` — Queries `case_studies`, resolves cover_path → public URL
-- `apps/portfolio/lib/supabase/cached-case-studies.ts` — unstable_cache wrappers, tags: ['case-studies']
+- Don't use `unstable_cache` in the portfolio: it needs a KV store, and every save then writes about 25 markers against the 1,000 KV writes a day the free plan shares with the photo sync (3 per new photo)
 
 ### Photos About Page
 - `apps/photos/lib/about-text.ts` — The page is built with the text saved at deploy time, then the browser fetches the current text from Supabase, so a save shows without a deploy
 
 ### Configuration
 - `apps/*/next.config.*` — Next config that vinext reads (redirects, rewrites, transpilePackages); no image settings, see Images
-- `apps/*/vite.config.ts` — vinext + Cloudflare Vite plugin. The portfolio caches pages in Workers Cache (all pages are ISR, including `/`, and `/api/revalidate` clears them) and `unstable_cache` data in KV; photos prerenders every page into Static Assets
-- `apps/*/cloudflare.config.ts` — Worker name, bindings (`ASSETS`, `IMAGES`, `VINEXT_KV_CACHE`) and declared secrets
+- `apps/*/vite.config.ts` — vinext + Cloudflare Vite plugin. The portfolio caches pages in Workers Cache (all pages are ISR, including `/`, and `/api/revalidate` clears them); a page with a `[slug]` needs `generateStaticParams` or it is never cached; photos prerenders every page into Static Assets
+- `apps/*/cloudflare.config.ts` — Worker name, bindings (`ASSETS`, `IMAGES`) and declared secrets. Never exclude `/_next/static` with `!` in `runWorkerFirst`: a missing file would then be cached by browsers for a year
 - Root `package.json` `pnpm.overrides` pins one `workerd`/`miniflare`: `cf` and `@cloudflare/vite-plugin` pin different builds, and pnpm then links the wrong binary
 - `apps/cms/components.json` — shadcn/ui registry
 

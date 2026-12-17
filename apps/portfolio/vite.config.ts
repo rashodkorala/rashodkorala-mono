@@ -1,7 +1,6 @@
 import { defineConfig } from "vite";
 import vinext from "vinext";
 import { cloudflare } from "@cloudflare/vite-plugin";
-import { kvDataAdapter } from "@vinext/cloudflare/cache/kv-data-adapter";
 import { workersCacheCdnAdapter } from "@vinext/cloudflare/cache/workers-cache-cdn-adapter";
 import { imagesOptimizer } from "@vinext/cloudflare/images/images-optimizer";
 import { createHash } from "node:crypto";
@@ -12,7 +11,7 @@ export default defineConfig({
   plugins: [
     patchCssModules({ exportMode: "default" }),
     vinext({
-      cache: { data: kvDataAdapter(), cdn: workersCacheCdnAdapter() },
+      cache: { cdn: workersCacheCdnAdapter() },
       images: { optimizer: imagesOptimizer() },
     }),
     cloudflare({

@@ -1,6 +1,6 @@
 import { notFound, permanentRedirect } from "next/navigation";
-import { getCachedProjectBySlug } from "@/lib/supabase/cached-projects";
-import { getCachedCaseStudyBySlug } from "@/lib/supabase/cached-case-studies";
+import { getProjectBySlug } from "@/lib/supabase/projects";
+import { getCaseStudyBySlug } from "@/lib/supabase/case-studies";
 
 /**
  * Projects and case studies used to share /work/{slug}. Projects now live at /projects/{slug}
@@ -8,7 +8,7 @@ import { getCachedCaseStudyBySlug } from "@/lib/supabase/cached-case-studies";
  */
 export default async function LegacyWorkRedirect({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  if (await getCachedProjectBySlug(slug)) permanentRedirect(`/projects/${slug}`);
-  if (await getCachedCaseStudyBySlug(slug)) permanentRedirect(`/satahan/${slug}`);
+  if (await getProjectBySlug(slug)) permanentRedirect(`/projects/${slug}`);
+  if (await getCaseStudyBySlug(slug)) permanentRedirect(`/satahan/${slug}`);
   notFound();
 }
