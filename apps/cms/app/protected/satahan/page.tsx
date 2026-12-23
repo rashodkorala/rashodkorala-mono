@@ -58,8 +58,8 @@ export default async function SatahanPage({ searchParams }: SatahanPageProps) {
 
   return (
     <div className="p-6 space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className="shrink-0">
           <h1 className="text-2xl font-bold">Satahan</h1>
           <p className="text-sm text-muted-foreground">Case studies and writing.</p>
         </div>
