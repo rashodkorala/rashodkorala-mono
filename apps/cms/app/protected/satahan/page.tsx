@@ -16,6 +16,7 @@ import {
 } from "@/components/ui/table"
 import { CaseStudyActions } from "@/components/case-studies/case-study-actions"
 import { NotionImportDialog } from "@/components/case-studies/notion-import-dialog"
+import { RefreshShareImagesButton } from "@/components/case-studies/refresh-share-images-button"
 import { IconPlus, IconNews } from "@tabler/icons-react"
 
 interface SatahanPageProps {
@@ -63,6 +64,7 @@ export default async function SatahanPage({ searchParams }: SatahanPageProps) {
           <p className="text-sm text-muted-foreground">Case studies and writing.</p>
         </div>
         <div className="flex items-center gap-2">
+          {publishedCount > 0 && <RefreshShareImagesButton />}
           {notionEnabled && <NotionImportDialog />}
           <Button asChild>
             <Link href="/protected/satahan/new">

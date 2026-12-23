@@ -201,7 +201,7 @@ export function CaseStudyForm({ caseStudy, availableProjects }: CaseStudyFormPro
         imageFiles.after && uploadMedia(imageFiles.after, beforeAfterFolder),
       ])
 
-      await createOrUpdateCaseStudy(
+      const { shareImageError } = await createOrUpdateCaseStudy(
         {
           ...formData,
           existingGallery,
@@ -216,6 +216,7 @@ export function CaseStudyForm({ caseStudy, availableProjects }: CaseStudyFormPro
 
       markSaved()
       toast.success(isEditing ? "Case study updated" : "Case study created")
+      if (shareImageError) toast.warning(`The share image couldn't be made: ${shareImageError}`)
       router.push("/protected/satahan")
       router.refresh()
     } catch (error) {
@@ -252,6 +253,7 @@ export function CaseStudyForm({ caseStudy, availableProjects }: CaseStudyFormPro
           ? `Pulled from Notion. ${result.skipped} block${result.skipped === 1 ? "" : "s"} couldn't be brought across.`
           : "Pulled from Notion."
       )
+      if (result.shareImageError) toast.warning(`The share image couldn't be made: ${result.shareImageError}`)
       window.location.reload()
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Couldn't pull from Notion")

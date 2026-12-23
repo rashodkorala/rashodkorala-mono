@@ -87,7 +87,7 @@ rashodkorala-mono/
 Active tables (8 total):
 - `projects` — Portfolio projects (renamed from projects_archived); `position` is the order on the site, set by `set_project_order()`, and projects without one come first
 - `page_content` — One JSON row per page the CMS edits as a whole (`cv`, `photos-about`); publicly readable, so a save is live
-- `case_studies` — Case studies with inline `content_md` (no storage bucket for content); shown on the portfolio as Satahan entries (`kind` case_study|article|note: case studies and articles open on their cover, only case studies need role/timeline, and the cover is optional for every kind; listed newest `published_at` first, the old `entry_number` column is unused; optional `in_short`; `> [!margin] …` in markdown renders a margin note)
+- `case_studies` — Case studies with inline `content_md` (no storage bucket for content); shown on the portfolio as Satahan entries (`kind` case_study|article|note: case studies and articles open on their cover, only case studies need role/timeline, and the cover is optional for every kind; listed newest `published_at` first, the old `entry_number` column is unused; optional `in_short`; `> [!margin] …` in markdown renders a margin note; `share_image_path` is the share card the CMS drew, see Images)
 - `case_study_projects` — Junction table linking case_studies → projects
 - `preview_tokens` — Short-lived (10 min) tokens the CMS creates for one entry; the portfolio exchanges them via the `preview_case_study(token)` security-definer function with the public key, so draft previews need no service-role key (public RLS only exposes published case_studies)
 - `photos` — The 21 photos from before the Lightroom sync; nothing reads it, and it goes once Rashod confirms the deletion
@@ -104,6 +104,7 @@ Folder structure within `media` bucket:
 - `case-studies/{slug}/cover/` - Case study cover image
 - `case-studies/{slug}/assets/` - Case study gallery/inline images
 - `case-studies/{slug}/before-after/` - Case study before/after images
+- `case-studies/{slug}/share/` - The entry's 1200x630 share card, drawn by the CMS (`{hash}.png`, named in `share_image_path`)
 - `about/avatar/` - About page portrait (stored as a full public URL)
 
 CMS uploads go from the browser straight to the bucket with `uploadMedia()` (`apps/cms/lib/storage/upload-media.ts`), so no file passes through a server action (the CMS targets Cloudflare Workers, whose 128 MB memory and 10 ms CPU limits cannot carry file uploads).
@@ -115,6 +116,10 @@ Server actions receive only the new storage paths and accept them through `parse
 
 Favicons, Apple touch icons, the photos manifest icons, and both share cards are static PNGs in `apps/*/app` and `apps/photos/public`, rendered by `packages/brand/scripts/render-images.mjs` (satori + resvg on Node).
 Don't bring back `next/og` routes for them: vinext draws those on every request, at 100-600 ms of Worker CPU.
+
+Each published Satahan entry has its own share card (`packages/brand/src/entry-card.ts`): its title, kind and month, and its picture when it has one (`entryImage()` in `packages/site-content`).
+The CMS draws it with `next/og` in `apps/cms/lib/share-card.ts` whenever an entry is saved or pulled from Notion, stores it in the `media` bucket, and sets `share_image_path`; the portfolio only puts that URL in `og:image`, and an entry without one shares the site card.
+The file name hashes everything on the card, so after changing the layout raise `ENTRY_CARD_VERSION` and press "Refresh share images" on the CMS Satahan page.
 
 
 `next/image` is not used for Supabase media: vinext's optimizer only reads local files and ignores custom loaders.

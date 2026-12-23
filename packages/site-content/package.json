@@ -6,7 +6,8 @@
   "exports": {
     "./cv": "./src/cv.ts",
     "./links": "./src/links.ts",
-    "./photos-about": "./src/photos-about.ts"
+    "./photos-about": "./src/photos-about.ts",
+    "./satahan-image": "./src/satahan-image.ts"
   },
   "scripts": {
     "test": "node --test test/*.test.ts",

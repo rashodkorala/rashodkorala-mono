@@ -52,7 +52,7 @@ function icon(size) {
 
 /** The photos site's 1200x630 share card: the mark, a small label, the name, and a subtitle. */
 function shareCard({ label, subtitle }) {
-  const satoshi = readFileSync(app("portfolio", "assets/fonts/Satoshi-Light.ttf"));
+  const satoshi = readFileSync(join(root, "packages/brand/fonts/Satoshi-Light.ttf"));
   return png(
     h(
       "div",
@@ -180,7 +180,7 @@ async function portfolioCard() {
       { name: "Poppins", data: fontsource("poppins-latin-400-normal.woff"), style: "normal", weight: 400 },
       {
         name: "Satoshi",
-        data: readFileSync(app("portfolio", "assets/fonts/Satoshi-Light.ttf")),
+        data: readFileSync(join(root, "packages/brand/fonts/Satoshi-Light.ttf")),
         style: "normal",
         weight: 300,
       },
@@ -214,7 +214,7 @@ async function photoWatermark() {
     ),
     1100,
     220,
-    [{ name: "Satoshi", data: readFileSync(app("portfolio", "assets/fonts/Satoshi-Light.ttf")), style: "normal", weight: 300 }]
+    [{ name: "Satoshi", data: readFileSync(join(root, "packages/brand/fonts/Satoshi-Light.ttf")), style: "normal", weight: 300 }]
   );
   // The threshold drops the shadow's faintest edge, which would otherwise count as part of the name.
   return sharp(image).trim({ background: { r: 0, g: 0, b: 0, alpha: 0 }, threshold: 40 }).png().toBuffer();
