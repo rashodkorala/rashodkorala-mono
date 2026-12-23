@@ -6,7 +6,8 @@ import { revalidatePath } from "next/cache"
 import type { CaseStudy, CaseStudyDB, CaseStudyFormData } from "@/lib/types/case-study"
 import { getPublishIssues } from "@/lib/satahan-requirements"
 import { syncWritingStatus } from "@/lib/notion/client"
-import { mediaFolder, parseUploadedPath } from "@/lib/storage/media"
+import { MEDIA_BUCKET, mediaFolder, parseUploadedPath } from "@/lib/storage/media"
+import { refreshAllShareCards, refreshShareCard, type ShareCardsRefresh } from "@/lib/share-card"
 
 function transformCaseStudy(cs: CaseStudyDB): CaseStudy {
   return {
@@ -132,11 +133,17 @@ export async function getCaseStudyBySlug(slug: string): Promise<CaseStudy | null
   return transformCaseStudy(data)
 }
 
+export interface SaveCaseStudyResult {
+  caseStudy: CaseStudy
+  /** Set when the entry saved but its share image could not be made. */
+  shareImageError: string | null
+}
+
 export async function createOrUpdateCaseStudy(
   formData: CaseStudyFormData,
   existingId?: string,
   linkedProjectIds?: string[]
-): Promise<CaseStudy> {
+): Promise<SaveCaseStudyResult> {
   const supabase = await createClient()
 
   const {
@@ -264,11 +271,28 @@ export async function createOrUpdateCaseStudy(
     }
   }
 
+  // Before the portfolio is revalidated, so its pages are rebuilt pointing at the new card.
+  const shareImageError = await refreshShareCard(supabase, data.id)
+
   revalidatePath("/protected/case-studies")
   revalidatePath("/protected/satahan")
   await requestPortfolioRevalidation()
 
-  return transformCaseStudy(data)
+  return { caseStudy: transformCaseStudy(data), shareImageError }
+}
+
+/** Draws every published entry's share card that is missing or out of date. */
+export async function refreshShareImages(): Promise<ShareCardsRefresh> {
+  const supabase = await createClient()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+  if (!user) throw new Error("Unauthorized")
+
+  const result = await refreshAllShareCards(supabase, user.id)
+  revalidatePath("/protected/satahan")
+  await requestPortfolioRevalidation()
+  return result
 }
 
 export async function deleteCaseStudy(id: string): Promise<void> {
@@ -282,13 +306,11 @@ export async function deleteCaseStudy(id: string): Promise<void> {
   // Get slug to delete storage files
   const cs = await getCaseStudyById(id)
   if (cs) {
-    const { data: assetFiles } = await supabase.storage
-      .from("media")
-      .list(`case-studies/${cs.slug}/assets`)
-    if (assetFiles?.length) {
-      await supabase.storage
-        .from("media")
-        .remove(assetFiles.map((f) => `case-studies/${cs.slug}/assets/${f.name}`))
+    for (const folder of [mediaFolder.caseStudyAssets(cs.slug), mediaFolder.caseStudyShare(cs.slug)]) {
+      const { data: files } = await supabase.storage.from(MEDIA_BUCKET).list(folder)
+      if (files?.length) {
+        await supabase.storage.from(MEDIA_BUCKET).remove(files.map((f) => `${folder}/${f.name}`))
+      }
     }
   }
 

@@ -59,6 +59,9 @@ importers:
       '@rashodkorala/brand':
         specifier: workspace:*
         version: link:../../packages/brand
+      '@rashodkorala/image':
+        specifier: workspace:*
+        version: link:../../packages/image
       '@rashodkorala/site-content':
         specifier: workspace:*
         version: link:../../packages/site-content
@@ -455,10 +458,17 @@ importers:
         version: 1.16.1(lightningcss@1.33.0)(postcss@8.5.6)(vite@8.3.0(@types/node@20.19.33)(jiti@1.21.7)(terser@5.51.4)(yaml@2.8.2))
 
   packages/brand:
-    devDependencies:
+    dependencies:
+      '@fontsource/cormorant-garamond':
+        specifier: 5.3.1
+        version: 5.3.1
+      '@fontsource/noto-serif-sinhala':
+        specifier: 5.3.1
+        version: 5.3.1
       '@fontsource/poppins':
         specifier: 5.3.1
         version: 5.3.1
+    devDependencies:
       '@resvg/resvg-js':
         specifier: 2.6.2
         version: 2.6.2
@@ -859,6 +869,12 @@ packages:
 
   '@floating-ui/utils@0.2.12':
     resolution: {integrity: sha512-HpCo8tmWzLVad5s2d19EhAz5zqrrQ6s69qd6moPMQvkOuSwDT1YgRfWSVuc4ennqrgv3OHppiOGMQ7oC13yIww==}
+
+  '@fontsource/cormorant-garamond@5.3.1':
+    resolution: {integrity: sha512-p4s1hwOL1LRi3yttsa53gytDm1PwcBI7ImJ5K/IRtLOxajZCCaQKLsNPE6VBs4e2YL3WkB6vEMon5ocHqPeO6w==}
+
+  '@fontsource/noto-serif-sinhala@5.3.1':
+    resolution: {integrity: sha512-HRc4VTkOvOb2W5gALOhSDfgewfL+76EOw3KyYud9UJPjwTaZdDCDEvaeSc6kKAT68CgrOacVqip7t04d5Dxt1w==}
 
   '@fontsource/poppins@5.3.1':
     resolution: {integrity: sha512-sH7ktN6Hs8VatX6SgvQCVDXk3HonZZNMPhjJT3PaY/4qhzDWKDcqydQG/550sqbjiSLrEqHTsr0EnAT+zcgq/A==}
@@ -6899,6 +6915,10 @@ snapshots:
       react-dom: 19.3.1(react@19.3.1)
 
   '@floating-ui/utils@0.2.12': {}
+
+  '@fontsource/cormorant-garamond@5.3.1': {}
+
+  '@fontsource/noto-serif-sinhala@5.3.1': {}
 
   '@fontsource/poppins@5.3.1': {}
 

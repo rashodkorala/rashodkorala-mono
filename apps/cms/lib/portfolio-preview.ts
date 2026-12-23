@@ -1,20 +1,7 @@
 "use server"
 
 import { createClient } from "@/lib/supabase/server"
-
-/**
- * The portfolio's origin. PORTFOLIO_URL wins (set it to http://localhost:3002 to preview against
- * a local portfolio); otherwise it's taken from PORTFOLIO_REVALIDATE_URL.
- */
-function portfolioOrigin(): string | null {
-  const raw = process.env.PORTFOLIO_URL?.trim() || process.env.PORTFOLIO_REVALIDATE_URL?.trim()
-  if (!raw) return null
-  try {
-    return new URL(raw).origin
-  } catch {
-    return null
-  }
-}
+import { portfolioOrigin } from "@/lib/portfolio-origin"
 
 /**
  * A link that opens a Satahan entry on the portfolio in Draft Mode, exactly as the public page

@@ -57,7 +57,7 @@ export function NotionImportDialog() {
   const run = async (row: NotionWriting) => {
     setBusy(row.pageId)
     try {
-      let result: NotionPullResult
+      let result: NotionPullResult | null = null
       if (row.state === "new") {
         result = await importNotionPage(row.pageId)
         toast.success(`Imported “${row.title}” as a draft.${skippedNote(result)}`)
@@ -72,6 +72,7 @@ export function NotionImportDialog() {
         }
         toast.success(`Pulled “${row.entry.title}” from Notion.${skippedNote(result)}`)
       }
+      if (result?.shareImageError) toast.warning(`The share image couldn't be made: ${result.shareImageError}`)
       await load()
       router.refresh()
     } catch (error) {

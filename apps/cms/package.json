@@ -24,6 +24,7 @@
     "@radix-ui/react-toggle-group": "^1.1.11",
     "@radix-ui/react-tooltip": "^1.2.8",
     "@rashodkorala/brand": "workspace:*",
+    "@rashodkorala/image": "workspace:*",
     "@rashodkorala/site-content": "workspace:*",
     "@supabase/ssr": "latest",
     "@supabase/supabase-js": "latest",
