@@ -3,6 +3,7 @@
 import { useId, type ReactNode } from "react"
 import { IconPlus, IconX } from "@tabler/icons-react"
 import { Button } from "@/components/ui/button"
+import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
@@ -38,6 +39,28 @@ export function TextField({
       ) : (
         <Input id={id} value={value} onChange={(e) => onChange(e.target.value)} {...props} />
       )}
+      {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
+    </div>
+  )
+}
+
+export function CheckField({
+  label,
+  hint,
+  checked,
+  onChange,
+}: {
+  label: string
+  hint?: string
+  checked: boolean
+  onChange: (checked: boolean) => void
+}) {
+  return (
+    <div className="space-y-1.5">
+      <label className="flex items-center gap-2 text-sm">
+        <Checkbox checked={checked} onCheckedChange={(state) => onChange(state === true)} />
+        {label}
+      </label>
       {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
     </div>
   )

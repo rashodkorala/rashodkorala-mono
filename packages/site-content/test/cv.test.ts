@@ -1,25 +1,37 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import { cvSchema, skillHits, type CvEntry, type CvSkill } from "../src/cv.ts"
+import { bulletsFor, cvSchema, groupBullets, skillHits, type CvBullet, type CvEntry, type CvSkill } from "../src/cv.ts"
 
+const bullet = (changes: Partial<CvBullet> = {}): CvBullet => ({
+  label: "",
+  text: "Did the work.",
+  group: "",
+  fullCvOnly: false,
+  ...changes,
+})
 const entry = (changes: Partial<CvEntry> = {}): CvEntry => ({
   id: "moov",
   title: "Intern",
   org: "MOOV",
+  place: "",
   start: "Aug 2026",
   end: "",
   context: "",
+  summary: "",
+  featured: true,
   link: null,
   languages: [],
   bullets: [
-    { label: "Testing", text: "Wrote contract tests in CI." },
-    { label: "", text: "Built a specification for Next.js pages." },
+    bullet({ label: "Testing", text: "Wrote contract tests in CI." }),
+    bullet({ text: "Built a specification for Next.js pages." }),
   ],
   ...changes,
 })
 const skill = (changes: Partial<CvSkill>): CvSkill => ({ name: "Skill", keywords: [], entryIds: [], ...changes })
 const cv = (changes = {}) => ({
   intro: "Hello",
+  profile: "",
+  coreSkills: [],
   experience: [entry()],
   projects: [],
   additionalExperience: [],
@@ -71,5 +83,35 @@ test("a CV with a script link, a missing title or a repeated skill is refused", 
     cv({ skillGroups: [{ label: "A", skills: [skill({ name: "Go", entryIds: ["gone"] })] }] }),
     "The skill Go points at an entry that is gone",
   )
+  refuses(cv({ coreSkills: ["AWS"] }), "The core skill AWS is not in the skills list")
+  refuses(
+    cv({ coreSkills: ["Go", "Go"], skillGroups: [{ label: "A", skills: [skill({ name: "Go" })] }] }),
+    "The core skill Go is listed twice",
+  )
   assert.equal(cvSchema.safeParse(cv()).success, true)
+})
+
+test("a CV saved before the overview existed is refused, not shown with its overview empty", () => {
+  const { coreSkills: _coreSkills, ...before } = cv()
+  assert.equal(cvSchema.safeParse(before).success, false)
+})
+
+test("the overview leaves out bullets kept for the full CV", () => {
+  const kept = bullet({ text: "Shipped the app." })
+  const moov = entry({ bullets: [kept, bullet({ text: "Set up monitoring.", fullCvOnly: true })] })
+  assert.deepEqual(bulletsFor(moov, "overview"), [kept])
+  assert.deepEqual(bulletsFor(moov, "full"), moov.bullets)
+})
+
+test("neighbouring bullets with the same group share one heading", () => {
+  const bullets = [
+    bullet({ group: "Product" }),
+    bullet({ group: "Product" }),
+    bullet({ group: "Engineering" }),
+    bullet({ group: "" }),
+  ]
+  assert.deepEqual(
+    groupBullets(bullets).map((group) => [group.heading, group.bullets.length]),
+    [["Product", 2], ["Engineering", 1], ["", 1]],
+  )
 })

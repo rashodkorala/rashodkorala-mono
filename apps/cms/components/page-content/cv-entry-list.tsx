@@ -3,23 +3,28 @@
 import { useId, useState } from "react"
 import { IconChevronDown } from "@tabler/icons-react"
 import type { CvEntry } from "@rashodkorala/site-content/cv"
-import { AddButton, ItemList, RemoveButton, TextField } from "@/components/page-content/fields"
+import { AddButton, CheckField, ItemList, RemoveButton, TextField } from "@/components/page-content/fields"
 import { Label } from "@/components/ui/label"
 import { MoveButtons } from "@/components/work-editor/move-buttons"
 import { TagInput } from "@/components/work-editor/tag-input"
 import { moveItem, removeItem, replaceItem } from "@/lib/list-edits"
 import { cn } from "@/lib/utils"
 
+const newBullet: CvEntry["bullets"][number] = { label: "", text: "", group: "", fullCvOnly: false }
+
 const newEntry = (): CvEntry => ({
   id: crypto.randomUUID(),
   title: "",
   org: "",
+  place: "",
   start: "",
   end: "",
   context: "",
+  summary: "",
+  featured: false,
   link: null,
   languages: [],
-  bullets: [{ label: "", text: "" }],
+  bullets: [newBullet],
 })
 
 export function CvEntryList({
@@ -109,8 +114,9 @@ function EntryFields({ entry, onChange }: { entry: CvEntry; onChange: (entry: Cv
           label="Company or kind of project"
           value={entry.org}
           onChange={(org) => set({ org })}
-          placeholder="Company · St. John's, NL"
+          placeholder="Company"
         />
+        <TextField label="Place" value={entry.place} onChange={(place) => set({ place })} placeholder="St. John's, NL" />
         <TextField label="From" required value={entry.start} onChange={(start) => set({ start })} placeholder="Aug 2026" />
         <TextField
           label="To"
@@ -119,11 +125,24 @@ function EntryFields({ entry, onChange }: { entry: CvEntry; onChange: (entry: Cv
           placeholder="Present, or empty for one date"
         />
       </div>
+      <CheckField
+        label="Show on the overview"
+        hint="The overview at /cv shows only these entries. Every entry is on the full CV."
+        checked={entry.featured}
+        onChange={(featured) => set({ featured })}
+      />
+      <TextField
+        label="Summary"
+        rows={3}
+        value={entry.summary}
+        onChange={(summary) => set({ summary })}
+        hint="A sentence or two. On the overview this is all a visitor reads before opening the entry."
+      />
       <TextField
         label="About the product, in one line"
         value={entry.context}
         onChange={(context) => set({ context })}
-        hint="Shown in italics under the company."
+        hint="Shown when there is no summary. Skills also look for their keywords here."
       />
       <div className="grid gap-4 sm:grid-cols-2">
         <TextField
@@ -152,7 +171,7 @@ function EntryFields({ entry, onChange }: { entry: CvEntry; onChange: (entry: Cv
           items={entry.bullets}
           onChange={(bullets) => set({ bullets })}
           itemName="bullet"
-          newItem={{ label: "", text: "" }}
+          newItem={newBullet}
         >
           {(bullet, change) => (
             <>
@@ -167,6 +186,18 @@ function EntryFields({ entry, onChange }: { entry: CvEntry; onChange: (entry: Cv
                 rows={3}
                 value={bullet.text}
                 onChange={(text) => change({ ...bullet, text })}
+              />
+              <TextField
+                label="Heading (optional)"
+                value={bullet.group}
+                onChange={(group) => change({ ...bullet, group })}
+                placeholder="Engineering Contributions"
+                hint="Bullets next to each other with the same heading are shown under it once."
+              />
+              <CheckField
+                label="Only on the full CV"
+                checked={bullet.fullCvOnly}
+                onChange={(fullCvOnly) => change({ ...bullet, fullCvOnly })}
               />
             </>
           )}
