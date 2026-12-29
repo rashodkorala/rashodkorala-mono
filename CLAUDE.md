@@ -68,7 +68,7 @@ rashodkorala-mono/
 │   │   └── lib/photos.ts       # Reads photos.json from the lightroom-sync Worker
 │   │
 │   └── portfolio/              # Portfolio Site
-│       ├── app/                # Pages: /, /contact, /cv, /projects, /projects/[slug], /satahan, /satahan/[slug]
+│       ├── app/                # Pages: /, /contact, /cv (overview), /cv/full, /projects, /projects/[slug], /satahan, /satahan/[slug]
 │       └── lib/supabase/       # Data layer: projects.ts, case-studies.ts, about.ts, cv.ts
 │
 ├── packages/
@@ -86,7 +86,7 @@ rashodkorala-mono/
 
 Active tables (8 total):
 - `projects` — Portfolio projects (renamed from projects_archived); `position` is the order on the site, set by `set_project_order()`, and projects without one come first
-- `page_content` — One JSON row per page the CMS edits as a whole (`cv`, `photos-about`); publicly readable, so a save is live
+- `page_content` — One JSON row per page the CMS edits as a whole (`cv`, `photos-about`); publicly readable, so a save is live. The `cv` row feeds both `/cv`, which shows featured entries with their bullets folded, and `/cv/full`, which shows everything
 - `case_studies` — Case studies with inline `content_md` (no storage bucket for content); shown on the portfolio as Satahan entries (`kind` case_study|article|note: case studies and articles open on their cover, only case studies need role/timeline, and the cover is optional for every kind; listed newest `published_at` first, the old `entry_number` column is unused; optional `in_short`; `> [!margin] …` in markdown renders a margin note; `share_image_path` is the share card the CMS drew, see Images)
 - `case_study_projects` — Junction table linking case_studies → projects
 - `preview_tokens` — Short-lived (10 min) tokens the CMS creates for one entry; the portfolio exchanges them via the `preview_case_study(token)` security-definer function with the public key, so draft previews need no service-role key (public RLS only exposes published case_studies)

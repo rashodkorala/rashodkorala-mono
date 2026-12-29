@@ -7,11 +7,17 @@ const entrySchema = z.object({
   title: requiredText("Give every entry a title"),
   /** Company or client, plus any qualifier such as a place. */
   org: optionalText,
+  /** Where the work was done, shown after the dates. */
+  place: optionalText,
   start: requiredText("Give every entry a date"),
   /** Empty for a single date. */
   end: optionalText,
-  /** One line in italics about what the product is. */
+  /** One line about what the product is. Shown when there is no summary; skills match against it either way. */
   context: optionalText,
+  /** What the work was, in a sentence or two. On the overview it is all a visitor reads before opening the entry. */
+  summary: optionalText,
+  /** Shown on the overview. Every entry is on the full CV. */
+  featured: z.boolean(),
   link: z.nullable(
     z.object({
       label: requiredText("Give every entry link a label"),
@@ -25,6 +31,10 @@ const entrySchema = z.object({
       /** Shown in bold before the text. */
       label: optionalText,
       text: requiredText("Remove or fill in the empty bullet"),
+      /** Heading over this bullet and the neighbours that share it, such as "Engineering Contributions". */
+      group: optionalText,
+      /** Left out when the entry is opened on the overview. */
+      fullCvOnly: z.boolean(),
     }),
   ),
 })
@@ -41,6 +51,10 @@ const skillSchema = z.object({
 export const cvSchema = z
   .object({
     intro: requiredText("Write an introduction"),
+    /** A longer summary that opens the full CV. Empty to open it with the introduction. */
+    profile: optionalText,
+    /** Names of the few skills listed on the overview, in the order shown. */
+    coreSkills: z.array(requiredText("Remove the empty core skill")),
     experience: z.array(entrySchema),
     projects: z.array(entrySchema),
     additionalExperience: z.array(entrySchema),
@@ -70,6 +84,11 @@ export const cvSchema = z
     if (firstRepeated(entryIds)) report("Two entries have the same id")
     const strayLink = skills.find((skill) => skill.entryIds.some((id) => !entryIds.includes(id)))
     if (strayLink) report(`The skill ${strayLink.name} points at an entry that is gone`)
+    const skillNames = skills.map((skill) => skill.name)
+    const unknownCore = cv.coreSkills.find((name) => !skillNames.includes(name))
+    if (unknownCore) report(`The core skill ${unknownCore} is not in the skills list`)
+    const repeatedCore = firstRepeated(cv.coreSkills)
+    if (repeatedCore) report(`The core skill ${repeatedCore} is listed twice`)
   })
 
 export type Cv = z.infer<typeof cvSchema>
@@ -79,6 +98,22 @@ export type CvSkill = Cv["skillGroups"][number]["skills"][number]
 
 export function allEntries(cv: Pick<Cv, "experience" | "projects" | "additionalExperience">): CvEntry[] {
   return [...cv.experience, ...cv.projects, ...cv.additionalExperience]
+}
+
+/** The bullets shown when an entry is opened: all of them on the full CV, fewer on the overview. */
+export function bulletsFor(entry: CvEntry, view: "overview" | "full"): CvBullet[] {
+  return view === "full" ? entry.bullets : entry.bullets.filter((bullet) => !bullet.fullCvOnly)
+}
+
+/** Neighbouring bullets with the same group, under one heading. The heading is empty for ungrouped bullets. */
+export function groupBullets(bullets: CvBullet[]): { heading: string; bullets: CvBullet[] }[] {
+  const groups: { heading: string; bullets: CvBullet[] }[] = []
+  for (const bullet of bullets) {
+    const last = groups.at(-1)
+    if (last && last.heading === bullet.group) last.bullets.push(bullet)
+    else groups.push({ heading: bullet.group, bullets: [bullet] })
+  }
+  return groups
 }
 
 function firstRepeated(values: string[]): string | undefined {
