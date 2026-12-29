@@ -12,6 +12,7 @@ import SatahanEntry from "@/src/components/satahan/SatahanEntry";
 import PageShell from "@/src/components/page-shell";
 import PreviewBanner from "@/src/components/satahan/PreviewBanner";
 import { jsonLdHtml, pageSeo, personJsonLd, SITE_URL } from "@/lib/seo";
+import { ENTRY_CARD_HEIGHT, ENTRY_CARD_WIDTH } from "@rashodkorala/brand/entry-card";
 
 export const revalidate = 3600;
 
@@ -80,7 +81,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { entry, item, preview } = found;
 
   const description = item.summary || undefined;
-  const cover = caseStudyCover(entry);
   return {
     title: entry.title,
     description,
@@ -88,11 +88,22 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       path: `/satahan/${entry.slug}`,
       title: entry.title,
       description,
-      images: cover ? [{ url: cover.src, alt: entry.title }] : undefined,
+      images: entryShareImage(entry),
       article: { publishedTime: entry.published_at, modifiedTime: entry.updated_at },
     }),
     ...(preview ? { robots: { index: false, follow: false } } : {}),
   };
+}
+
+/**
+ * The entry's own share card, drawn by the CMS at the size link previews use. An entry without
+ * one yet shares the site card (app/opengraph-image.png) instead of a raw cover, whose shape
+ * and size would be left to each platform's crop.
+ */
+function entryShareImage(entry: CaseStudy) {
+  const path = entry.share_image_path?.trim();
+  if (!path) return undefined;
+  return [{ url: mediaUrl(path), width: ENTRY_CARD_WIDTH, height: ENTRY_CARD_HEIGHT, type: "image/png", alt: entry.title }];
 }
 
 export default async function SatahanEntryPage({ params }: Props) {

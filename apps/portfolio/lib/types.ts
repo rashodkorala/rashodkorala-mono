@@ -64,6 +64,8 @@ export interface CaseStudy {
   in_short?: string | null;
   /** Set once, on first publish. Missing until the column's migration is applied. */
   published_at?: string | null;
+  /** The entry's 1200x630 share card in the media bucket, drawn by the CMS; null until it has one. */
+  share_image_path?: string | null;
   created_at: string;
   updated_at: string;
   relatedProjects?: Project[];

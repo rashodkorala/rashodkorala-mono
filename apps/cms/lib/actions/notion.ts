@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache"
 import { createClient } from "@/lib/supabase/server"
 import { requestPortfolioRevalidation } from "@/lib/revalidate-portfolio"
+import { refreshShareCard } from "@/lib/share-card"
 import { getWritingPage, queryWritings, syncWritingStatus } from "@/lib/notion/client"
 import {
   bodyFrom,
@@ -36,6 +37,8 @@ export interface NotionPullResult {
   skipped: number
   id?: string
   slug?: string
+  /** Set when the entry was pulled but its share image could not be made. */
+  shareImageError?: string | null
 }
 
 interface LinkedRow {
@@ -193,8 +196,9 @@ export async function importNotionPage(pageId: string, options: { linkTo?: strin
     if (updateError) throw new Error(`Failed to link entry: ${updateError.message}`)
     await tidyNotionFiles(supabase, row.slug, body.contentMd, notionCover ?? row.cover_path)
     await mirrorStatus(supabase, row.id, page.id, row.status, page.last_edited_time)
+    const shareImageError = await refreshShareCard(supabase, row.id)
     await refresh(row.status)
-    return { conflict: false, skipped: body.skipped, id: row.id, slug: row.slug }
+    return { conflict: false, skipped: body.skipped, id: row.id, slug: row.slug, shareImageError }
   }
 
   // New draft: take the Notion slug (or the title's), adding -2, -3… if it's already in use.
@@ -266,6 +270,7 @@ export async function pullNotionPage(caseStudyId: string, options: { force?: boo
     .eq("user_id", user.id)
   if (updateError) throw new Error(`Failed to pull from Notion: ${updateError.message}`)
   await tidyNotionFiles(supabase, row.slug, body.contentMd, notionCover ?? row.cover_path)
+  const shareImageError = await refreshShareCard(supabase, row.id)
   await refresh(row.status)
-  return { conflict: false, skipped: body.skipped, id: row.id, slug: row.slug }
+  return { conflict: false, skipped: body.skipped, id: row.id, slug: row.slug, shareImageError }
 }

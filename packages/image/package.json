@@ -5,7 +5,8 @@
   "type": "module",
   "exports": {
     ".": "./src/media-image.tsx",
-    "./route": "./src/route.ts"
+    "./route": "./src/route.ts",
+    "./shared": "./src/shared.ts"
   },
   "scripts": {
     "test": "node --test test/*.test.ts",

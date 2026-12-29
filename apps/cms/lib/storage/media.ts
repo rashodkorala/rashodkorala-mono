@@ -19,6 +19,8 @@ export const mediaFolder = {
   caseStudyCover: (slug: string) => `case-studies/${slug}/cover`,
   caseStudyAssets: (slug: string) => `case-studies/${slug}/assets`,
   caseStudyBeforeAfter: (slug: string) => `case-studies/${slug}/before-after`,
+  /** Drawn by the CMS (lib/share-card.ts), never uploaded from the browser. */
+  caseStudyShare: (slug: string) => `case-studies/${slug}/share`,
 }
 
 const UPLOAD_NAME = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.[A-Za-z0-9]+$/

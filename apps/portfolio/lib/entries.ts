@@ -1,5 +1,5 @@
 import type { CaseStudy, Project } from "./types";
-import { firstImageSrcFromMarkdown } from "./first-image-from-markdown";
+import { entryImage, mediaUrl as resolveMediaUrl } from "@rashodkorala/site-content/satahan-image";
 
 /**
  * The site has two listings:
@@ -52,14 +52,7 @@ const supabaseUrl = (process.env.NEXT_PUBLIC_SUPABASE_URL ?? "").replace(/\/+$/,
  * root-relative paths ("/about.jpg"), which point at the portfolio's own `public/` files.
  */
 export function mediaUrl(raw: string): string {
-  const t = raw.trim();
-  if (!t) return "";
-  if (/^https?:\/\//i.test(t)) return t;
-  if (/^\/(?!\/)/.test(t)) return t;
-  const path = t;
-  if (!supabaseUrl) return path;
-  if (path.startsWith("storage/v1/")) return `${supabaseUrl}/${path}`;
-  return `${supabaseUrl}/storage/v1/object/public/media/${path}`;
+  return resolveMediaUrl(raw, supabaseUrl);
 }
 
 function publishedDate(cs: CaseStudy): string {
@@ -87,13 +80,8 @@ export function readingMinutes(cs: CaseStudy | null): number | null {
 }
 
 export function caseStudyCover(cs: CaseStudy): Cover | null {
-  const cover = cs.cover_path?.trim();
-  if (cover) return { src: mediaUrl(cover), variant: "hero" };
-  const fromGallery = cs.gallery?.find((g) => typeof g === "string" && g.trim());
-  if (fromGallery) return { src: mediaUrl(fromGallery), variant: "hero" };
-  const md = firstImageSrcFromMarkdown(cs.content_md);
-  if (md) return { src: mediaUrl(md), variant: "inline" };
-  return null;
+  const image = entryImage(cs);
+  return image ? { src: mediaUrl(image.source), variant: image.variant } : null;
 }
 
 /** Published case studies for a project: featured first, then CMS order. */
